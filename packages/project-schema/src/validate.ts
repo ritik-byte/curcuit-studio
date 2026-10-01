@@ -59,7 +59,8 @@ export function validateProject(project: unknown): ValidationResult {
     components.set(component.id, component);
     counts.set(component.type, (counts.get(component.type) ?? 0) + 1);
   }
-  if (counts.get("uno") !== 1 || [...counts.values()].some(count => count > 1)) {
+  const boardCount = (counts.get("uno") ?? 0) + (counts.get("nano") ?? 0) + (counts.get("esp32") ?? 0);
+  if (boardCount !== 1 || [...counts.values()].some(count => count > 1)) {
     return failure("PROFILE_COMPONENT_COUNT", "/components");
   }
   const wireIds = new Set<string>();
@@ -76,3 +77,4 @@ export function validateProject(project: unknown): ValidationResult {
   }
   return { valid: true, issues: [] };
 }
+

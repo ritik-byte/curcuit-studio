@@ -54,7 +54,7 @@ test("FR-003: duplicate component and wire identities are rejected", () => {
 });
 
 test("FR-010: pins belong to their selected model", () => {
-  const value = fresh(); value.wires[0].from.pinId = "D3"; rejected(value, "UNSUPPORTED_PIN");
+  const value = fresh(); value.wires[0].from.pinId = "INVALID_PIN"; rejected(value, "UNSUPPORTED_PIN");
 });
 
 test("FR-010: series resistor value is fixed for this profile", () => {
@@ -102,3 +102,4 @@ test("NFR-003: virtual run limit and canonical cycle syntax are enforced", () =>
     const value = fresh(); value.simulation.maxCycles = limit; rejected(value, "SCHEMA_INVALID");
   }
 });
+

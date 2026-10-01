@@ -21,14 +21,102 @@
       "maxLength": 200
     },
     "board": {
-      "const": {
-        "profile": "uno-digital-poc-v1",
-        "mcu": "atmega328p",
-        "clockHz": 16000000,
-        "flashBytes": 32768,
-        "sramBytes": 2048,
-        "applicationBytes": 32256
-      }
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "profile": {
+              "const": "uno-digital-poc-v1"
+            },
+            "mcu": {
+              "const": "atmega328p"
+            },
+            "clockHz": {
+              "const": 16000000
+            },
+            "flashBytes": {
+              "const": 32768
+            },
+            "sramBytes": {
+              "const": 2048
+            },
+            "applicationBytes": {
+              "const": 32256
+            }
+          },
+          "required": [
+            "profile",
+            "mcu",
+            "clockHz",
+            "flashBytes",
+            "sramBytes",
+            "applicationBytes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "profile": {
+              "const": "nano-digital-poc-v1"
+            },
+            "mcu": {
+              "const": "atmega328p"
+            },
+            "clockHz": {
+              "const": 16000000
+            },
+            "flashBytes": {
+              "const": 32768
+            },
+            "sramBytes": {
+              "const": 2048
+            },
+            "applicationBytes": {
+              "const": 32256
+            }
+          },
+          "required": [
+            "profile",
+            "mcu",
+            "clockHz",
+            "flashBytes",
+            "sramBytes",
+            "applicationBytes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "profile": {
+              "const": "esp32-digital-poc-v1"
+            },
+            "mcu": {
+              "const": "esp32"
+            },
+            "clockHz": {
+              "const": 240000000
+            },
+            "flashBytes": {
+              "const": 4194304
+            },
+            "sramBytes": {
+              "const": 524288
+            },
+            "applicationBytes": {
+              "const": 1310720
+            }
+          },
+          "required": [
+            "profile",
+            "mcu",
+            "clockHz",
+            "flashBytes",
+            "sramBytes",
+            "applicationBytes"
+          ],
+          "additionalProperties": false
+        }
+      ]
     },
     "components": {
       "type": "array",
@@ -44,12 +132,18 @@
           "type": {
             "enum": [
               "uno",
+              "nano",
+              "esp32",
               "led",
               "resistor",
               "button",
               "switch",
               "buzzer",
-              "pir"
+              "pir",
+              "potentiometer",
+              "photoresistor",
+              "ultrasonic",
+              "dht22"
             ]
           },
           "modelVersion": {
@@ -197,8 +291,109 @@
             "if": {
               "properties": {
                 "type": {
+                  "const": "potentiometer"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1023
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "photoresistor"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "lux": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "ultrasonic"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "distanceCm": {
+                      "type": "number",
+                      "minimum": 2,
+                      "maximum": 400
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "dht22"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "temperatureC": {
+                      "type": "number"
+                    },
+                    "humidityPercent": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
                   "enum": [
                     "uno",
+                    "nano",
+                    "esp32",
                     "button",
                     "buzzer"
                   ]
@@ -294,7 +489,7 @@
               },
               "content": {
                 "type": "string",
-                "maxLength": 1048576
+                "maxLength": 65536
               }
             },
             "required": [
@@ -305,7 +500,11 @@
           }
         },
         "target": {
-          "const": "arduino:avr:uno"
+          "enum": [
+            "arduino:avr:uno",
+            "arduino:avr:nano",
+            "esp32:esp32:esp32"
+          ]
         },
         "toolchainProfile": {
           "const": "arduino-cli-1.5.1_avr-1.8.8"

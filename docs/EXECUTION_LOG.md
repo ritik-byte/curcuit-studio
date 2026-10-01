@@ -388,3 +388,71 @@ Authorization: User requested adding a new component and sensor (PIR motion sens
 - `.\scripts\verify.ps1`: Complete verification pipeline passed.
 - `node scripts/test-phase2.mjs`: All Phase 2 tests pass.
 - `node scripts/test-scratch-sensor.mjs`: Complete Phase 3 acceptance test passes.
+
+## 2026-10-01 — Phase 4: Multi-Board Ecosystem (Arduino Uno, Arduino Nano, ESP32) & Full Sensor Suite
+
+Authorization: User requested adding other boards (Arduino Nano, ESP32) with real pinouts and interactive React/Canvas pins; expanding Arduino Uno to its full real pinout (all digital D0–D13, analog A0–A5, power/ground rails); adding all common sensors (Ultrasonic HC-SR04, Potentiometer, Photoresistor/LDR, DHT22 Temperature & Humidity sensor); enabling full scratch building, editing, compiling, and testing; and advancing to the next phase with all permissions granted.
+
+### Scope and Implementation
+
+1. **Multi-Board Header Pinout & Profile Expansion**:
+   - `packages/project-schema/uno-profile.json`:
+     - Expanded `uno` with all 28 physical pins: `D0`–`D13`, `GND`, `AREF`, `IOREF`, `RESET`, `3.3V`, `5V`, `GND2`, `VIN`, `A0`–`A5`.
+     - Added `nano` (30 physical DIP pins): `TX`, `RX`, `RST`, `GND`, `D2`–`D12`, `D13`, `3V3`, `REF`, `A0`–`A7`, `5V`, `RST2`, `GND2`, `VIN`.
+     - Added `esp32` (30 physical DevKit pins): `3V3`, `EN`, `VP`, `VN`, `D34`, `D35`, `D32`, `D33`, `D25`, `D26`, `D27`, `D14`, `D12`, `D13`, `GND`, `VIN`, `D23`, `D22`, `TX0`, `RX0`, `D21`, `GND2`, `D19`, `D18`, `D5`, `D17`, `D16`, `D4`, `D0`, `D2`.
+   - `packages/project-schema/project.schema.json`:
+     - Updated `board` schema with `oneOf` supporting `uno-digital-poc-v1`, `nano-digital-poc-v1`, and `esp32-digital-poc-v1`.
+     - Added `nano`, `esp32`, `potentiometer`, `photoresistor`, `ultrasonic`, `dht22` to `components.items.properties.type` enum.
+     - Added property validation rules for all new sensor types (`value` for potentiometer, `lux` for photoresistor, `distanceCm` for ultrasonic, `temperatureC` & `humidityPercent` for dht22).
+     - Updated `firmware.target` to support `arduino:avr:uno`, `arduino:avr:nano`, `esp32:esp32:esp32`.
+   - Regenerated standalone ESM schema validator (`packages/project-schema/src/shape.generated.js`) maintaining strict CSP compatibility with zero `eval`.
+   - `packages/project-schema/src/validate.ts`: Enforced exactly one primary microcontroller board per project (`uno`, `nano`, or `esp32`).
+   - `packages/project-schema/src/storage.ts`: Extended `Project` TypeScript definitions; added `newProject("nano")` and `newProject("esp32")` generators.
+   - `integrations/avr8js/src/runtime.ts`: Added full pin and net mappings for `uno`, `nano`, `esp32`, `potentiometer`, `photoresistor`, `ultrasonic`, and `dht22`.
+
+2. **High-Fidelity Canvas Rendering & Interactive Physical Header Coordinates**:
+   - `apps/web/src/canvas.ts`:
+     - Added `getPinLocalOffset(type, pin)` mapping exact physical socket coordinates for all pins on Uno, Nano, ESP32, and all sensors.
+     - Sized components according to physical proportions: Uno `[240, 190]`, Nano `[100, 230]`, ESP32 `[120, 240]`, Ultrasonic `[140, 95]`, Potentiometer/Photoresistor/DHT22 `[110, 110]`.
+     - Arduino Uno: Authentic dark teal PCB, USB-B port, DC barrel jack, ATmega328P DIP-28 socket with legs, crystal resonator, tactile reset button, top & bottom black header strips with pin labels, functional "L" (D13) and "ON" status LEDs.
+     - Arduino Nano: Classic Arduino blue PCB, Mini-USB socket, ATmega328P QFP chip, dual DIP-30 side header strips with labels, reset button, resonator, "L" and "PWR" LEDs.
+     - ESP32 DevKit V1: Matte black PCB, ESP-WROOM-32 brushed aluminum RF shield, serpentine copper antenna track, Micro-USB port, EN/BOOT micro tact switches, dual side header strips with labels, red PWR and blue GPIO2 LEDs.
+     - HC-SR04 Ultrasonic: Sky blue PCB, dual cylindrical metal transducers ("T" and "R"), 4-pin male header, real-time distance readout.
+     - Potentiometer: Blue body with rotatable center knob and angle indicator notch dynamically updated based on `value` (0–1023).
+     - Photoresistor (LDR): Dark teal body with amber ceramic optical disc and serpentine copper conductive track.
+     - DHT22: White slotted vented case with horizontal grill slits, real-time temperature and humidity readout.
+     - Circular pin socket pads with crosshair cursor and click-to-wire interaction.
+     - Manhattan orthogonal wire routing with color coding: power (crimson red), ground (slate dark gray), signal (turquoise), selected (bright cyan with halo).
+
+3. **Frontend UI & Interactive Sensor Controls**:
+   - `apps/web/src/main.ts`:
+     - Added library buttons: `"New Nano project"` and `"New ESP32 project"`.
+     - Added component actions for all 10 parts: `led`, `resistor`, `button`, `switch`, `buzzer`, `pir`, `ultrasonic`, `potentiometer`, `photoresistor`, `dht22`.
+     - Added sensor parameter controls:
+       - Potentiometer: Interactive slider and numerical readout for `value` (0–1023).
+       - Photoresistor: Interactive slider and numerical readout for `lux` (0–10000 lx).
+       - Ultrasonic HC-SR04: Interactive slider and numerical readout for `distanceCm` (2–400 cm).
+       - DHT22: Numerical inputs for `temperatureC` (-40 to 80°C) and `humidityPercent` (0 to 100%).
+     - Dynamic board badge indicators in header panels (`NANO · 16 MHz`, `ESP32 · 240 MHz`, `UNO · 16 MHz`).
+     - Automatic board and pin synchronization when switching between projects.
+
+4. **Comprehensive Test Suite & Verification**:
+   - `packages/project-schema/test/components.test.ts`: Added tests verifying Nano project generation, ESP32 project generation, multiple-board rejection, and sensor schema validation.
+   - `scripts/verify-phase4.mjs`: Playwright E2E suite testing:
+     1. Arduino Nano project creation, wiring (D13 -> Resistor -> LED -> GND), local WSL2 compilation, and simulation execution.
+     2. ESP32 project creation, verification of all 30 pins, and clock/profile badge display.
+     3. Blank scratch project creation, adding Potentiometer, Photoresistor, Ultrasonic, and DHT22, and adjusting interactive controls (slider values, temperature/humidity inputs).
+     4. Verified full-page screenshot recorded at `docs/evidence/phase4-boards-sensors.png`.
+
+### Verification Evidence
+
+- `npm.cmd test`: 72 unit/integration tests pass (100% green, 0 failures, 0 skipped).
+- `npm.cmd run test:core`: 11 Rust WASM core tests pass.
+- `npm.cmd run typecheck`: Strict TypeScript checking passes with 0 errors.
+- `scripts/verify.ps1`: Release WASM core build, typecheck, 72 unit tests, 11 core tests, `cargo fmt --check`, `cargo clippy -D warnings`, and npm audit (0 vulnerabilities) pass.
+- `scripts/verify-phase4.mjs`: Complete Phase 4 acceptance test passes on Chrome.
+- `scripts/verify-app.mjs`: Chrome and Edge end-to-end suite passes (100 reset/stop cycles per browser, 0 live simulation workers after stop, ~60 FPS median rendering, control p95 under 17 ms).
+- `scripts/verify-app-failures.mjs`: Error handling passes on Chrome and Edge (compiler error, floating input, contention, future schema version, storage quota preservation, CORS origin rejection).
+- `scripts/verify-browsers.mjs`: 10-repetition conformance and 10-simulated-seconds throughput benchmarks pass on Chrome and Edge.
+- `scripts/verify-build-worker.ps1`: Go vet, race detection, and 30 test/subtest results pass.
+

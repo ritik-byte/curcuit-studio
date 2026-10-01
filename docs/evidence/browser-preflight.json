@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-09-30T14:48:08.571Z",
+  "recordedAt": "2026-10-01T13:14:17.034Z",
   "mode": "headless installed desktop browsers; Worker benchmark",
   "browsers": [
     {
@@ -8,9 +8,9 @@
       "repetitions": 10,
       "traceSHA256": "0a040237f34fa1fd4c10c46214984a240cd7b5610e8d4b06f16aa8e9fe0cb9fa",
       "virtualSeconds": 10,
-      "wallMilliseconds": 6277.199999988079,
-      "yieldMilliseconds": 36.39999973773956,
-      "largestObservedSliceMs": 31,
+      "wallMilliseconds": 7801.399999976158,
+      "yieldMilliseconds": 83.69999992847443,
+      "largestObservedSliceMs": 13.800000011920929,
       "throughputPass": true
     },
     {
@@ -19,9 +19,9 @@
       "repetitions": 10,
       "traceSHA256": "0a040237f34fa1fd4c10c46214984a240cd7b5610e8d4b06f16aa8e9fe0cb9fa",
       "virtualSeconds": 10,
-      "wallMilliseconds": 8583.899999976158,
-      "yieldMilliseconds": 49.00000083446503,
-      "largestObservedSliceMs": 8.699999988079071,
+      "wallMilliseconds": 6233.200000047684,
+      "yieldMilliseconds": 63.30000019073486,
+      "largestObservedSliceMs": 8.900000035762787,
       "throughputPass": true
     }
   ]

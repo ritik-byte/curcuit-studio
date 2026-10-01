@@ -1,6 +1,35 @@
 import fixture from "../../../tests/fixtures/uno-led-button.project.json" with {type:"json"};
 import {validateProject} from "./validate.ts";
-export type Project = Omit<typeof fixture,"components"> & {components:{id:string;type:string;modelVersion:string;position:{x:number;y:number};rotation:number;properties:{resistanceOhms?:number;color?:"red"|"green"|"blue"|"yellow";closed?:boolean;motion?:boolean}}[]};
+
+export type Project = Omit<typeof fixture,"components"|"board"> & {
+  board: {
+    profile: string;
+    mcu: string;
+    clockHz: number;
+    flashBytes: number;
+    sramBytes: number;
+    applicationBytes: number;
+  };
+  components: {
+    id: string;
+    type: string;
+    modelVersion: string;
+    position: { x: number; y: number };
+    rotation: number;
+    properties: {
+      resistanceOhms?: number;
+      color?: "red" | "green" | "blue" | "yellow";
+      closed?: boolean;
+      motion?: boolean;
+      value?: number;
+      lux?: number;
+      distanceCm?: number;
+      temperatureC?: number;
+      humidityPercent?: number;
+    };
+  }[];
+};
+
 export function parseProject(value: unknown): Project {
   const result=validateProject(value);
   if(!result.valid) throw new Error(result.issues[0].code+" "+result.issues[0].path);
@@ -34,16 +63,66 @@ export class ProjectStore {
     catch { throw new Error("STORAGE_WRITE: not saved; export a file to keep your changes"); }
   }
 }
-export function newProject(sample:"blink"|"button"|"blank"="button"):Project {
+export function newProject(sample:"blink"|"button"|"blank"|"nano"|"esp32"="button"):Project {
   if (sample === "blank") {
     const p = structuredClone(fixture) as unknown as Project;
     p.id = "project-" + crypto.randomUUID();
-    p.title = "Scratch Project";
+    p.title = "Scratch Project (Uno)";
     const uno = p.components.find(c => c.type === "uno")!;
     uno.position = { x: 80, y: 100 };
     p.components = [uno];
     p.wires = [];
     p.firmware.files[0].content = "// Standalone Uno project from scratch\nvoid setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(500);\n  digitalWrite(13, LOW);\n  delay(500);\n}\n";
+    return p;
+  }
+  if (sample === "nano") {
+    const p = structuredClone(fixture) as unknown as Project;
+    p.id = "project-" + crypto.randomUUID();
+    p.title = "Arduino Nano Project";
+    p.board = {
+      profile: "nano-digital-poc-v1",
+      mcu: "atmega328p",
+      clockHz: 16000000,
+      flashBytes: 32768,
+      sramBytes: 2048,
+      applicationBytes: 32256
+    };
+    (p.firmware as any).target = "arduino:avr:nano";
+    p.components = [{
+      id: "nano",
+      type: "nano",
+      modelVersion: "1.0.0",
+      position: { x: 100, y: 100 },
+      rotation: 0,
+      properties: {}
+    }];
+    p.wires = [];
+    p.firmware.files[0].content = "// Arduino Nano project\nvoid setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(200);\n  digitalWrite(13, LOW);\n  delay(200);\n}\n";
+    return p;
+  }
+  if (sample === "esp32") {
+    const p = structuredClone(fixture) as unknown as Project;
+    p.id = "project-" + crypto.randomUUID();
+    p.title = "ESP32 DevKit Project";
+    p.board = {
+      profile: "esp32-digital-poc-v1",
+      mcu: "esp32",
+      clockHz: 240000000,
+      flashBytes: 4194304,
+      sramBytes: 524288,
+      applicationBytes: 1310720
+    };
+    (p.firmware as any).target = "esp32:esp32:esp32";
+    p.components = [{
+      id: "esp32",
+      type: "esp32",
+      modelVersion: "1.0.0",
+      position: { x: 100, y: 100 },
+      rotation: 0,
+      properties: {}
+    }];
+    p.wires = [];
+    p.firmware.files[0].content = "// ESP32 DevKit project\nvoid setup() {\n  pinMode(2, OUTPUT); // Onboard blue LED on GPIO2\n}\n\nvoid loop() {\n  digitalWrite(2, HIGH);\n  delay(300);\n  digitalWrite(2, LOW);\n  delay(300);\n}\n";
     return p;
   }
   const p = structuredClone(fixture) as unknown as Project;
@@ -63,3 +142,4 @@ export function newProject(sample:"blink"|"button"|"blank"="button"):Project {
     : "// Hold the button to light the LED.\nvoid setup() {\n  pinMode(13, OUTPUT);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  bool pressed = digitalRead(2) == LOW;\n  digitalWrite(13, pressed ? HIGH : LOW);\n}\n";
   return p;
 }
+

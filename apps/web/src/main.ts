@@ -15,7 +15,7 @@ const explain:Record<string,string>={
  MISSING_COMPONENT:"Check circuit components. For an LED, include a 220 Ω resistor in series.",
  POWER_SHORT:"D13 is connected directly to GND. Remove that short before running.",
  REVERSED_LED:"The LED is reversed. Connect A toward D13 and K toward GND.",
- FLOATING_BUTTON:"Connect input pins to D2 and GND.",
+ FLOATING_BUTTON:"Connect one button pin to D2 and the other to GND.",
  RESISTOR_BYPASSED:"The LED needs the 220 Ω resistor in series. Remove the bypass or reconnect the resistor.",
  UNSUPPORTED_TOPOLOGY:"Use a D13 → resistor → LED → GND path, and a D2 → button/sensor → GND path. LED and resistor may swap order.",
  FLOATING_INPUT:"D2 has no defined level. Use pinMode(2, INPUT_PULLUP) before reading inputs.",
@@ -111,7 +111,34 @@ function App() {
  }
 
  function save(){try{clearTimeout(autosaveTimer);store.save(project());setSaved(true);refreshLibrary();tell("Saved in this browser. Export a project file for a portable backup.");return true;}catch(e){report(e);return false;}}
- function switchProject(p:Project){if(locked())return;if(!saved()&&!save())return;invalidate();setProject(p);history.reset(p);syncHistory();setSelectedWire(undefined);setSaved(library().some(item=>item.id===p.id));dirtyEditor=true;editor?.setValue(p.firmware.files[0].content);dirtyEditor=false;tell("Project opened. Build the sketch when you’re ready.");}
+ function switchProject(p:Project){
+   if(locked())return;
+   if(!saved()&&!save())return;
+   invalidate();
+   setProject(p);
+   history.reset(p);
+   syncHistory();
+   setSelectedWire(undefined);
+   const boardComp = p.components.find(c => ['uno','nano','esp32'].includes(c.type)) ?? p.components[0];
+   if(boardComp) {
+     const bPins = profile.pins[boardComp.type as keyof typeof profile.pins] ?? [];
+     setFrom(boardComp.id + ':' + (bPins.includes('D13') ? 'D13' : bPins[0] ?? 'D2'));
+     const other = p.components.find(c => c.id !== boardComp.id);
+     if(other) {
+       const oPins = profile.pins[other.type as keyof typeof profile.pins] ?? ['1'];
+       setTo(other.id + ':' + oPins[0]);
+       setSelected(other.id);
+     } else {
+       setTo(boardComp.id + ':' + (bPins[1] ?? bPins[0]));
+       setSelected(boardComp.id);
+     }
+   }
+   setSaved(library().some(item=>item.id===p.id));
+   dirtyEditor=true;
+   editor?.setValue(p.firmware.files[0].content);
+   dirtyEditor=false;
+   tell("Project opened. Build the sketch when you’re ready.");
+ }
 
  function deleteSelectedWire(){
    const id=selectedWire();
@@ -209,16 +236,33 @@ function App() {
  function add(type:string){
    change(p=>{
      if(p.components.some(c=>c.type===type))throw new Error(`This profile allows one ${type}.`);
-     const props=type==='resistor'?{resistanceOhms:220}:type==='led'?{color:'red'}:type==='switch'?{closed:false}:type==='pir'?{motion:false}:{};
-     const pos=type==='switch'?{x:400,y:280}:type==='buzzer'?{x:500,y:280}:type==='pir'?{x:420,y:280}:{x:360,y:230};
-     p.components.push({id:type,type,modelVersion:'1.0.0',position:pos,rotation:0,properties:props as any});
+     let props: any = {};
+     if(type==='resistor') props = {resistanceOhms:220};
+     else if(type==='led') props = {color:'red'};
+     else if(type==='switch') props = {closed:false};
+     else if(type==='pir') props = {motion:false};
+     else if(type==='potentiometer') props = {value:512};
+     else if(type==='photoresistor') props = {lux:500};
+     else if(type==='ultrasonic') props = {distanceCm:50};
+     else if(type==='dht22') props = {temperatureC:24, humidityPercent:50};
+
+     const pos = type==='switch'?{x:400,y:280}
+       :type==='buzzer'?{x:500,y:280}
+       :type==='pir'?{x:420,y:280}
+       :type==='ultrasonic'?{x:360,y:300}
+       :type==='potentiometer'?{x:480,y:280}
+       :type==='photoresistor'?{x:480,y:160}
+       :type==='dht22'?{x:360,y:160}
+       :{x:360,y:230};
+     p.components.push({id:type,type,modelVersion:'1.0.0',position:pos,rotation:0,properties:props});
    });
    setSelected(type);
  }
  function exportTrace(){download(project().title+'.trace.json',{schemaVersion:1,runId,profile:profile.id,versions:{avr8js:'0.21.1',core:'poc-v1',models:'1.0.0',toolchain:project().firmware.toolchainProfile},firmwareHash,sourceHash,project:runProject,generation:generation(),cycle:cycle(),partial,events:trace,inputs});}
  const safe=(action:()=>void)=>()=>{try{action();}catch(e){report(e);}};
  const button=(label:string,action:()=>void,disabled:()=>boolean=()=>false,className='')=>h('button',{onClick:safe(action),disabled,class:className},label);
- const pinOptions=(current:()=>string)=>()=>project().components.flatMap(c=>profile.pins[c.type as keyof typeof profile.pins].map(pin=>h('option',{value:c.id+':'+pin,selected:()=>current()===c.id+':'+pin},c.id+' · '+pin)));
+ const pinOptions=(current:()=>string)=>()=>project().components.flatMap(c=>(profile.pins[c.type as keyof typeof profile.pins] ?? []).map(pin=>h('option',{value:c.id+':'+pin,selected:()=>current()===c.id+':'+pin},c.id+' · '+pin)));
+
  onMount(async()=>{
    refreshLibrary();
    monaco.editor.defineTheme('circuit',{base:'vs',inherit:true,rules:[],colors:{'editor.background':'#ffffff','editorLineNumber.foreground':'#a6b7ad','editor.lineHighlightBackground':'#f4f8f5','editor.selectionBackground':'#d5e8de'}});
@@ -253,34 +297,64 @@ function App() {
  window.addEventListener('beforeunload',e=>{if(!saved()){e.preventDefault();e.returnValue='';}});
  window.addEventListener('pagehide',()=>{if(job&&token)void fetch('/api/builds/'+job,{method:'DELETE',headers:{'X-Circuit-Client':'1','X-Circuit-Session':token},keepalive:true}).catch(()=>{});destroyWorker();});
  setInterval(()=>{if(worker&&performance.now()-lastHeartbeat>2000){partial=true;destroyWorker();setState('Failed');report('WORKER_TIMEOUT: simulation stopped; export the partial trace and reset.');initReject?.(new Error('WORKER_TIMEOUT'));initReject=undefined;}},250);
+
  // Read-only diagnostics used by browser acceptance tests; no session token/source is exposed.
  (window as any).monaco=monaco;
  (window as any).studio={get ready(){return ready;},get state(){return state();},get cycle(){return cycle();},get generation(){return generation();},get buildState(){return buildState();},get led(){return led();},get workers(){return workerCount;},get latency(){return latencies.slice();},get rendering(){return canvas?.metrics();},get trace(){return structuredClone(trace);},get inputs(){return structuredClone(inputs);},get canUndo(){return canUndo();},get canRedo(){return canRedo();},setSource(c: string){editor?.setValue(c);},getSource(){return editor?.getValue()??'';}};
+
  return h('div',
   h('header',h('.brand',h('.mark','⌁'),h('div',h('strong','Circuit Studio'),h('.eyebrow','A small idea. A working circuit.'))),h('.local','Local workspace · WSL2')),
-  h('.topbar',h('div',h('input.title',{'aria-label':'Project title',value:()=>project().title,maxLength:200,disabled:locked,onInput:(e:InputEvent)=>change(p=>p.title=(e.target as HTMLInputElement).value)}),h('.project-name',()=>saving()?'Autosaving changes…':(saved()?'Saved locally · Uno digital profile':'Unsaved changes · save or export to keep your work'))),
+  h('.topbar',h('div',h('input.title',{'aria-label':'Project title',value:()=>project().title,maxLength:200,disabled:locked,onInput:(e:InputEvent)=>change(p=>p.title=(e.target as HTMLInputElement).value)}),h('.project-name',()=>saving()?'Autosaving changes…':(saved()?`Saved locally · ${project().board.mcu.toUpperCase()}`:'Unsaved changes · save or export to keep your work'))),
     h('.actions',button('Undo',()=>{undo();},()=>locked()||!canUndo(),'small'),button('Redo',()=>{redo();},()=>locked()||!canRedo(),'small'),button('Save project',()=>{save();},locked),button('Export project',()=>download(project().title+'.json',project())),button('Import',()=>importFile.click(),locked),button('Build sketch',()=>{void build();},locked,'primary'))),
   h('main',h('div',{class:()=>error()?'notice error':'notice',role:'status','aria-live':'polite'},notice),
-   h('.lab',h('section.panel',h('.panel-head',h('span','01 / Circuit workspace'),h('span.badge','DIGITAL · 16 MHz')),h('div.workspace',{ref:(e:HTMLDivElement)=>canvasHost=e}),h('.canvas-foot',h('span','Drag components · select two pins to wire · click wire to select'),h('span',()=>project().components.length+' components / '+project().wires.length+' wires'))),
-    h('section.panel',h('.panel-head',h('span','02 / sketch.ino'),h('span.badge','C++ · ARDUINO UNO')),h('div.editor',{ref:(e:HTMLDivElement)=>editorHost=e}),h('.editor-foot',h('span','Arduino AVR 1.8.8'),h('span',()=>buildState()==='succeeded'?'✓ Compiled locally':'Changes require a new build')))),
+   h('.lab',h('section.panel',h('.panel-head',h('span','01 / Circuit workspace'),()=>h('span.badge',`${project().board.profile.toUpperCase().replace('-DIGITAL-POC-V1','')} · ${(project().board.clockHz/1000000).toFixed(0)} MHz`)),h('div.workspace',{ref:(e:HTMLDivElement)=>canvasHost=e}),h('.canvas-foot',h('span','Drag components · select two pins to wire · click wire to select'),h('span',()=>project().components.length+' components / '+project().wires.length+' wires'))),
+    h('section.panel',h('.panel-head',h('span','02 / sketch.ino'),()=>h('span.badge',`C++ · ${project().board.profile.includes('nano')?'ARDUINO NANO':project().board.profile.includes('esp32')?'ESP32':'ARDUINO UNO'}`)),h('div.editor',{ref:(e:HTMLDivElement)=>editorHost=e}),h('.editor-foot',h('span','Arduino AVR 1.8.8'),h('span',()=>buildState()==='succeeded'?'✓ Compiled locally':'Changes require a new build')))),
    h('.controls',h('button.primary',{onClick:()=>{void run();},disabled:()=>!hasProgram()||locked()&&state()!=='Paused'||state()==='Running'},()=>state()==='Paused'?'Resume':'Run'),button('Pause',()=>control(2),()=>state()!=='Running'),button('Stop',()=>control(4),()=>!['Running','Paused','Ready'].includes(state())),button('Reset',()=>{if(worker)control(5);else{void initialize().catch(report);}},()=>!hasProgram()),
     h('button.hold',{disabled:()=>!['Running','Paused'].includes(state()),'aria-pressed':pressed,onPointerDown:(e:PointerEvent)=>{if(e.isTrusted)(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);press(true);},onPointerUp:()=>press(false),onPointerCancel:()=>press(false),onKeyDown:(e:KeyboardEvent)=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press(true);}},onKeyUp:()=>press(false),onBlur:()=>press(false)},'Hold button'),
     h('.run-info',h('span',{class:()=>led()?'led-state on':'led-state'},()=>led()?'LED on':'LED off'),h('span.muted',()=>`${(Number(cycle())/16000000).toFixed(3)} s · ${cycle()} cycles`),h('span.state',state))),
-   h('.lower',h('section.panel',h('.panel-head',h('span','Connections & parts'),h('span.badge','220 Ω SERIES CIRCUIT')),h('.inside',
+   h('.lower',h('section.panel',h('.panel-head',h('span','Connections & parts'),h('span.badge','INTERACTIVE COMPONENTS')),h('.inside',
     h('.component-tools',h('select',{'aria-label':'Selected component',value:selected,onChange:(e:Event)=>setSelected((e.target as HTMLSelectElement).value)},()=>project().components.map(c=>h('option',{value:c.id,selected:()=>selected()===c.id},c.id))),
-     button('Rotate',()=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.rotation=(c.rotation+90)%360;}),locked,'small'),button('Remove part',()=>change(p=>{if(selected()==='uno')throw new Error('The Uno is required.');p.components=p.components.filter(c=>c.id!==selected());p.wires=p.wires.filter(w=>w.from.componentId!==selected()&&w.to.componentId!==selected());}),locked,'small'),
+     button('Rotate',()=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.rotation=(c.rotation+90)%360;}),locked,'small'),
+     button('Remove part',()=>change(p=>{if(['uno','nano','esp32'].includes(selected()))throw new Error('The board cannot be removed.');p.components=p.components.filter(c=>c.id!==selected());p.wires=p.wires.filter(w=>w.from.componentId!==selected()&&w.to.componentId!==selected());}),locked,'small'),
      ()=>component()?.type==='led'?h('select',{'aria-label':'LED Color',value:()=>(component()?.properties as any)?.color??'red',disabled:locked,onChange:(e:Event)=>change(p=>{const l=p.components.find(c=>c.id===selected());if(l)(l.properties as any).color=(e.target as HTMLSelectElement).value;})},['red','green','blue','yellow'].map(c=>h('option',{value:c,selected:()=>((component()?.properties as any)?.color??'red')===c},c.toUpperCase()))):null,
      ()=>component()?.type==='switch'?button('Toggle switch',()=>toggleSwitch(selected()),locked,'small'):null,
      ()=>component()?.type==='pir'?button(pressed()?'Clear motion':'Trigger motion',triggerPirMotion,()=>!['Running','Paused'].includes(state()),'small'):null,
+     ()=>component()?.type==='potentiometer'?h('div',{style:'display:inline-flex;align-items:center;gap:6px'},
+       h('label',{style:'font-size:11px'},'Pot:'),
+       h('input',{type:'range',min:0,max:1023,step:1,value:()=>(component()?.properties as any)?.value??512,disabled:locked,onInput:(e:InputEvent)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)(c.properties as any).value=Number((e.target as HTMLInputElement).value);})}),
+       h('span',{style:'font-size:11px;min-width:32px'},()=>String((component()?.properties as any)?.value??512))
+     ):null,
+     ()=>component()?.type==='photoresistor'?h('div',{style:'display:inline-flex;align-items:center;gap:6px'},
+       h('label',{style:'font-size:11px'},'Lux:'),
+       h('input',{type:'range',min:0,max:10000,step:50,value:()=>(component()?.properties as any)?.lux??500,disabled:locked,onInput:(e:InputEvent)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)(c.properties as any).lux=Number((e.target as HTMLInputElement).value);})}),
+       h('span',{style:'font-size:11px;min-width:40px'},()=>`${(component()?.properties as any)?.lux??500} lx`)
+     ):null,
+     ()=>component()?.type==='ultrasonic'?h('div',{style:'display:inline-flex;align-items:center;gap:6px'},
+       h('label',{style:'font-size:11px'},'Dist:'),
+       h('input',{type:'range',min:2,max:400,step:1,value:()=>(component()?.properties as any)?.distanceCm??50,disabled:locked,onInput:(e:InputEvent)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)(c.properties as any).distanceCm=Number((e.target as HTMLInputElement).value);})}),
+       h('span',{style:'font-size:11px;min-width:36px'},()=>`${(component()?.properties as any)?.distanceCm??50} cm`)
+     ):null,
+     ()=>component()?.type==='dht22'?h('div',{style:'display:inline-flex;align-items:center;gap:6px'},
+       h('label',{style:'font-size:11px'},'Temp:'),
+       h('input',{type:'number',min:-40,max:80,step:0.5,style:'width:50px',value:()=>(component()?.properties as any)?.temperatureC??24,disabled:locked,onChange:(e:Event)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)(c.properties as any).temperatureC=Number((e.target as HTMLInputElement).value);})}),
+       h('label',{style:'font-size:11px'},'Hum%:'),
+       h('input',{type:'number',min:0,max:100,step:1,style:'width:50px',value:()=>(component()?.properties as any)?.humidityPercent??50,disabled:locked,onChange:(e:Event)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)(c.properties as any).humidityPercent=Number((e.target as HTMLInputElement).value);})})
+     ):null,
      h('input',{type:'number','aria-label':'Component X',value:()=>component()?.position.x??0,disabled:locked,onChange:(e:Event)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.position.x=Math.max(0,Math.min(600,Math.round(Number((e.target as HTMLInputElement).value)/20)*20));})}),
      h('input',{type:'number','aria-label':'Component Y',value:()=>component()?.position.y??0,disabled:locked,onChange:(e:Event)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.position.y=Math.max(0,Math.min(370,Math.round(Number((e.target as HTMLInputElement).value)/20)*20));})})),
     h('.wire-form',h('select',{'aria-label':'Wire from',value:from,disabled:locked,onChange:(e:Event)=>setFrom((e.target as HTMLSelectElement).value)},pinOptions(from)),h('span','→'),h('select',{'aria-label':'Wire to',value:to,disabled:locked,onChange:(e:Event)=>setTo((e.target as HTMLSelectElement).value)},pinOptions(to)),button('Connect',connect,locked,'small'),
      ()=>selectedWire()?button('Delete wire',deleteSelectedWire,locked,'small danger'):null),
     h('.wire-list',()=>project().wires.map(w=>h('.wire-row',{class:w.id===selectedWire()?'wire-row selected':'wire-row',onClick:()=>setSelectedWire(w.id===selectedWire()?undefined:w.id)},h('span',`${w.from.componentId} ${w.from.pinId} → ${w.to.componentId} ${w.to.pinId}`),h('button',{'aria-label':'Remove wire '+w.id,disabled:locked,onClick:(e:MouseEvent)=>{e.stopPropagation();change(p=>p.wires=p.wires.filter(x=>x.id!==w.id));if(selectedWire()===w.id)setSelectedWire(undefined);}},'×')))),
-    h('.actions',{style:'margin-top:12px'},...['led','resistor','button','switch','buzzer','pir'].map(type=>button('Add '+type,()=>add(type),()=>locked()||project().components.some(c=>c.type===type),'small')),button('Clear wires',()=>change(p=>{p.wires=[];setSelectedWire(undefined);}),locked,'small')))),
+    h('.actions',{style:'margin-top:12px'},...['led','resistor','button','switch','buzzer','pir','ultrasonic','potentiometer','photoresistor','dht22'].map(type=>button('Add '+type,()=>add(type),()=>locked()||project().components.some(c=>c.type===type),'small')),button('Clear wires',()=>change(p=>{p.wires=[];setSelectedWire(undefined);}),locked,'small')))),
     h('section.panel',h('.panel-head',h('span','Build output & trace'),h('.actions',button('Cancel build',()=>{if(job)void api('builds/'+job,'DELETE').catch(report);},()=>!['queued','running'].includes(buildState()),'small'),button('Export trace',exportTrace,()=>count()===0,'small'))),h('.inside',h('pre.diagnostics',diagnostics),h('.muted',()=>`${count().toLocaleString()} events · generation ${generation()} · trace limit 100,000`)))),
-   h('.library',h('span.muted','PROJECTS'),h('select',{'aria-label':'Saved projects',onChange:(e:Event)=>{const p=library().find(p=>p.id===(e.target as HTMLSelectElement).value);if(p)switchProject(p);},disabled:locked},h('option',{value:''},'Open a saved project…'),()=>library().map(p=>h('option',{value:p.id},p.title))),button('New blank project',()=>switchProject(newProject('blank')),locked,'small'),button('New button project',()=>switchProject(newProject('button')),locked,'small'),button('New blink project',()=>switchProject(newProject('blink')),locked,'small'),button('Delete saved copy',()=>{store.remove(project().id);setSaved(false);refreshLibrary();tell('Saved copy deleted. The open editor is still available to export or save.');},locked,'small danger')),
-   h('details.fidelity',h('summary','About this simulation profile'),h('p',h('strong','A digital learning model. '),'One Uno, an LED with a 220 Ω series resistor, and an INPUT_PULLUP button or switch on D2. D13 drives the LED. Both resistor/LED series orders work. No analog voltage, current, bounce, ADC, PWM, serial, or general breadboard solver is modeled. Unsupported operations stop explicitly. Arduino delay()/millis() use Timer0. Runs are capped at 60 simulated seconds.'),h('p','Projects stay in this browser until you delete them. Builds run in the local WSL2 sandbox; scratch source is removed after each build, and in-memory firmware expires after one hour. Export a project before clearing browser storage. This is a private prototype.')),
+   h('.library',h('span.muted','PROJECTS'),h('select',{'aria-label':'Saved projects',onChange:(e:Event)=>{const p=library().find(p=>p.id===(e.target as HTMLSelectElement).value);if(p)switchProject(p);},disabled:locked},h('option',{value:''},'Open a saved project…'),()=>library().map(p=>h('option',{value:p.id},p.title))),
+     button('New blank project',()=>switchProject(newProject('blank')),locked,'small'),
+     button('New Nano project',()=>switchProject(newProject('nano')),locked,'small'),
+     button('New ESP32 project',()=>switchProject(newProject('esp32')),locked,'small'),
+     button('New button project',()=>switchProject(newProject('button')),locked,'small'),
+     button('New blink project',()=>switchProject(newProject('blink')),locked,'small'),
+     button('Delete saved copy',()=>{store.remove(project().id);setSaved(false);refreshLibrary();tell('Saved copy deleted. The open editor is still available to export or save.');},locked,'small danger')),
+   h('details.fidelity',h('summary','About this simulation profile'),h('p',h('strong','A digital learning model. '),'Uno, Nano, and ESP32 pinouts with interactive LEDs, series resistors, buttons, switches, buzzers, PIR motion detectors, HC-SR04 ultrasonic rangefinders, rotary potentiometers, photoresistors, and DHT22 sensors. D13 drives the LED. Both resistor/LED series orders work. No analog voltage, current, bounce, ADC, PWM, serial, or general breadboard solver is modeled. Unsupported operations stop explicitly. Arduino delay()/millis() use Timer0. Runs are capped at 60 simulated seconds.'),h('p','Projects stay in this browser until you delete them. Builds run in the local WSL2 sandbox; scratch source is removed after each build, and in-memory firmware expires after one hour. Export a project before clearing browser storage. This is a private prototype.')),
    h('input',{type:'file',accept:'.json,application/json',hidden:true,ref:(e:HTMLInputElement)=>importFile=e,onChange:async()=>{try{const f=importFile.files?.[0];if(!f)return;if(f.size>1048576)throw new Error('PROJECT_TOO_LARGE');switchProject(parseProject(JSON.parse(await f.text())));}catch(e){report(e);}finally{importFile.value='';}}})
   )
  );

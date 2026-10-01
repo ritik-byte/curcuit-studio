@@ -1,27 +1,27 @@
 {
-  "recordedAt": "2026-10-01T08:33:33.701Z",
+  "recordedAt": "2026-10-01T13:03:39.028Z",
   "results": [
     {
       "browser": "Chrome",
       "version": "153.0.8010.54",
       "passed": true,
       "controlSamples": 305,
-      "controlP95ms": 16.69999998807907,
+      "controlP95ms": 16.599999964237213,
       "resetStopCycles": 100,
       "liveSimulationWorkersAfterStop": 0,
       "medianFps": 60.24096376890021,
-      "scenePrimitives": 100
+      "scenePrimitives": 118
     },
     {
       "browser": "Edge",
       "version": "154.0.4258.37",
       "passed": true,
       "controlSamples": 305,
-      "controlP95ms": 15,
+      "controlP95ms": 15.900000035762787,
       "resetStopCycles": 100,
       "liveSimulationWorkersAfterStop": 0,
-      "medianFps": 59.88023956370228,
-      "scenePrimitives": 100
+      "medianFps": 59.880239349981295,
+      "scenePrimitives": 118
     }
   ]
 }
