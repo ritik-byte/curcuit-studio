@@ -89,3 +89,42 @@ test("Component expansion: unsupported pin on switch or buzzer is rejected", () 
   assert.equal(result.valid, false);
   assert.ok(result.issues.some(i => i.code === "UNSUPPORTED_PIN"));
 });
+
+test("Component expansion: PIR motion sensor with OUT and GND pins is valid", () => {
+  const project = fresh();
+  // Replace button with pir
+  project.components = project.components.filter(c => c.type !== "button");
+  project.components.push({
+    id: "pir",
+    type: "pir" as any,
+    modelVersion: "1.0.0",
+    position: { x: 420, y: 280 },
+    rotation: 0,
+    properties: { motion: true }
+  });
+  project.wires = project.wires.filter(w => w.from.componentId !== "button" && w.to.componentId !== "button");
+  project.wires.push({
+    id: "wire-pir-out",
+    from: { componentId: "pir", pinId: "OUT" },
+    to: { componentId: "uno", pinId: "D2" }
+  });
+  project.wires.push({
+    id: "wire-pir-gnd",
+    from: { componentId: "pir", pinId: "GND" },
+    to: { componentId: "uno", pinId: "GND" }
+  });
+  const result = validateProject(project);
+  assert.equal(result.valid, true, JSON.stringify(result.issues));
+});
+
+test("Scratch project: newProject('blank') creates valid standalone Uno project", async () => {
+  const { newProject } = await import("../src/storage.ts");
+  const blank = newProject("blank");
+  assert.equal(blank.components.length, 1);
+  assert.equal(blank.components[0].type, "uno");
+  assert.equal(blank.wires.length, 0);
+  assert.ok(blank.firmware.files[0].content.includes("pinMode(13, OUTPUT)"));
+  const result = validateProject(blank);
+  assert.equal(result.valid, true, JSON.stringify(result.issues));
+});
+

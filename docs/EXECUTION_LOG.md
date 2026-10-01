@@ -341,3 +341,50 @@ Authorization: User approved continuing with Option A (Reliable Editor) and Opti
 - `node scripts/verify-app-failures.mjs`: Error handling passes in Chrome and Edge (compiler error, floating input, contention, future schema version, storage quota preservation, CORS origin rejection).
 - `node scripts/verify-worker.mjs`: Backpressure and 10-repetition scheduled button traces match across Chrome and Edge with exact trace SHA-256 `fc9382555746c40cfa03b0c1eccb4e2dccea6c6a14e13b133d234aa58ec419d6`.
 
+
+
+## 2026-10-01 — Phase 3: PIR Motion Sensor, Scratch Project Builder & Monaco Editor Integration
+
+Authorization: User requested adding a new component and sensor (PIR motion sensor), building projects from scratch (blank canvas, custom wiring, Monaco C++ editing, compiling and testing in isolated WSL2 sandbox).
+
+### Scope and Implementation
+
+1. **PIR Motion Sensor (`pir`)**:
+   - `packages/project-schema/uno-profile.json`: Added pin definitions for `pir` (`OUT`, `GND`).
+   - `packages/project-schema/project.schema.json`: Added `pir` to approved component types and validated properties (`motion?: boolean`).
+   - Regenerated ESM schema validator (`packages/project-schema/src/shape.generated.js`) with zero `eval` (strict CSP).
+   - `integrations/avr8js/src/runtime.ts`: Mapped `pir` pins (`OUT` -> net 7, `GND` -> net 8) and bitmask (`pir: 8`).
+   - `apps/web/src/canvas.ts`: Rendered high-fidelity PIR motion sensor featuring dark green PCB base with mounting holes, Fresnel dome lens with concentric optical facet rings, red/green motion indicator LED, and click-to-trigger motion interaction.
+   - `apps/web/src/main.ts`: Added "Add pir" action, "Trigger motion" toggle control, and integrated motion trigger callbacks.
+
+2. **Scratch Project Creation & Modular Circuit Architecture**:
+   - `packages/project-schema/src/storage.ts`: Added `newProject('blank')` generating a clean project with only the Arduino Uno (`wires: []`) and a clean sketch template.
+   - `engines/simulation-rust/src/circuit.rs`: Updated topology validation in Rust WASM core to validate modular sub-circuit topologies (standalone Uno `mask = 1`, Uno + LED/resistor `mask = 7`, Uno + input `mask = 9`, full `mask = 15`), preserving short-circuit, reversed LED, floating input, and bypassed resistor protections.
+   - Recompiled release WASM core (`circuit_sim_core.wasm`) and formatted with `cargo fmt`.
+   - `apps/web/src/main.ts`: Added "New blank project" button in library toolbar, updated circuit validation diagnostics, and exposed `window.studio.setSource` / `getSource` for editor interaction.
+
+3. **End-to-End Testing & Verification**:
+   - `packages/project-schema/test/components.test.ts`: Added unit tests verifying PIR sensor pins, schema properties, and blank project creation.
+   - `scripts/test-scratch-sensor.mjs`: Created Playwright acceptance test verifying:
+     1. Creating a blank project from scratch (1 component, 0 wires).
+     2. Editing code in Monaco editor to a fast blink sketch.
+     3. Compiling sketch in isolated WSL2 builder (`buildState === 'succeeded'`).
+     4. Running standalone Uno simulation and verifying cycle advancement.
+     5. Adding PIR sensor, LED, and 220 Ω resistor.
+     6. Wiring custom circuit (5 wires: Uno D13 -> R1, R2 -> LED A, LED K -> GND, PIR OUT -> D2, PIR GND -> GND).
+     7. Writing PIR motion-activated C++ sketch in Monaco.
+     8. Compiling PIR sketch in WSL2 builder.
+     9. Running simulation and verifying LED initially OFF.
+     10. Triggering motion and verifying LED turns ON, then turns OFF when motion stops.
+
+### Verification Evidence
+
+- `npm.cmd test`: 68 unit/integration tests pass (0 failures, 0 skipped).
+- `npm.cmd run test:core`: 11 Rust WASM core tests pass.
+- `npm.cmd run typecheck`: Strict TypeScript checking passes with 0 errors.
+- `cargo fmt --check`: Passed.
+- `cargo clippy --target wasm32-unknown-unknown -D warnings`: Passed.
+- `npm.cmd audit`: 0 vulnerabilities reported.
+- `.\scripts\verify.ps1`: Complete verification pipeline passed.
+- `node scripts/test-phase2.mjs`: All Phase 2 tests pass.
+- `node scripts/test-scratch-sensor.mjs`: Complete Phase 3 acceptance test passes.

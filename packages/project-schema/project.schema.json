@@ -48,7 +48,8 @@
               "resistor",
               "button",
               "switch",
-              "buzzer"
+              "buzzer",
+              "pir"
             ]
           },
           "modelVersion": {
@@ -162,6 +163,28 @@
                   "type": "object",
                   "properties": {
                     "closed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "pir"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "motion": {
                       "type": "boolean"
                     }
                   },

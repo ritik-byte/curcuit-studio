@@ -1,6 +1,6 @@
 import fixture from "../../../tests/fixtures/uno-led-button.project.json" with {type:"json"};
 import {validateProject} from "./validate.ts";
-export type Project = Omit<typeof fixture,"components"> & {components:{id:string;type:string;modelVersion:string;position:{x:number;y:number};rotation:number;properties:{resistanceOhms?:number;color?:"red"|"green"|"blue"|"yellow";closed?:boolean}}[]};
+export type Project = Omit<typeof fixture,"components"> & {components:{id:string;type:string;modelVersion:string;position:{x:number;y:number};rotation:number;properties:{resistanceOhms?:number;color?:"red"|"green"|"blue"|"yellow";closed?:boolean;motion?:boolean}}[]};
 export function parseProject(value: unknown): Project {
   const result=validateProject(value);
   if(!result.valid) throw new Error(result.issues[0].code+" "+result.issues[0].path);
@@ -34,9 +34,32 @@ export class ProjectStore {
     catch { throw new Error("STORAGE_WRITE: not saved; export a file to keep your changes"); }
   }
 }
-export function newProject(sample:"blink"|"button"="button"):Project {
-  const p=structuredClone(fixture); p.id="project-"+crypto.randomUUID(); p.title=sample==="blink"?"Blink study":"Button light";
-  p.components.forEach(c=>{ c.position=({uno:{x:80,y:100},resistor:{x:360,y:100},led:{x:550,y:100},button:{x:400,y:290}} as Record<string,{x:number;y:number}>)[c.type]; });
-  p.firmware.files[0].content=sample==="blink"?"// D13 → 220 Ω → LED → GND\nvoid setup() {\n  pinMode(13, OUTPUT);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(100);\n  digitalWrite(13, LOW);\n  delay(100);\n}\n":"// Hold the button to light the LED.\nvoid setup() {\n  pinMode(13, OUTPUT);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  bool pressed = digitalRead(2) == LOW;\n  digitalWrite(13, pressed ? HIGH : LOW);\n}\n";
+export function newProject(sample:"blink"|"button"|"blank"="button"):Project {
+  if (sample === "blank") {
+    const p = structuredClone(fixture) as unknown as Project;
+    p.id = "project-" + crypto.randomUUID();
+    p.title = "Scratch Project";
+    const uno = p.components.find(c => c.type === "uno")!;
+    uno.position = { x: 80, y: 100 };
+    p.components = [uno];
+    p.wires = [];
+    p.firmware.files[0].content = "// Standalone Uno project from scratch\nvoid setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(500);\n  digitalWrite(13, LOW);\n  delay(500);\n}\n";
+    return p;
+  }
+  const p = structuredClone(fixture) as unknown as Project;
+  p.id = "project-" + crypto.randomUUID();
+  p.title = sample === "blink" ? "Blink study" : "Button light";
+  p.components.forEach(c => {
+    const pos = ({
+      uno: { x: 80, y: 100 },
+      resistor: { x: 360, y: 100 },
+      led: { x: 550, y: 100 },
+      button: { x: 400, y: 290 }
+    } as Record<string, { x: number; y: number }>)[c.type];
+    if (pos) c.position = pos;
+  });
+  p.firmware.files[0].content = sample === "blink"
+    ? "// D13 → 220 Ω → LED → GND\nvoid setup() {\n  pinMode(13, OUTPUT);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(100);\n  digitalWrite(13, LOW);\n  delay(100);\n}\n"
+    : "// Hold the button to light the LED.\nvoid setup() {\n  pinMode(13, OUTPUT);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  bool pressed = digitalRead(2) == LOW;\n  digitalWrite(13, pressed ? HIGH : LOW);\n}\n";
   return p;
 }

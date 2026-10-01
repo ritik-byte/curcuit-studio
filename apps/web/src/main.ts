@@ -12,14 +12,14 @@ import type {RuntimeEvent,AcceptedInput} from "../../../integrations/avr8js/src/
 (globalThis as any).MonacoEnvironment={getWorker:()=>new Worker('/editor.worker.js',{type:'module',name:'circuit-editor'})};
 const states=["Created","Ready","Running","Paused","Stopped","Failed"];
 const explain:Record<string,string>={
- MISSING_COMPONENT:"Add one LED, one 220 Ω resistor, and one button before running.",
+ MISSING_COMPONENT:"Check circuit components. For an LED, include a 220 Ω resistor in series.",
  POWER_SHORT:"D13 is connected directly to GND. Remove that short before running.",
  REVERSED_LED:"The LED is reversed. Connect A toward D13 and K toward GND.",
- FLOATING_BUTTON:"Connect one button pin to D2 and the other to GND.",
+ FLOATING_BUTTON:"Connect input pins to D2 and GND.",
  RESISTOR_BYPASSED:"The LED needs the 220 Ω resistor in series. Remove the bypass or reconnect the resistor.",
- UNSUPPORTED_TOPOLOGY:"Use a single D13 → resistor → LED → GND path, and a separate D2 → button → GND path. LED and resistor may swap order.",
- FLOATING_INPUT:"D2 has no defined level. Use pinMode(2, INPUT_PULLUP) before reading the button.",
- DRIVER_CONTENTION:"D2 drives HIGH while the button connects it to GND. Configure D2 as INPUT_PULLUP.",
+ UNSUPPORTED_TOPOLOGY:"Use a D13 → resistor → LED → GND path, and a D2 → button/sensor → GND path. LED and resistor may swap order.",
+ FLOATING_INPUT:"D2 has no defined level. Use pinMode(2, INPUT_PULLUP) before reading inputs.",
+ DRIVER_CONTENTION:"D2 drives HIGH while an input connects it to GND. Configure D2 as INPUT_PULLUP.",
  TRACE_LIMIT:"The trace limit was reached. The exported trace is partial; reset to start again.",
  CORE_5:"The simulation reached its configured cycle or event limit. The trace is partial.",
 };
@@ -134,6 +134,13 @@ function App() {
    });
  }
 
+ function triggerPirMotion(){
+   if(!['Running','Paused'].includes(state()))return;
+   const next=!pressed();
+   press(next);
+   tell(next?'PIR sensor: motion detected!':'PIR sensor: motion cleared.');
+ }
+
  async function api(path:string,method="GET",body?:unknown){
    const response=await fetch('/api/'+path,{method,headers:{'X-Circuit-Client':'1','X-Circuit-Session':token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
    const value=await response.json();if(!response.ok)throw new Error(value.error??`HTTP ${response.status}`);return value;
@@ -202,8 +209,8 @@ function App() {
  function add(type:string){
    change(p=>{
      if(p.components.some(c=>c.type===type))throw new Error(`This profile allows one ${type}.`);
-     const props=type==='resistor'?{resistanceOhms:220}:type==='led'?{color:'red'}:type==='switch'?{closed:false}:{};
-     const pos=type==='switch'?{x:400,y:280}:type==='buzzer'?{x:500,y:280}:{x:360,y:230};
+     const props=type==='resistor'?{resistanceOhms:220}:type==='led'?{color:'red'}:type==='switch'?{closed:false}:type==='pir'?{motion:false}:{};
+     const pos=type==='switch'?{x:400,y:280}:type==='buzzer'?{x:500,y:280}:type==='pir'?{x:420,y:280}:{x:360,y:230};
      p.components.push({id:type,type,modelVersion:'1.0.0',position:pos,rotation:0,properties:props as any});
    });
    setSelected(type);
@@ -218,7 +225,7 @@ function App() {
    editor=monaco.editor.create(editorHost,{value:project().firmware.files[0].content,language:'cpp',theme:'circuit',automaticLayout:true,minimap:{enabled:false},fontSize:13,lineHeight:23,scrollBeyondLastLine:false,padding:{top:20},tabSize:2,ariaLabel:'Sketch source',wordWrap:'on',stickyScroll:{enabled:false}});
    editor.onDidChangeModelContent(()=>{if(!dirtyEditor)change(p=>p.firmware.files[0].content=editor.getValue(),true);});
    try{
-     canvas=await createCanvas(canvasHost,(id,x,y)=>change(p=>{p.components.find(c=>c.id===id)!.position={x,y};}),pickPin,setSelectedWire,toggleSwitch);
+     canvas=await createCanvas(canvasHost,(id,x,y)=>change(p=>{p.components.find(c=>c.id===id)!.position={x,y};}),pickPin,setSelectedWire,toggleSwitch,triggerPirMotion);
      canvas.update(project(),led(),pressed(),locked(),selectedWire());
      ready=true;
    }catch(e){report(e);}
@@ -247,7 +254,8 @@ function App() {
  window.addEventListener('pagehide',()=>{if(job&&token)void fetch('/api/builds/'+job,{method:'DELETE',headers:{'X-Circuit-Client':'1','X-Circuit-Session':token},keepalive:true}).catch(()=>{});destroyWorker();});
  setInterval(()=>{if(worker&&performance.now()-lastHeartbeat>2000){partial=true;destroyWorker();setState('Failed');report('WORKER_TIMEOUT: simulation stopped; export the partial trace and reset.');initReject?.(new Error('WORKER_TIMEOUT'));initReject=undefined;}},250);
  // Read-only diagnostics used by browser acceptance tests; no session token/source is exposed.
- (window as any).studio={get ready(){return ready;},get state(){return state();},get cycle(){return cycle();},get generation(){return generation();},get buildState(){return buildState();},get led(){return led();},get workers(){return workerCount;},get latency(){return latencies.slice();},get rendering(){return canvas?.metrics();},get trace(){return structuredClone(trace);},get inputs(){return structuredClone(inputs);},get canUndo(){return canUndo();},get canRedo(){return canRedo();}};
+ (window as any).monaco=monaco;
+ (window as any).studio={get ready(){return ready;},get state(){return state();},get cycle(){return cycle();},get generation(){return generation();},get buildState(){return buildState();},get led(){return led();},get workers(){return workerCount;},get latency(){return latencies.slice();},get rendering(){return canvas?.metrics();},get trace(){return structuredClone(trace);},get inputs(){return structuredClone(inputs);},get canUndo(){return canUndo();},get canRedo(){return canRedo();},setSource(c: string){editor?.setValue(c);},getSource(){return editor?.getValue()??'';}};
  return h('div',
   h('header',h('.brand',h('.mark','⌁'),h('div',h('strong','Circuit Studio'),h('.eyebrow','A small idea. A working circuit.'))),h('.local','Local workspace · WSL2')),
   h('.topbar',h('div',h('input.title',{'aria-label':'Project title',value:()=>project().title,maxLength:200,disabled:locked,onInput:(e:InputEvent)=>change(p=>p.title=(e.target as HTMLInputElement).value)}),h('.project-name',()=>saving()?'Autosaving changes…':(saved()?'Saved locally · Uno digital profile':'Unsaved changes · save or export to keep your work'))),
@@ -263,14 +271,15 @@ function App() {
      button('Rotate',()=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.rotation=(c.rotation+90)%360;}),locked,'small'),button('Remove part',()=>change(p=>{if(selected()==='uno')throw new Error('The Uno is required.');p.components=p.components.filter(c=>c.id!==selected());p.wires=p.wires.filter(w=>w.from.componentId!==selected()&&w.to.componentId!==selected());}),locked,'small'),
      ()=>component()?.type==='led'?h('select',{'aria-label':'LED Color',value:()=>(component()?.properties as any)?.color??'red',disabled:locked,onChange:(e:Event)=>change(p=>{const l=p.components.find(c=>c.id===selected());if(l)(l.properties as any).color=(e.target as HTMLSelectElement).value;})},['red','green','blue','yellow'].map(c=>h('option',{value:c,selected:()=>((component()?.properties as any)?.color??'red')===c},c.toUpperCase()))):null,
      ()=>component()?.type==='switch'?button('Toggle switch',()=>toggleSwitch(selected()),locked,'small'):null,
+     ()=>component()?.type==='pir'?button(pressed()?'Clear motion':'Trigger motion',triggerPirMotion,()=>!['Running','Paused'].includes(state()),'small'):null,
      h('input',{type:'number','aria-label':'Component X',value:()=>component()?.position.x??0,disabled:locked,onChange:(e:Event)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.position.x=Math.max(0,Math.min(600,Math.round(Number((e.target as HTMLInputElement).value)/20)*20));})}),
      h('input',{type:'number','aria-label':'Component Y',value:()=>component()?.position.y??0,disabled:locked,onChange:(e:Event)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.position.y=Math.max(0,Math.min(370,Math.round(Number((e.target as HTMLInputElement).value)/20)*20));})})),
     h('.wire-form',h('select',{'aria-label':'Wire from',value:from,disabled:locked,onChange:(e:Event)=>setFrom((e.target as HTMLSelectElement).value)},pinOptions(from)),h('span','→'),h('select',{'aria-label':'Wire to',value:to,disabled:locked,onChange:(e:Event)=>setTo((e.target as HTMLSelectElement).value)},pinOptions(to)),button('Connect',connect,locked,'small'),
      ()=>selectedWire()?button('Delete wire',deleteSelectedWire,locked,'small danger'):null),
     h('.wire-list',()=>project().wires.map(w=>h('.wire-row',{class:w.id===selectedWire()?'wire-row selected':'wire-row',onClick:()=>setSelectedWire(w.id===selectedWire()?undefined:w.id)},h('span',`${w.from.componentId} ${w.from.pinId} → ${w.to.componentId} ${w.to.pinId}`),h('button',{'aria-label':'Remove wire '+w.id,disabled:locked,onClick:(e:MouseEvent)=>{e.stopPropagation();change(p=>p.wires=p.wires.filter(x=>x.id!==w.id));if(selectedWire()===w.id)setSelectedWire(undefined);}},'×')))),
-    h('.actions',{style:'margin-top:12px'},...['led','resistor','button','switch','buzzer'].map(type=>button('Add '+type,()=>add(type),()=>locked()||project().components.some(c=>c.type===type),'small')),button('Clear wires',()=>change(p=>{p.wires=[];setSelectedWire(undefined);}),locked,'small')))),
+    h('.actions',{style:'margin-top:12px'},...['led','resistor','button','switch','buzzer','pir'].map(type=>button('Add '+type,()=>add(type),()=>locked()||project().components.some(c=>c.type===type),'small')),button('Clear wires',()=>change(p=>{p.wires=[];setSelectedWire(undefined);}),locked,'small')))),
     h('section.panel',h('.panel-head',h('span','Build output & trace'),h('.actions',button('Cancel build',()=>{if(job)void api('builds/'+job,'DELETE').catch(report);},()=>!['queued','running'].includes(buildState()),'small'),button('Export trace',exportTrace,()=>count()===0,'small'))),h('.inside',h('pre.diagnostics',diagnostics),h('.muted',()=>`${count().toLocaleString()} events · generation ${generation()} · trace limit 100,000`)))),
-   h('.library',h('span.muted','PROJECTS'),h('select',{'aria-label':'Saved projects',onChange:(e:Event)=>{const p=library().find(p=>p.id===(e.target as HTMLSelectElement).value);if(p)switchProject(p);},disabled:locked},h('option',{value:''},'Open a saved project…'),()=>library().map(p=>h('option',{value:p.id},p.title))),button('New button project',()=>switchProject(newProject('button')),locked,'small'),button('New blink project',()=>switchProject(newProject('blink')),locked,'small'),button('Delete saved copy',()=>{store.remove(project().id);setSaved(false);refreshLibrary();tell('Saved copy deleted. The open editor is still available to export or save.');},locked,'small danger')),
+   h('.library',h('span.muted','PROJECTS'),h('select',{'aria-label':'Saved projects',onChange:(e:Event)=>{const p=library().find(p=>p.id===(e.target as HTMLSelectElement).value);if(p)switchProject(p);},disabled:locked},h('option',{value:''},'Open a saved project…'),()=>library().map(p=>h('option',{value:p.id},p.title))),button('New blank project',()=>switchProject(newProject('blank')),locked,'small'),button('New button project',()=>switchProject(newProject('button')),locked,'small'),button('New blink project',()=>switchProject(newProject('blink')),locked,'small'),button('Delete saved copy',()=>{store.remove(project().id);setSaved(false);refreshLibrary();tell('Saved copy deleted. The open editor is still available to export or save.');},locked,'small danger')),
    h('details.fidelity',h('summary','About this simulation profile'),h('p',h('strong','A digital learning model. '),'One Uno, an LED with a 220 Ω series resistor, and an INPUT_PULLUP button or switch on D2. D13 drives the LED. Both resistor/LED series orders work. No analog voltage, current, bounce, ADC, PWM, serial, or general breadboard solver is modeled. Unsupported operations stop explicitly. Arduino delay()/millis() use Timer0. Runs are capped at 60 simulated seconds.'),h('p','Projects stay in this browser until you delete them. Builds run in the local WSL2 sandbox; scratch source is removed after each build, and in-memory firmware expires after one hour. Export a project before clearing browser storage. This is a private prototype.')),
    h('input',{type:'file',accept:'.json,application/json',hidden:true,ref:(e:HTMLInputElement)=>importFile=e,onChange:async()=>{try{const f=importFile.files?.[0];if(!f)return;if(f.size>1048576)throw new Error('PROJECT_TOO_LARGE');switchProject(parseProject(JSON.parse(await f.text())));}catch(e){report(e);}finally{importFile.value='';}}})
   )

@@ -8,7 +8,8 @@ export async function createCanvas(
   move: (id: string, x: number, y: number) => void,
   pin: (id: string, pin: string) => void,
   selectWire?: (wireId: string | undefined) => void,
-  toggleSwitch?: (id: string) => void
+  toggleSwitch?: (id: string) => void,
+  triggerPir?: () => void
 ) {
   const app = new Application();
   await app.init({resizeTo:host, background:0xf2f5f4, antialias:true, resolution:Math.min(devicePixelRatio,2), autoDensity:true, preference:"webgl"});
@@ -179,6 +180,25 @@ export async function createCanvas(
           box.addChild(wave1, wave2);
         }
         box.addChild(label("BUZZER", 32, 75, 11));
+      } else if(c.type === "pir") {
+        const motionActive = pressed || (c.properties as any)?.motion === true;
+        const pirBase = new Graphics().roundRect(15,16,80,56,8).fill(0x134e4a).stroke({color:0x0d9488,width:1.5});
+        const hole1 = new Graphics().circle(22,23,3).fill(0x0f172a).stroke({color:0x94a3b8,width:1});
+        const hole2 = new Graphics().circle(88,23,3).fill(0x0f172a).stroke({color:0x94a3b8,width:1});
+        const domeHalo = motionActive ? new Graphics().circle(55,42,26).fill({color: 0x4ade80, alpha: 0.35}) : null;
+        const dome = new Graphics().circle(55,42,20).fill(motionActive ? 0xbbf7d0 : 0xf1f5f9).stroke({color: motionActive ? 0x22c55e : 0x94a3b8, width: 1.5});
+        const ring1 = new Graphics().circle(55,42,13).stroke({color: motionActive ? 0x86efac : 0xcbd5e1, width: 1});
+        const ring2 = new Graphics().circle(55,42,6).stroke({color: motionActive ? 0x4ade80 : 0xe2e8f0, width: 1});
+        const ledInd = new Graphics().circle(82,34,3).fill(motionActive ? 0xef4444 : 0x334155);
+        if(domeHalo) box.addChild(domeHalo);
+        box.addChild(pirBase, hole1, hole2, dome, ring1, ring2, ledInd);
+        box.addChild(label(motionActive ? "PIR: MOTION" : "PIR SENSOR", 18, 75, 10, motionActive ? 0x15803d : 0x415357));
+        pirBase.eventMode = "static";
+        pirBase.cursor = "pointer";
+        pirBase.on("pointerdown", e => {
+          e.stopPropagation();
+          triggerPir?.();
+        });
       }
 
       const pins = profile.pins[c.type as keyof typeof profile.pins] ?? ["1","2"];
@@ -247,3 +267,4 @@ export async function createCanvas(
     }
   };
 }
+

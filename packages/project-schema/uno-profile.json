@@ -31,6 +31,10 @@
     "buzzer": [
       "POS",
       "NEG"
+    ],
+    "pir": [
+      "OUT",
+      "GND"
     ]
   }
 }

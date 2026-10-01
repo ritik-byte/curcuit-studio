@@ -32,11 +32,65 @@ impl Nets {
         (0..9).all(|a| (0..9).all(|b| self.equal(a, b) == expected.equal(a, b)))
     }
     fn validate(&self) -> i32 {
-        if self.mask != 15 {
+        if self.mask & 1 == 0 {
             return 10;
         }
         if self.equal(0, 2) {
             return 11;
+        }
+        if self.mask != 15 {
+            let has_led = (self.mask & 2) != 0;
+            let has_resistor = (self.mask & 4) != 0;
+            let has_input = (self.mask & 8) != 0;
+
+            if (has_resistor && self.equal(5, 6))
+                || (has_led && self.equal(0, 3) && self.equal(4, 2))
+            {
+                return 14;
+            }
+            if has_input {
+                let button_connected = (self.equal(1, 7) && self.equal(8, 2))
+                    || (self.equal(1, 8) && self.equal(7, 2));
+                if !button_connected {
+                    return 13;
+                }
+            }
+            if has_led != has_resistor {
+                return 10;
+            }
+            if has_led && has_resistor {
+                let mut valid_series = false;
+                let mut reversed_series = false;
+                for (r1, r2) in [(5, 6), (6, 5)] {
+                    for reversed in [false, true] {
+                        let (a, k) = if reversed { (4, 3) } else { (3, 4) };
+                        for series in [[(0, r1), (r2, a), (k, 2)], [(0, a), (k, r1), (r2, 2)]] {
+                            let mut exp = Self::new(self.mask);
+                            for &(x, y) in &series {
+                                exp.join(x, y);
+                            }
+                            if has_input {
+                                exp.join(1, 7);
+                                exp.join(8, 2);
+                            }
+                            if (0..9).all(|x| (0..9).all(|y| self.equal(x, y) == exp.equal(x, y))) {
+                                if reversed {
+                                    reversed_series = true;
+                                } else {
+                                    valid_series = true;
+                                }
+                            }
+                        }
+                    }
+                }
+                if reversed_series && !valid_series {
+                    return 12;
+                }
+                if !valid_series {
+                    return 15;
+                }
+            }
+            return 0;
         }
         if self.equal(5, 6) || (self.equal(0, 3) && self.equal(4, 2)) {
             return 14;
