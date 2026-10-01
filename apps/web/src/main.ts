@@ -5,6 +5,7 @@ import * as monaco from "monaco-editor/editor/editor.api.js";
 import "monaco-editor/languages/definitions/cpp/register.js";
 import {createCanvas} from "./canvas.ts";
 import {newProject,parseProject,ProjectStore,type Project} from "../../../packages/project-schema/src/storage.ts";
+import {ProjectHistory} from "../../../packages/project-schema/src/history.ts";
 import profile from "../../../packages/project-schema/uno-profile.json" with {type:"json"};
 import type {RuntimeEvent,AcceptedInput} from "../../../integrations/avr8js/src/runtime.ts";
 
@@ -29,6 +30,13 @@ function App() {
  const store=new ProjectStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
  let initial=newProject(),initialError="",initialSaved=false;
  try {const latest=store.list().at(-1);if(latest){initial=latest;initialSaved=true;}} catch(e){initialError=String(e);}
+ const history=new ProjectHistory(initial);
+ const [canUndo,setCanUndo]=createSignal(false),[canRedo,setCanRedo]=createSignal(false);
+ const [selectedWire,setSelectedWire]=createSignal<string|undefined>(undefined);
+ const [saving,setSaving]=createSignal(false);
+ let autosaveTimer:ReturnType<typeof setTimeout>|undefined;
+ function syncHistory(){setCanUndo(history.canUndo());setCanRedo(history.canRedo());}
+
  const [project,setProject]=createSignal(initial),[saved,setSaved]=createSignal(initialSaved),[notice,setNotice]=createSignal(initialError||"Connect, code, and explore. Build the sketch to start your first simulation."),[error,setError]=createSignal(!!initialError);
  const [state,setState]=createSignal("Created"),[cycle,setCycle]=createSignal("0"),[generation,setGeneration]=createSignal("0"),[led,setLed]=createSignal(false),[pressed,setPressed]=createSignal(false);
  const [buildState,setBuildState]=createSignal("idle"),[diagnostics,setDiagnostics]=createSignal("No build yet. Your sketch compiles locally in the isolated WSL2 builder."),[count,setCount]=createSignal(0);
@@ -47,9 +55,85 @@ function App() {
  function refreshLibrary(){try{setLibrary(store.list());}catch(e){report(e);}}
  function destroyWorker(){if(worker){worker.terminate();worker=undefined;workerCount--;} pendingControl=false;sent.clear();}
  function invalidate(){destroyWorker();program=undefined;setHasProgram(false);sourceHash="";firmwareHash="";setState("Created");setCycle("0");setLed(false);setPressed(false);trace.length=0;inputs.length=0;setCount(0);}
- function change(fn:(p:Project)=>void,sourceChanged=false){if(locked())return;const p=structuredClone(project());fn(p);p.revision++;setProject(p);setSaved(false);if(sourceChanged)invalidate();else if(worker){destroyWorker();setState("Created");setLed(false);} }
- function save(){try{store.save(project());setSaved(true);refreshLibrary();tell("Saved in this browser. Export a project file for a portable backup.");return true;}catch(e){report(e);return false;}}
- function switchProject(p:Project){if(locked())return;if(!saved()&&!save())return;invalidate();setProject(p);setSaved(library().some(item=>item.id===p.id));dirtyEditor=true;editor?.setValue(p.firmware.files[0].content);dirtyEditor=false;tell("Project opened. Build the sketch when you’re ready.");}
+
+ function scheduleAutosave(){
+   clearTimeout(autosaveTimer);
+   autosaveTimer=setTimeout(()=>{
+     if(!saved()&&!locked()){
+       setSaving(true);
+       try{store.save(project());setSaved(true);refreshLibrary();}
+       catch{}
+       finally{setSaving(false);}
+     }
+   },1500);
+ }
+
+ function change(fn:(p:Project)=>void,sourceChanged=false){
+   if(locked())return;
+   const p=structuredClone(project());
+   fn(p);
+   p.revision++;
+   setProject(p);
+   history.push(p);
+   syncHistory();
+   setSaved(false);
+   scheduleAutosave();
+   if(sourceChanged)invalidate();
+   else if(worker){destroyWorker();setState("Created");setLed(false);}
+ }
+
+ function undo(){
+   if(locked()||!canUndo())return;
+   const p=history.undo();
+   if(!p)return;
+   setProject(p);
+   syncHistory();
+   setSaved(false);
+   scheduleAutosave();
+   dirtyEditor=true;
+   editor?.setValue(p.firmware.files[0].content);
+   dirtyEditor=false;
+   tell("Undo applied.");
+ }
+
+ function redo(){
+   if(locked()||!canRedo())return;
+   const p=history.redo();
+   if(!p)return;
+   setProject(p);
+   syncHistory();
+   setSaved(false);
+   scheduleAutosave();
+   dirtyEditor=true;
+   editor?.setValue(p.firmware.files[0].content);
+   dirtyEditor=false;
+   tell("Redo applied.");
+ }
+
+ function save(){try{clearTimeout(autosaveTimer);store.save(project());setSaved(true);refreshLibrary();tell("Saved in this browser. Export a project file for a portable backup.");return true;}catch(e){report(e);return false;}}
+ function switchProject(p:Project){if(locked())return;if(!saved()&&!save())return;invalidate();setProject(p);history.reset(p);syncHistory();setSelectedWire(undefined);setSaved(library().some(item=>item.id===p.id));dirtyEditor=true;editor?.setValue(p.firmware.files[0].content);dirtyEditor=false;tell("Project opened. Build the sketch when you’re ready.");}
+
+ function deleteSelectedWire(){
+   const id=selectedWire();
+   if(!id||locked())return;
+   change(p=>{p.wires=p.wires.filter(w=>w.id!==id);});
+   setSelectedWire(undefined);
+   tell("Wire removed.");
+ }
+
+ function toggleSwitch(id:string){
+   if(locked())return;
+   change(p=>{
+     const sw=p.components.find(c=>c.id===id);
+     if(sw){
+       const nextClosed=!(sw.properties as any).closed;
+       (sw.properties as any).closed=nextClosed;
+       tell(`Switch turned ${nextClosed?'ON':'OFF'}.`);
+       if(['Running','Paused'].includes(state()))press(nextClosed);
+     }
+   });
+ }
+
  async function api(path:string,method="GET",body?:unknown){
    const response=await fetch('/api/'+path,{method,headers:{'X-Circuit-Client':'1','X-Circuit-Session':token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
    const value=await response.json();if(!response.ok)throw new Error(value.error??`HTTP ${response.status}`);return value;
@@ -81,7 +165,12 @@ function App() {
    worker.onerror=e=>{report(e.message);partial=true;destroyWorker();setState('Failed');initReject?.(new Error(e.message));initReject=undefined;};
    worker.onmessage=({data:m})=>{
      lastHeartbeat=performance.now();
-     if(m.type==='ready'){setState('Ready');setCycle(m.cycle);setGeneration(m.generation);initResolve?.();initResolve=undefined;initReject=undefined;return;}
+     if(m.type==='ready'){
+       setState('Ready');setCycle(m.cycle);setGeneration(m.generation);initResolve?.();initResolve=undefined;initReject=undefined;
+       const activeSw=runProject?.components.find(c=>c.type==='switch'&&(c.properties as any).closed);
+       if(activeSw)press(true);
+       return;
+     }
      if(m.type==='error'){
        trace.push(...(m.events??[]));inputs.push(...(m.inputs??[]));setCount(trace.length+inputs.length);partial=true;report(m.error);setState('Failed');setPressed(false);
        initReject?.(new Error(m.error));initReject=undefined;destroyWorker();return;
@@ -110,7 +199,15 @@ function App() {
  let firstPin:string|undefined;
  function pickPin(id:string,pin:string){const value=id+':'+pin;if(!firstPin){firstPin=value;setFrom(value);tell(`Selected ${id} ${pin}. Select the other pin to connect.`);}else{setTo(value);firstPin=undefined;try{connect();}catch(e){report(e);}}}
  function component(){return project().components.find(c=>c.id===selected());}
- function add(type:string){change(p=>{if(p.components.some(c=>c.type===type))throw new Error(`This profile allows one ${type}.`);p.components.push({id:type,type,modelVersion:'1.0.0',position:{x:360,y:230},rotation:0,properties:type==='resistor'?{resistanceOhms:220}:{}});});setSelected(type);}
+ function add(type:string){
+   change(p=>{
+     if(p.components.some(c=>c.type===type))throw new Error(`This profile allows one ${type}.`);
+     const props=type==='resistor'?{resistanceOhms:220}:type==='led'?{color:'red'}:type==='switch'?{closed:false}:{};
+     const pos=type==='switch'?{x:400,y:280}:type==='buzzer'?{x:500,y:280}:{x:360,y:230};
+     p.components.push({id:type,type,modelVersion:'1.0.0',position:pos,rotation:0,properties:props as any});
+   });
+   setSelected(type);
+ }
  function exportTrace(){download(project().title+'.trace.json',{schemaVersion:1,runId,profile:profile.id,versions:{avr8js:'0.21.1',core:'poc-v1',models:'1.0.0',toolchain:project().firmware.toolchainProfile},firmwareHash,sourceHash,project:runProject,generation:generation(),cycle:cycle(),partial,events:trace,inputs});}
  const safe=(action:()=>void)=>()=>{try{action();}catch(e){report(e);}};
  const button=(label:string,action:()=>void,disabled:()=>boolean=()=>false,className='')=>h('button',{onClick:safe(action),disabled,class:className},label);
@@ -120,22 +217,43 @@ function App() {
    monaco.editor.defineTheme('circuit',{base:'vs',inherit:true,rules:[],colors:{'editor.background':'#ffffff','editorLineNumber.foreground':'#a6b7ad','editor.lineHighlightBackground':'#f4f8f5','editor.selectionBackground':'#d5e8de'}});
    editor=monaco.editor.create(editorHost,{value:project().firmware.files[0].content,language:'cpp',theme:'circuit',automaticLayout:true,minimap:{enabled:false},fontSize:13,lineHeight:23,scrollBeyondLastLine:false,padding:{top:20},tabSize:2,ariaLabel:'Sketch source',wordWrap:'on',stickyScroll:{enabled:false}});
    editor.onDidChangeModelContent(()=>{if(!dirtyEditor)change(p=>p.firmware.files[0].content=editor.getValue(),true);});
-   try{canvas=await createCanvas(canvasHost,(id,x,y)=>change(p=>{p.components.find(c=>c.id===id)!.position={x,y};}),pickPin);canvas.update(project(),led(),pressed(),locked());ready=true;}catch(e){report(e);}
+   try{
+     canvas=await createCanvas(canvasHost,(id,x,y)=>change(p=>{p.components.find(c=>c.id===id)!.position={x,y};}),pickPin,setSelectedWire,toggleSwitch);
+     canvas.update(project(),led(),pressed(),locked(),selectedWire());
+     ready=true;
+   }catch(e){report(e);}
+
+   window.addEventListener('keydown',e=>{
+     if(locked())return;
+     const target=e.target as HTMLElement|null;
+     const tag=(target?.tagName??'').toLowerCase();
+     if(tag==='input'||tag==='textarea'||target?.closest('.monaco-editor'))return;
+     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+       e.preventDefault();
+       if(e.shiftKey)redo();else undo();
+     }else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){
+       e.preventDefault();
+       redo();
+     }else if((e.key==='Delete'||e.key==='Backspace')&&selectedWire()){
+       e.preventDefault();
+       deleteSelectedWire();
+     }
+   });
  });
- createEffect(()=>{const p=project(),on=led(),down=pressed(),disabled=locked();canvas?.update(p,on,down,disabled);editor?.updateOptions({readOnly:disabled});});
+ createEffect(()=>{const p=project(),on=led(),down=pressed(),disabled=locked(),selW=selectedWire();canvas?.update(p,on,down,disabled,selW);editor?.updateOptions({readOnly:disabled});});
  window.addEventListener('blur',()=>press(false));
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state()==='Running'){press(false);control(2);tell('Simulation paused because this tab is hidden. Resume when you return.');}});
  window.addEventListener('beforeunload',e=>{if(!saved()){e.preventDefault();e.returnValue='';}});
  window.addEventListener('pagehide',()=>{if(job&&token)void fetch('/api/builds/'+job,{method:'DELETE',headers:{'X-Circuit-Client':'1','X-Circuit-Session':token},keepalive:true}).catch(()=>{});destroyWorker();});
  setInterval(()=>{if(worker&&performance.now()-lastHeartbeat>2000){partial=true;destroyWorker();setState('Failed');report('WORKER_TIMEOUT: simulation stopped; export the partial trace and reset.');initReject?.(new Error('WORKER_TIMEOUT'));initReject=undefined;}},250);
  // Read-only diagnostics used by browser acceptance tests; no session token/source is exposed.
- (window as any).studio={get ready(){return ready;},get state(){return state();},get cycle(){return cycle();},get generation(){return generation();},get buildState(){return buildState();},get led(){return led();},get workers(){return workerCount;},get latency(){return latencies.slice();},get rendering(){return canvas?.metrics();},get trace(){return structuredClone(trace);},get inputs(){return structuredClone(inputs);}};
+ (window as any).studio={get ready(){return ready;},get state(){return state();},get cycle(){return cycle();},get generation(){return generation();},get buildState(){return buildState();},get led(){return led();},get workers(){return workerCount;},get latency(){return latencies.slice();},get rendering(){return canvas?.metrics();},get trace(){return structuredClone(trace);},get inputs(){return structuredClone(inputs);},get canUndo(){return canUndo();},get canRedo(){return canRedo();}};
  return h('div',
   h('header',h('.brand',h('.mark','⌁'),h('div',h('strong','Circuit Studio'),h('.eyebrow','A small idea. A working circuit.'))),h('.local','Local workspace · WSL2')),
-  h('.topbar',h('div',h('input.title',{'aria-label':'Project title',value:()=>project().title,maxLength:200,disabled:locked,onInput:(e:InputEvent)=>change(p=>p.title=(e.target as HTMLInputElement).value)}),h('.project-name',()=>saved()?'Saved locally · Uno digital profile':'Unsaved changes · save or export to keep your work')),
-    h('.actions',button('Save project',()=>{save();},locked),button('Export project',()=>download(project().title+'.json',project())),button('Import',()=>importFile.click(),locked),button('Build sketch',()=>{void build();},locked,'primary'))),
+  h('.topbar',h('div',h('input.title',{'aria-label':'Project title',value:()=>project().title,maxLength:200,disabled:locked,onInput:(e:InputEvent)=>change(p=>p.title=(e.target as HTMLInputElement).value)}),h('.project-name',()=>saving()?'Autosaving changes…':(saved()?'Saved locally · Uno digital profile':'Unsaved changes · save or export to keep your work'))),
+    h('.actions',button('Undo',()=>{undo();},()=>locked()||!canUndo(),'small'),button('Redo',()=>{redo();},()=>locked()||!canRedo(),'small'),button('Save project',()=>{save();},locked),button('Export project',()=>download(project().title+'.json',project())),button('Import',()=>importFile.click(),locked),button('Build sketch',()=>{void build();},locked,'primary'))),
   h('main',h('div',{class:()=>error()?'notice error':'notice',role:'status','aria-live':'polite'},notice),
-   h('.lab',h('section.panel',h('.panel-head',h('span','01 / Circuit workspace'),h('span.badge','DIGITAL · 16 MHz')),h('div.workspace',{ref:(e:HTMLDivElement)=>canvasHost=e}),h('.canvas-foot',h('span','Drag components · select two pins to wire'),h('span',()=>project().components.length+' components / '+project().wires.length+' wires'))),
+   h('.lab',h('section.panel',h('.panel-head',h('span','01 / Circuit workspace'),h('span.badge','DIGITAL · 16 MHz')),h('div.workspace',{ref:(e:HTMLDivElement)=>canvasHost=e}),h('.canvas-foot',h('span','Drag components · select two pins to wire · click wire to select'),h('span',()=>project().components.length+' components / '+project().wires.length+' wires'))),
     h('section.panel',h('.panel-head',h('span','02 / sketch.ino'),h('span.badge','C++ · ARDUINO UNO')),h('div.editor',{ref:(e:HTMLDivElement)=>editorHost=e}),h('.editor-foot',h('span','Arduino AVR 1.8.8'),h('span',()=>buildState()==='succeeded'?'✓ Compiled locally':'Changes require a new build')))),
    h('.controls',h('button.primary',{onClick:()=>{void run();},disabled:()=>!hasProgram()||locked()&&state()!=='Paused'||state()==='Running'},()=>state()==='Paused'?'Resume':'Run'),button('Pause',()=>control(2),()=>state()!=='Running'),button('Stop',()=>control(4),()=>!['Running','Paused','Ready'].includes(state())),button('Reset',()=>{if(worker)control(5);else{void initialize().catch(report);}},()=>!hasProgram()),
     h('button.hold',{disabled:()=>!['Running','Paused'].includes(state()),'aria-pressed':pressed,onPointerDown:(e:PointerEvent)=>{if(e.isTrusted)(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);press(true);},onPointerUp:()=>press(false),onPointerCancel:()=>press(false),onKeyDown:(e:KeyboardEvent)=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press(true);}},onKeyUp:()=>press(false),onBlur:()=>press(false)},'Hold button'),
@@ -143,14 +261,17 @@ function App() {
    h('.lower',h('section.panel',h('.panel-head',h('span','Connections & parts'),h('span.badge','220 Ω SERIES CIRCUIT')),h('.inside',
     h('.component-tools',h('select',{'aria-label':'Selected component',value:selected,onChange:(e:Event)=>setSelected((e.target as HTMLSelectElement).value)},()=>project().components.map(c=>h('option',{value:c.id,selected:()=>selected()===c.id},c.id))),
      button('Rotate',()=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.rotation=(c.rotation+90)%360;}),locked,'small'),button('Remove part',()=>change(p=>{if(selected()==='uno')throw new Error('The Uno is required.');p.components=p.components.filter(c=>c.id!==selected());p.wires=p.wires.filter(w=>w.from.componentId!==selected()&&w.to.componentId!==selected());}),locked,'small'),
-     h('input',{type:'number','aria-label':'Component X',value:()=>component()?.position.x??0,disabled:locked,onChange:(e:Event)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.position.x=Math.max(0,Math.min(600,Number((e.target as HTMLInputElement).value)));})}),
-     h('input',{type:'number','aria-label':'Component Y',value:()=>component()?.position.y??0,disabled:locked,onChange:(e:Event)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.position.y=Math.max(0,Math.min(370,Number((e.target as HTMLInputElement).value)));})})),
-    h('.wire-form',h('select',{'aria-label':'Wire from',value:from,disabled:locked,onChange:(e:Event)=>setFrom((e.target as HTMLSelectElement).value)},pinOptions(from)),h('span','→'),h('select',{'aria-label':'Wire to',value:to,disabled:locked,onChange:(e:Event)=>setTo((e.target as HTMLSelectElement).value)},pinOptions(to)),button('Connect',connect,locked,'small')),
-    h('.wire-list',()=>project().wires.map(w=>h('.wire-row',h('span',`${w.from.componentId} ${w.from.pinId} → ${w.to.componentId} ${w.to.pinId}`),h('button',{'aria-label':'Remove wire '+w.id,disabled:locked,onClick:()=>change(p=>p.wires=p.wires.filter(x=>x.id!==w.id))},'×')))),
-    h('.actions',{style:'margin-top:12px'},...['led','resistor','button'].map(type=>button('Add '+type,()=>add(type),()=>locked()||project().components.some(c=>c.type===type),'small')),button('Clear wires',()=>change(p=>p.wires=[]),locked,'small')))),
+     ()=>component()?.type==='led'?h('select',{'aria-label':'LED Color',value:()=>(component()?.properties as any)?.color??'red',disabled:locked,onChange:(e:Event)=>change(p=>{const l=p.components.find(c=>c.id===selected());if(l)(l.properties as any).color=(e.target as HTMLSelectElement).value;})},['red','green','blue','yellow'].map(c=>h('option',{value:c,selected:()=>((component()?.properties as any)?.color??'red')===c},c.toUpperCase()))):null,
+     ()=>component()?.type==='switch'?button('Toggle switch',()=>toggleSwitch(selected()),locked,'small'):null,
+     h('input',{type:'number','aria-label':'Component X',value:()=>component()?.position.x??0,disabled:locked,onChange:(e:Event)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.position.x=Math.max(0,Math.min(600,Math.round(Number((e.target as HTMLInputElement).value)/20)*20));})}),
+     h('input',{type:'number','aria-label':'Component Y',value:()=>component()?.position.y??0,disabled:locked,onChange:(e:Event)=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.position.y=Math.max(0,Math.min(370,Math.round(Number((e.target as HTMLInputElement).value)/20)*20));})})),
+    h('.wire-form',h('select',{'aria-label':'Wire from',value:from,disabled:locked,onChange:(e:Event)=>setFrom((e.target as HTMLSelectElement).value)},pinOptions(from)),h('span','→'),h('select',{'aria-label':'Wire to',value:to,disabled:locked,onChange:(e:Event)=>setTo((e.target as HTMLSelectElement).value)},pinOptions(to)),button('Connect',connect,locked,'small'),
+     ()=>selectedWire()?button('Delete wire',deleteSelectedWire,locked,'small danger'):null),
+    h('.wire-list',()=>project().wires.map(w=>h('.wire-row',{class:w.id===selectedWire()?'wire-row selected':'wire-row',onClick:()=>setSelectedWire(w.id===selectedWire()?undefined:w.id)},h('span',`${w.from.componentId} ${w.from.pinId} → ${w.to.componentId} ${w.to.pinId}`),h('button',{'aria-label':'Remove wire '+w.id,disabled:locked,onClick:(e:MouseEvent)=>{e.stopPropagation();change(p=>p.wires=p.wires.filter(x=>x.id!==w.id));if(selectedWire()===w.id)setSelectedWire(undefined);}},'×')))),
+    h('.actions',{style:'margin-top:12px'},...['led','resistor','button','switch','buzzer'].map(type=>button('Add '+type,()=>add(type),()=>locked()||project().components.some(c=>c.type===type),'small')),button('Clear wires',()=>change(p=>{p.wires=[];setSelectedWire(undefined);}),locked,'small')))),
     h('section.panel',h('.panel-head',h('span','Build output & trace'),h('.actions',button('Cancel build',()=>{if(job)void api('builds/'+job,'DELETE').catch(report);},()=>!['queued','running'].includes(buildState()),'small'),button('Export trace',exportTrace,()=>count()===0,'small'))),h('.inside',h('pre.diagnostics',diagnostics),h('.muted',()=>`${count().toLocaleString()} events · generation ${generation()} · trace limit 100,000`)))),
    h('.library',h('span.muted','PROJECTS'),h('select',{'aria-label':'Saved projects',onChange:(e:Event)=>{const p=library().find(p=>p.id===(e.target as HTMLSelectElement).value);if(p)switchProject(p);},disabled:locked},h('option',{value:''},'Open a saved project…'),()=>library().map(p=>h('option',{value:p.id},p.title))),button('New button project',()=>switchProject(newProject('button')),locked,'small'),button('New blink project',()=>switchProject(newProject('blink')),locked,'small'),button('Delete saved copy',()=>{store.remove(project().id);setSaved(false);refreshLibrary();tell('Saved copy deleted. The open editor is still available to export or save.');},locked,'small danger')),
-   h('details.fidelity',h('summary','About this simulation profile'),h('p',h('strong','A digital learning model. '),'One Uno, an LED with a 220 Ω series resistor, and an INPUT_PULLUP button on D2. D13 drives the LED. Both resistor/LED series orders work. No analog voltage, current, bounce, ADC, PWM, serial, or general breadboard solver is modeled. Unsupported operations stop explicitly. Arduino delay()/millis() use Timer0. Runs are capped at 60 simulated seconds.'),h('p','Projects stay in this browser until you delete them. Builds run in the local WSL2 sandbox; scratch source is removed after each build, and in-memory firmware expires after one hour. Export a project before clearing browser storage. This is a private prototype.')),
+   h('details.fidelity',h('summary','About this simulation profile'),h('p',h('strong','A digital learning model. '),'One Uno, an LED with a 220 Ω series resistor, and an INPUT_PULLUP button or switch on D2. D13 drives the LED. Both resistor/LED series orders work. No analog voltage, current, bounce, ADC, PWM, serial, or general breadboard solver is modeled. Unsupported operations stop explicitly. Arduino delay()/millis() use Timer0. Runs are capped at 60 simulated seconds.'),h('p','Projects stay in this browser until you delete them. Builds run in the local WSL2 sandbox; scratch source is removed after each build, and in-memory firmware expires after one hour. Export a project before clearing browser storage. This is a private prototype.')),
    h('input',{type:'file',accept:'.json,application/json',hidden:true,ref:(e:HTMLInputElement)=>importFile=e,onChange:async()=>{try{const f=importFile.files?.[0];if(!f)return;if(f.size>1048576)throw new Error('PROJECT_TOO_LARGE');switchProject(parseProject(JSON.parse(await f.text())));}catch(e){report(e);}finally{importFile.value='';}}})
   )
  );

@@ -46,7 +46,9 @@
               "uno",
               "led",
               "resistor",
-              "button"
+              "button",
+              "switch",
+              "buzzer"
             ]
           },
           "modelVersion": {
@@ -117,8 +119,70 @@
                   "additionalProperties": false
                 }
               }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "led"
+                }
+              }
             },
-            "else": {
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "enum": [
+                        "red",
+                        "green",
+                        "blue",
+                        "yellow"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "switch"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "closed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "uno",
+                    "button",
+                    "buzzer"
+                  ]
+                }
+              }
+            },
+            "then": {
               "properties": {
                 "properties": {
                   "type": "object",

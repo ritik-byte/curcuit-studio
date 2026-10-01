@@ -49,8 +49,8 @@ export async function createRuntime(wasm: Uint8Array, program: Uint8Array, maxCy
     const result = validateProject(project);
     if (!result.valid) throw new Error(result.issues[0].code);
     const value = project as { components: {id: string;type: string}[]; wires: {from:{componentId:string;pinId:string};to:{componentId:string;pinId:string}}[] };
-    const pins: Record<string,Record<string,number>> = {uno:{D13:0,D2:1,GND:2},led:{A:3,K:4},resistor:{"1":5,"2":6},button:{"1":7,"2":8}};
-    const bits: Record<string,number> = {uno:1,led:2,resistor:4,button:8};
+    const pins: Record<string,Record<string,number>> = {uno:{D13:0,D2:1,GND:2},led:{A:3,K:4},resistor:{"1":5,"2":6},button:{"1":7,"2":8},switch:{"1":7,"2":8},buzzer:{POS:3,NEG:4}};
+    const bits: Record<string,number> = {uno:1,led:2,resistor:4,button:8,switch:8,buzzer:2};
     const components = new Map(value.components.map(c=>[c.id,c.type]));
     core.net_clear(value.components.reduce((m,c)=>m|bits[c.type],0));
     for (const wire of value.wires) check(core.net_wire(pins[components.get(wire.from.componentId)!][wire.from.pinId],pins[components.get(wire.to.componentId)!][wire.to.pinId]));

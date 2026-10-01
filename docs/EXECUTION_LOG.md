@@ -305,3 +305,39 @@ metadata with an empty library index. Reprovisioning and the complete offline
 build suite passed; compiled bytes are unchanged and fixture build p95 is below
 one second on the final run. README.md documents launch, stop, verification,
 retention and scope. PHASE1_ACCEPTANCE.md records completion and known limits.
+
+## 2026-10-01 — Phase 2: Reliable Editor (Option A) & Component Expansion (Option C)
+
+Authorization: User approved continuing with Option A (Reliable Editor) and Option C (Component Expansion).
+
+### Scope and Implementation
+
+1. **Option A — Reliable Editor & Usability**:
+   - `packages/project-schema/src/history.ts`: Implemented `ProjectHistory` with immutable project snapshots, 50-step bounded depth, identical-state deduplication, and undo/redo navigation.
+   - `packages/project-schema/test/history.test.ts`: 6 unit tests covering initial state, push, undo, redo, stack clearing on divergent edit, duplicate skipping, max depth enforcement, and reset.
+   - `apps/web/src/canvas.ts`: 20px grid snapping for component placement and drag release, matching the visual background grid dots.
+   - Interactive canvas wire selection: clicking wires selects them, renders a cyan selection halo (`#06b6d4`, 8px width, 0.65 alpha) and thicker stroke. Clicking canvas deselects.
+   - Keyboard deletion: pressing `Delete` or `Backspace` removes the selected wire.
+   - `apps/web/src/main.ts`: Undo and Redo toolbar controls and keyboard shortcuts (`Ctrl+Z`, `Ctrl+Y`, `Ctrl+Shift+Z`).
+   - Debounced autosave (1.5s) to local storage with real-time topbar status (`Autosaving changes…`, `Saved locally · Uno digital profile`, `Unsaved changes`).
+
+2. **Option C — Component Library Expansion**:
+   - `packages/project-schema/uno-profile.json`: Added pin definitions for `switch` (`pins`: `1`, `2`) and `buzzer` (`pins`: `POS`, `NEG`).
+   - `packages/project-schema/project.schema.json`: Added `switch` and `buzzer` to component types enum; added property validation for `led` (`color`: `red`, `green`, `blue`, `yellow`), `switch` (`closed`: `boolean`), and `buzzer` (`{}`).
+   - Standalone ESM schema validator regenerated via `scripts/generate-validator.mjs` (maintaining CSP compatibility with zero `eval`).
+   - `packages/project-schema/test/components.test.ts`: 5 tests verifying LED color options, invalid color rejection, switch and buzzer validity, and invalid pin rejection.
+   - `integrations/avr8js/src/runtime.ts`: Added `switch` and `buzzer` pin and bit resolution.
+   - `apps/web/src/canvas.ts`: Dynamic rendering for configurable LED colors (`red`, `green`, `blue`, `yellow`) with illuminated glow and halo; interactive slide switch with metallic casing, toggle slot, and sliding knob with click-to-toggle; piezo buzzer with center sound aperture and animated radiating sound waves during active pin drive.
+   - `apps/web/src/main.ts`: Added LED color selector, toggle switch controls, and add buttons for `switch` and `buzzer`.
+
+### Verification Evidence
+
+- `npm.cmd test`: 66 unit/integration tests pass (0 failures, 0 skipped).
+- `npm.cmd run test:core`: 11 Rust WASM core tests pass.
+- `npm.cmd run typecheck`: Strict TypeScript checking passes with 0 errors.
+- `.\scripts\verify.ps1`: Release WASM build, typecheck, 66 TS tests, 11 Rust tests, `cargo fmt --check`, `cargo clippy -D warnings`, and npm audit pass.
+- `node scripts/test-phase2.mjs`: Interactive Playwright verification of Undo, Redo, wire selection/deletion, LED color change, switch toggle, and buzzer addition passes.
+- `node scripts/verify-app.mjs`: Chrome and Edge end-to-end suite passes (100 reset/stop cycles per browser, 0 live simulation workers after stop, ~60 FPS median rendering, control p95 under 17 ms).
+- `node scripts/verify-app-failures.mjs`: Error handling passes in Chrome and Edge (compiler error, floating input, contention, future schema version, storage quota preservation, CORS origin rejection).
+- `node scripts/verify-worker.mjs`: Backpressure and 10-repetition scheduled button traces match across Chrome and Edge with exact trace SHA-256 `fc9382555746c40cfa03b0c1eccb4e2dccea6c6a14e13b133d234aa58ec419d6`.
+

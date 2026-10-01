@@ -1,6 +1,6 @@
 import fixture from "../../../tests/fixtures/uno-led-button.project.json" with {type:"json"};
 import {validateProject} from "./validate.ts";
-export type Project = Omit<typeof fixture,"components"> & {components:{id:string;type:string;modelVersion:string;position:{x:number;y:number};rotation:number;properties:{resistanceOhms?:number}}[]};
+export type Project = Omit<typeof fixture,"components"> & {components:{id:string;type:string;modelVersion:string;position:{x:number;y:number};rotation:number;properties:{resistanceOhms?:number;color?:"red"|"green"|"blue"|"yellow";closed?:boolean}}[]};
 export function parseProject(value: unknown): Project {
   const result=validateProject(value);
   if(!result.valid) throw new Error(result.issues[0].code+" "+result.issues[0].path);
