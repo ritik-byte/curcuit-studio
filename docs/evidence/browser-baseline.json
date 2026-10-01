@@ -1,0 +1,26 @@
+{
+  "recordedAt": "2026-09-30T14:32:01.082Z",
+  "mode": "headless installed desktop browsers; Worker benchmark",
+  "browsers": [
+    {
+      "name": "Chrome",
+      "version": "153.0.8010.54",
+      "repetitions": 10,
+      "traceSHA256": "0a040237f34fa1fd4c10c46214984a240cd7b5610e8d4b06f16aa8e9fe0cb9fa",
+      "virtualSeconds": 10,
+      "wallMilliseconds": 54848.80000001192,
+      "largestObservedSliceMs": 47.80000001192093,
+      "throughputPass": false
+    },
+    {
+      "name": "Edge",
+      "version": "154.0.4258.37",
+      "repetitions": 10,
+      "traceSHA256": "0a040237f34fa1fd4c10c46214984a240cd7b5610e8d4b06f16aa8e9fe0cb9fa",
+      "virtualSeconds": 10,
+      "wallMilliseconds": 100239.5,
+      "largestObservedSliceMs": 44.89999997615814,
+      "throughputPass": false
+    }
+  ]
+}

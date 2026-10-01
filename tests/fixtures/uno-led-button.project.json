@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": "poc-led-button",
+  "revision": 1,
+  "title": "Uno LED and button",
+  "board": {
+    "profile": "uno-digital-poc-v1",
+    "mcu": "atmega328p",
+    "clockHz": 16000000,
+    "flashBytes": 32768,
+    "sramBytes": 2048,
+    "applicationBytes": 32256
+  },
+  "components": [
+    {
+      "id": "uno",
+      "type": "uno",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "led",
+      "type": "led",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 50
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "resistor",
+      "type": "resistor",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 200,
+        "y": 50
+      },
+      "rotation": 0,
+      "properties": {
+        "resistanceOhms": 220
+      }
+    },
+    {
+      "id": "button",
+      "type": "button",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 300,
+        "y": 200
+      },
+      "rotation": 0,
+      "properties": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "componentId": "uno",
+        "pinId": "D13"
+      },
+      "to": {
+        "componentId": "resistor",
+        "pinId": "1"
+      }
+    },
+    {
+      "id": "w2",
+      "from": {
+        "componentId": "resistor",
+        "pinId": "2"
+      },
+      "to": {
+        "componentId": "led",
+        "pinId": "A"
+      }
+    },
+    {
+      "id": "w3",
+      "from": {
+        "componentId": "led",
+        "pinId": "K"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "w4",
+      "from": {
+        "componentId": "uno",
+        "pinId": "D2"
+      },
+      "to": {
+        "componentId": "button",
+        "pinId": "1"
+      }
+    },
+    {
+      "id": "w5",
+      "from": {
+        "componentId": "button",
+        "pinId": "2"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    }
+  ],
+  "firmware": {
+    "entrypoint": "sketch.ino",
+    "files": [
+      {
+        "path": "sketch.ino",
+        "content": "void setup() { pinMode(13, OUTPUT); pinMode(2, INPUT_PULLUP); }\nvoid loop() { digitalWrite(13, !digitalRead(2)); }\n"
+      }
+    ],
+    "target": "arduino:avr:uno",
+    "toolchainProfile": "arduino-cli-1.5.1_avr-1.8.8"
+  },
+  "simulation": {
+    "maxCycles": "960000000"
+  },
+  "extensions": {
+    "studio.example:lesson": {
+      "name": "LED button"
+    }
+  }
+}

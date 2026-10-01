@@ -1,0 +1,42 @@
+import fixture from "../../../tests/fixtures/uno-led-button.project.json" with {type:"json"};
+import {validateProject} from "./validate.ts";
+export type Project = Omit<typeof fixture,"components"> & {components:{id:string;type:string;modelVersion:string;position:{x:number;y:number};rotation:number;properties:{resistanceOhms?:number}}[]};
+export function parseProject(value: unknown): Project {
+  const result=validateProject(value);
+  if(!result.valid) throw new Error(result.issues[0].code+" "+result.issues[0].path);
+  return structuredClone(value) as Project;
+}
+const KEY="circuit-studio.projects.v1";
+export class ProjectStore {
+  private backend: Pick<Storage,"getItem"|"setItem">;
+  constructor(backend: Pick<Storage,"getItem"|"setItem">) { this.backend=backend; }
+  list(): Project[] {
+    let raw:string|null;
+    try { raw=this.backend.getItem(KEY); } catch { throw new Error("STORAGE_READ: browser storage is unavailable"); }
+    if(raw===null) return [];
+    let values:unknown;
+    try { values=JSON.parse(raw); } catch { throw new Error("STORAGE_CORRUPT: export your current work before repairing storage"); }
+    if(!Array.isArray(values)||values.length>20) throw new Error("STORAGE_CORRUPT");
+    const projects=values.map(parseProject);
+    if(new Set(projects.map(p=>p.id)).size!==projects.length)throw new Error("STORAGE_CORRUPT");
+    return projects;
+  }
+  save(value:unknown): void {
+    const project=parseProject(value), projects=this.list();
+    const index=projects.findIndex(p=>p.id===project.id);
+    if(index>=0)projects.splice(index,1); projects.push(project);
+    if(projects.length>20)throw new Error("PROJECT_LIMIT: export and delete an older project first");
+    this.write(projects);
+  }
+  remove(id:string): void { this.write(this.list().filter(p=>p.id!==id)); }
+  private write(projects:Project[]): void {
+    try { this.backend.setItem(KEY,JSON.stringify(projects)); }
+    catch { throw new Error("STORAGE_WRITE: not saved; export a file to keep your changes"); }
+  }
+}
+export function newProject(sample:"blink"|"button"="button"):Project {
+  const p=structuredClone(fixture); p.id="project-"+crypto.randomUUID(); p.title=sample==="blink"?"Blink study":"Button light";
+  p.components.forEach(c=>{ c.position=({uno:{x:80,y:100},resistor:{x:360,y:100},led:{x:550,y:100},button:{x:400,y:290}} as Record<string,{x:number;y:number}>)[c.type]; });
+  p.firmware.files[0].content=sample==="blink"?"// D13 → 220 Ω → LED → GND\nvoid setup() {\n  pinMode(13, OUTPUT);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(100);\n  digitalWrite(13, LOW);\n  delay(100);\n}\n":"// Hold the button to light the LED.\nvoid setup() {\n  pinMode(13, OUTPUT);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  bool pressed = digitalRead(2) == LOW;\n  digitalWrite(13, pressed ? HIGH : LOW);\n}\n";
+  return p;
+}

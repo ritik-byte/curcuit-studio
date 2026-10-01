@@ -1,0 +1,29 @@
+{
+  "id": "uno-digital-poc-v1",
+  "mcu": "atmega328p",
+  "clockHz": 16000000,
+  "flashBytes": 32768,
+  "sramBytes": 2048,
+  "applicationBytes": 32256,
+  "maxCycles": "960000000",
+  "pins": {
+    "uno": [
+      "D2",
+      "D13",
+      "GND"
+    ],
+    "led": [
+      "A",
+      "K"
+    ],
+    "resistor": [
+      "1",
+      "2"
+    ],
+    "button": [
+      "1",
+      "2"
+    ]
+  }
+}
+

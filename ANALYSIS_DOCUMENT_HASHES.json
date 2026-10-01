@@ -1,0 +1,74 @@
+﻿[
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\00_START_HERE.md",
+        "Hash":  "55BA3E2EE68545EF8A61FAB8382D152B35ED64969DEF1B5003863769B1EB2F0A"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\01_IDEA_AND_PRODUCT_BRIEF.md",
+        "Hash":  "841FA7CFEBAEF34C5DDF2FA96B98124731B7A77AC9CD5519865AE32A437BC729"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\02_REQUIREMENTS.md",
+        "Hash":  "581C8775F470A082B8F2C14810A72E92FC702CDBE40402F1CC1C02751BFD656A"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\03_ASSUMPTIONS_AND_OPEN_QUESTIONS.md",
+        "Hash":  "75AD2A910DD9CF4193D4DA4F069E4BF7B42A93BF07B1BBB3E3FB1F07A2F3DAF1"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\04_TECH_STACK_AND_ADR.md",
+        "Hash":  "242813667F43378F3D0FCAD526ABF0B44E5E632DF49AC661C59C134C2E8E2878"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\05_ARCHITECTURE.md",
+        "Hash":  "3031A515F4E36A00FC87ED2454E6657560E7CDA643659CE961FF1DA3CD065651"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\06_SYSTEM_DESIGN.md",
+        "Hash":  "F01E55AB360F5B61421A9F57902DD07ED39583359AA9DC64C316912C8053542A"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\07_TDD_AND_QUALITY_STRATEGY.md",
+        "Hash":  "AAEE1480D67673524E1B23FCDD8CF7E6464C41700B177495F4A8B30213984227"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\08_REPOSITORY_STRUCTURE.md",
+        "Hash":  "4E440EEDAB5ECAA7623508B0D480A7485869D143910FBC75623F2FCD3A95F70E"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\09_REUSABLE_COMPONENTS_AND_OPEN_SOURCE.md",
+        "Hash":  "5BCD29D74869CAFAFBAC09B6D825E90970A53327C2752473D108EFC06A858E6B"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\10_PHASE_PLAN.md",
+        "Hash":  "9C5E04AA859E7A6295E0FDEE617C4B6F7F486609F4557B92CFB0332EE072BF04"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\11_RISKS_AND_THREAT_MODEL.md",
+        "Hash":  "B290E41FA8FF811F617E109819F72941E9B145FB6BBB5CBA23D05BC154A90CCC"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\12_OPERATIONS_AND_OBSERVABILITY.md",
+        "Hash":  "22EE12D0CCAE46A073841CD0F8965C5AD813E1ADA4B8A48A6A5C17B1F6EA293B"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\13_DECISION_LOG_AND_GLOSSARY.md",
+        "Hash":  "90CCF88D21D20435343CE27160A1651FD9349447895C0206CAA2A9D23EBC773F"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\14_MASTER_AGENT_PROMPT.md",
+        "Hash":  "63EDC3172683809B70540369A5C91EF9AE127827D691EE5D093794D10E625596"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\15_AGENT_EXECUTION_CHECKLIST.md",
+        "Hash":  "679EC533082F2F87B0FC419DA3234B44C53FA0EC297D88D8D822CCC3B328264D"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\16_REFERENCE_REGISTER.md",
+        "Hash":  "23D1FE23E29609555E124E6275E116F59E75FB07D2E6779DF94B7BBA0DE438A3"
+    },
+    {
+        "Path":  "C:\\Users\\rtkwi\\Desktop\\Simulation\\circuit_studio_project_docs\\17_DEFINITION_OF_READY_AND_DONE.md",
+        "Hash":  "395567E8CBB99C4DC5A6E862E6E925F4AF66EB270EA58599E011D215A3307E7F"
+    }
+]

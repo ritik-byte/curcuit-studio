@@ -1,0 +1,29 @@
+{
+  "recordedAt": "2026-10-01T06:55:31.220Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "tenButtonTracesMatch": true,
+      "traceHash": "fc9382555746c40cfa03b0c1eccb4e2dccea6c6a14e13b133d234aa58ec419d6",
+      "backpressure": {
+        "cycle": "10657",
+        "backpressureCycle": "10657",
+        "state": 3
+      },
+      "tenSimulatedSecondsWallMs": 5767.5
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.37",
+      "tenButtonTracesMatch": true,
+      "traceHash": "fc9382555746c40cfa03b0c1eccb4e2dccea6c6a14e13b133d234aa58ec419d6",
+      "backpressure": {
+        "cycle": "15962",
+        "backpressureCycle": "15962",
+        "state": 3
+      },
+      "tenSimulatedSecondsWallMs": 5646.300000011921
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "recordedAt": "2026-10-01T06:58:18.480Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "compilerError": true,
+      "floatingInput": true,
+      "driverContention": true,
+      "futureVersion": true,
+      "quotaPreservesExport": true,
+      "missingClientHeaderDenied": true
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.37",
+      "compilerError": true,
+      "floatingInput": true,
+      "driverContention": true,
+      "futureVersion": true,
+      "quotaPreservesExport": true,
+      "missingClientHeaderDenied": true
+    }
+  ]
+}

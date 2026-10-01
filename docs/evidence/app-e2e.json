@@ -1,0 +1,27 @@
+{
+  "recordedAt": "2026-10-01T07:03:49.677Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "passed": true,
+      "controlSamples": 305,
+      "controlP95ms": 13.099999964237213,
+      "resetStopCycles": 100,
+      "liveSimulationWorkersAfterStop": 0,
+      "medianFps": 60.24096376890021,
+      "scenePrimitives": 100
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.37",
+      "passed": true,
+      "controlSamples": 305,
+      "controlP95ms": 14,
+      "resetStopCycles": 100,
+      "liveSimulationWorkersAfterStop": 0,
+      "medianFps": 60.24096376890021,
+      "scenePrimitives": 100
+    }
+  ]
+}

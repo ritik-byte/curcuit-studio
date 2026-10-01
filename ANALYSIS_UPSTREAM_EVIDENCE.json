@@ -1,0 +1,203 @@
+﻿[
+    {
+        "repo":  "renode/renode",
+        "archived":  false,
+        "pushed":  "2026-09-29T12:53:32Z",
+        "license":  "NOASSERTION",
+        "branch":  "master",
+        "sha":  "a16be6d53886379b10e925369bdb276fb5504edd",
+        "commit_date":  "2026-09-29T10:45:29Z"
+    },
+    {
+        "repo":  "qemu/qemu",
+        "archived":  false,
+        "pushed":  "2026-09-30T06:32:36Z",
+        "license":  "NOASSERTION",
+        "branch":  "master",
+        "sha":  "9c88811b81a935a172c5c873b2ada2d9b38a5f74",
+        "commit_date":  "2026-09-30T05:25:37Z"
+    },
+    {
+        "repo":  "ngspice/ngspice",
+        "archived":  false,
+        "pushed":  "2024-06-09T22:13:17Z",
+        "license":  "NOASSERTION",
+        "branch":  "master",
+        "sha":  "032b1c32c4dbad45ff132bcfac1dbecadbd8abb0",
+        "commit_date":  "2015-03-08T16:54:49Z"
+    },
+    {
+        "repo":  "eelab-dev/EEcircuit",
+        "archived":  false,
+        "pushed":  "2026-09-18T05:53:57Z",
+        "license":  "MIT",
+        "branch":  "gen2-next",
+        "sha":  "b93897b54f169ea7cf5fffa62cf3472773bd31a8",
+        "commit_date":  "2026-09-13T00:21:00Z"
+    },
+    {
+        "repo":  "z-wasm/ngspice-wasm",
+        "archived":  false,
+        "pushed":  "2026-05-27T19:23:36Z",
+        "license":  "NOASSERTION",
+        "branch":  "zero",
+        "sha":  "7149f47b7b66e9db9d382f9a1abe2bfe096b8953",
+        "commit_date":  "2026-05-27T19:22:23Z"
+    },
+    {
+        "repo":  "Agustin-Delgado/repath",
+        "archived":  false,
+        "pushed":  "2026-09-29T23:29:10Z",
+        "license":  "MIT",
+        "branch":  "main",
+        "sha":  "b8166a74eb882c94d0b78733b8ef81e935c5520a",
+        "commit_date":  "2026-09-29T23:29:10Z"
+    },
+    {
+        "repo":  "platformio/platformio-core",
+        "archived":  false,
+        "pushed":  "2026-09-23T12:38:16Z",
+        "license":  "Apache-2.0",
+        "branch":  "develop",
+        "sha":  "ff26956ecf0cdd44f6599894f11a83a93189e07f",
+        "commit_date":  "2026-09-19T11:01:33Z"
+    },
+    {
+        "repo":  "mrdoob/three.js",
+        "archived":  false,
+        "pushed":  "2026-09-30T02:46:33Z",
+        "license":  "MIT",
+        "branch":  "dev",
+        "sha":  "2db428484342e13fdfa9c2af62d5347da9426d9b",
+        "commit_date":  "2026-09-30T02:02:48Z"
+    },
+    {
+        "repo":  "xtermjs/xterm.js",
+        "archived":  false,
+        "pushed":  "2026-09-13T07:12:00Z",
+        "license":  "MIT",
+        "branch":  "master",
+        "sha":  "c58ea3637f3968e0e6e79cd92cf9aace7ef89ee2",
+        "commit_date":  "2026-08-30T20:11:27Z"
+    },
+    {
+        "repo":  "apache/echarts",
+        "archived":  false,
+        "pushed":  "2026-09-30T04:13:49Z",
+        "license":  "Apache-2.0",
+        "branch":  "master",
+        "sha":  "62e3373dc1afcce0643d13059c43583ca275fd56",
+        "commit_date":  "2026-09-30T04:13:40Z"
+    },
+    {
+        "repo":  "golang/go",
+        "archived":  false,
+        "pushed":  "2026-09-30T02:55:48Z",
+        "license":  "BSD-3-Clause",
+        "branch":  "master",
+        "sha":  "1e963f82914ddfb47820034c5c85205a362ed73f",
+        "commit_date":  "2026-09-30T02:55:20Z"
+    },
+    {
+        "repo":  "rust-lang/rust",
+        "archived":  false,
+        "pushed":  "2026-09-30T05:59:46Z",
+        "license":  "Apache-2.0",
+        "branch":  "main",
+        "sha":  "c1bf6e13fa5ff2c753a49fd5ef37371c6fed729f",
+        "commit_date":  "2026-09-30T02:56:44Z"
+    },
+    {
+        "repo":  "tokio-rs/tokio",
+        "archived":  false,
+        "pushed":  "2026-09-30T05:25:20Z",
+        "license":  "MIT",
+        "branch":  "master",
+        "sha":  "e6e84a4d4a5e11d5d0f419444a634ee07203b3e5",
+        "commit_date":  "2026-09-30T05:25:20Z"
+    },
+    {
+        "repo":  "tokio-rs/axum",
+        "archived":  false,
+        "pushed":  "2026-09-30T06:04:41Z",
+        "license":  "MIT",
+        "branch":  "main",
+        "sha":  "f8b02f22cf10bee707bda19b58265b9e33677535",
+        "commit_date":  "2026-09-30T06:02:37Z"
+    },
+    {
+        "repo":  "hyperium/tonic",
+        "archived":  false,
+        "pushed":  "2026-09-29T20:35:10Z",
+        "license":  "MIT",
+        "branch":  "master",
+        "sha":  "46622e938587345d2ec49dc4f6112813bf061263",
+        "commit_date":  "2026-09-29T20:32:15Z"
+    },
+    {
+        "repo":  "bytecodealliance/wasmtime",
+        "archived":  false,
+        "pushed":  "2026-09-29T22:09:14Z",
+        "license":  "Apache-2.0",
+        "branch":  "main",
+        "sha":  "c21f5ede5d37e4e826f9e4343a1fa6e48f8ea6ef",
+        "commit_date":  "2026-09-29T21:35:38Z"
+    },
+    {
+        "repo":  "petgraph/petgraph",
+        "archived":  false,
+        "pushed":  "2026-09-27T15:34:44Z",
+        "license":  "Apache-2.0",
+        "branch":  "master",
+        "sha":  "a4d94bd2c39ac198c22682b2dcb1ff21583d0db0",
+        "commit_date":  "2026-09-13T16:38:38Z"
+    },
+    {
+        "repo":  "KiCad/kicad-source-mirror",
+        "archived":  false,
+        "pushed":  "2026-09-30T05:11:29Z",
+        "license":  "GPL-3.0",
+        "branch":  "master",
+        "sha":  "fb6a03ed333a62105e295f66c59ba8b873309952",
+        "commit_date":  "2026-09-30T05:11:19Z"
+    },
+    {
+        "repo":  "LibrePCB/LibrePCB",
+        "archived":  false,
+        "pushed":  "2026-09-29T07:56:33Z",
+        "license":  "GPL-3.0",
+        "branch":  "master",
+        "sha":  "f9a1a80111d72009d15e5d924c72b79599422248",
+        "commit_date":  "2026-09-28T15:24:49Z"
+    },
+    {
+        "repo":  "FreeCAD/FreeCAD",
+        "error":  "The remote server returned an error: (403) Forbidden.",
+        "status":  "Unverified"
+    },
+    {
+        "repo":  "openscad/openscad",
+        "error":  "The remote server returned an error: (403) Forbidden.",
+        "status":  "Unverified"
+    },
+    {
+        "repo":  "postgres/postgres",
+        "error":  "The remote server returned an error: (403) Forbidden.",
+        "status":  "Unverified"
+    },
+    {
+        "repo":  "redis/redis",
+        "error":  "The remote server returned an error: (403) Forbidden.",
+        "status":  "Unverified"
+    },
+    {
+        "repo":  "moby/moby",
+        "error":  "The remote server returned an error: (403) Forbidden.",
+        "status":  "Unverified"
+    },
+    {
+        "repo":  "firecracker-microvm/firecracker",
+        "error":  "The remote server returned an error: (403) Forbidden.",
+        "status":  "Unverified"
+    }
+]

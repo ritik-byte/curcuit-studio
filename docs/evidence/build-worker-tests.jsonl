@@ -1,0 +1,131 @@
+﻿{"Time":"2026-10-01T06:54:15.386506993Z","Action":"start","Package":"circuitstudio/buildworker"}
+{"Time":"2026-10-01T06:54:15.398023407Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware"}
+{"Time":"2026-10-01T06:54:15.398139345Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware","Output":"=== RUN   TestOfflineReproducibleFirmware\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.398275125Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware/blink"}
+{"Time":"2026-10-01T06:54:15.3983187Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware/blink","Output":"=== RUN   TestOfflineReproducibleFirmware/blink\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.567594538Z","Action":"start","Package":"circuitstudio/buildworker/api"}
+{"Time":"2026-10-01T06:54:15.56783264Z","Action":"start","Package":"circuitstudio/buildworker/cmd/studio"}
+{"Time":"2026-10-01T06:54:15.567890804Z","Action":"output","Package":"circuitstudio/buildworker/cmd/studio","Output":"?   \tcircuitstudio/buildworker/cmd/studio\t[no test files]\n"}
+{"Time":"2026-10-01T06:54:15.567908019Z","Action":"skip","Package":"circuitstudio/buildworker/cmd/studio","Elapsed":0}
+{"Time":"2026-10-01T06:54:15.585563525Z","Action":"run","Package":"circuitstudio/buildworker/api","Test":"TestOriginAndAuthorization"}
+{"Time":"2026-10-01T06:54:15.585643087Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestOriginAndAuthorization","Output":"=== RUN   TestOriginAndAuthorization\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.625572374Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestOriginAndAuthorization","Output":"--- PASS: TestOriginAndAuthorization (0.04s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.625643474Z","Action":"pass","Package":"circuitstudio/buildworker/api","Test":"TestOriginAndAuthorization","Elapsed":0.04}
+{"Time":"2026-10-01T06:54:15.625660495Z","Action":"run","Package":"circuitstudio/buildworker/api","Test":"TestQueueOwnershipCancellationAndRetention"}
+{"Time":"2026-10-01T06:54:15.625663899Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestQueueOwnershipCancellationAndRetention","Output":"=== RUN   TestQueueOwnershipCancellationAndRetention\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.62991588Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestQueueOwnershipCancellationAndRetention","Output":"--- PASS: TestQueueOwnershipCancellationAndRetention (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.629970348Z","Action":"pass","Package":"circuitstudio/buildworker/api","Test":"TestQueueOwnershipCancellationAndRetention","Elapsed":0}
+{"Time":"2026-10-01T06:54:15.629979685Z","Action":"run","Package":"circuitstudio/buildworker/api","Test":"TestLeaseAndSuccessfulArtifact"}
+{"Time":"2026-10-01T06:54:15.629982895Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestLeaseAndSuccessfulArtifact","Output":"=== RUN   TestLeaseAndSuccessfulArtifact\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.633418638Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestLeaseAndSuccessfulArtifact","Output":"--- PASS: TestLeaseAndSuccessfulArtifact (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.633476802Z","Action":"pass","Package":"circuitstudio/buildworker/api","Test":"TestLeaseAndSuccessfulArtifact","Elapsed":0}
+{"Time":"2026-10-01T06:54:15.633485945Z","Action":"run","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation"}
+{"Time":"2026-10-01T06:54:15.633488668Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation","Output":"=== RUN   TestArtifactChecksAndSessionRevocation\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.63349713Z","Action":"run","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeA"}
+{"Time":"2026-10-01T06:54:15.633499659Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeA","Output":"=== RUN   TestArtifactChecksAndSessionRevocation/sizeA\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.637019244Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeA","Output":"--- PASS: TestArtifactChecksAndSessionRevocation/sizeA (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.63708373Z","Action":"pass","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeA","Elapsed":0}
+{"Time":"2026-10-01T06:54:15.637091997Z","Action":"run","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeB"}
+{"Time":"2026-10-01T06:54:15.637095499Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeB","Output":"=== RUN   TestArtifactChecksAndSessionRevocation/sizeB\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.638990099Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeB","Output":"--- PASS: TestArtifactChecksAndSessionRevocation/sizeB (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.639031436Z","Action":"pass","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeB","Elapsed":0}
+{"Time":"2026-10-01T06:54:15.639065965Z","Action":"run","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeC"}
+{"Time":"2026-10-01T06:54:15.639073065Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeC","Output":"=== RUN   TestArtifactChecksAndSessionRevocation/sizeC\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.642988611Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeC","Output":"--- PASS: TestArtifactChecksAndSessionRevocation/sizeC (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.643077704Z","Action":"pass","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/sizeC","Elapsed":0}
+{"Time":"2026-10-01T06:54:15.643102215Z","Action":"run","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/size繃"}
+{"Time":"2026-10-01T06:54:15.643109218Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/size繃","Output":"=== RUN   TestArtifactChecksAndSessionRevocation/size繃\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.646552548Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/size繃","Output":"--- PASS: TestArtifactChecksAndSessionRevocation/size繃 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.646639502Z","Action":"pass","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation/size繃","Elapsed":0}
+{"Time":"2026-10-01T06:54:15.64665662Z","Action":"output","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation","Output":"--- PASS: TestArtifactChecksAndSessionRevocation (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:15.646661386Z","Action":"pass","Package":"circuitstudio/buildworker/api","Test":"TestArtifactChecksAndSessionRevocation","Elapsed":0.01}
+{"Time":"2026-10-01T06:54:15.646786175Z","Action":"output","Package":"circuitstudio/buildworker/api","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:16.649260611Z","Action":"output","Package":"circuitstudio/buildworker/api","Output":"ok  \tcircuitstudio/buildworker/api\t1.082s\n"}
+{"Time":"2026-10-01T06:54:16.649333364Z","Action":"pass","Package":"circuitstudio/buildworker/api","Elapsed":1.082}
+{"Time":"2026-10-01T06:54:23.322364547Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware/blink","Output":"--- PASS: TestOfflineReproducibleFirmware/blink (7.92s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:23.322436171Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware/blink","Elapsed":7.92}
+{"Time":"2026-10-01T06:54:23.322472652Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware/button"}
+{"Time":"2026-10-01T06:54:23.322479242Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware/button","Output":"=== RUN   TestOfflineReproducibleFirmware/button\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.313300024Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware/button","Output":"--- PASS: TestOfflineReproducibleFirmware/button (7.99s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.313375647Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware/button","Elapsed":7.99}
+{"Time":"2026-10-01T06:54:31.313806124Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware","Output":"--- PASS: TestOfflineReproducibleFirmware (15.92s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.313876199Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestOfflineReproducibleFirmware","Elapsed":15.92}
+{"Time":"2026-10-01T06:54:31.313886905Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestInvalidFirmwareFails"}
+{"Time":"2026-10-01T06:54:31.314106864Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestInvalidFirmwareFails","Output":"=== RUN   TestInvalidFirmwareFails\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.577369516Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestInvalidFirmwareFails","Output":"--- PASS: TestInvalidFirmwareFails (0.26s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.577495457Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestInvalidFirmwareFails","Elapsed":0.26}
+{"Time":"2026-10-01T06:54:31.577522416Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestSupervisorLockNotInherited"}
+{"Time":"2026-10-01T06:54:31.577540616Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestSupervisorLockNotInherited","Output":"=== RUN   TestSupervisorLockNotInherited\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.578903777Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestSupervisorLockNotInherited","Output":"--- PASS: TestSupervisorLockNotInherited (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.57898485Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestSupervisorLockNotInherited","Elapsed":0}
+{"Time":"2026-10-01T06:54:31.579000617Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestCrashHelper"}
+{"Time":"2026-10-01T06:54:31.579006554Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestCrashHelper","Output":"=== RUN   TestCrashHelper\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.579185928Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestCrashHelper","Output":"--- PASS: TestCrashHelper (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.579224859Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestCrashHelper","Elapsed":0}
+{"Time":"2026-10-01T06:54:31.57923537Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestSupervisorCrashRecovery"}
+{"Time":"2026-10-01T06:54:31.579241599Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestSupervisorCrashRecovery","Output":"=== RUN   TestSupervisorCrashRecovery\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.652234537Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestSupervisorCrashRecovery","Output":"--- PASS: TestSupervisorCrashRecovery (0.07s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.65228466Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestSupervisorCrashRecovery","Elapsed":0.07}
+{"Time":"2026-10-01T06:54:31.652294295Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestDiagnosticsLimit"}
+{"Time":"2026-10-01T06:54:31.652297215Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestDiagnosticsLimit","Output":"=== RUN   TestDiagnosticsLimit\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.745887348Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestDiagnosticsLimit","Output":"--- PASS: TestDiagnosticsLimit (0.09s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.745957618Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestDiagnosticsLimit","Elapsed":0.09}
+{"Time":"2026-10-01T06:54:31.745974942Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestArtifacts"}
+{"Time":"2026-10-01T06:54:31.745979906Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts","Output":"=== RUN   TestArtifacts\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.745986232Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestArtifacts/regular"}
+{"Time":"2026-10-01T06:54:31.745990515Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts/regular","Output":"=== RUN   TestArtifacts/regular\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.837758688Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts/regular","Output":"--- PASS: TestArtifacts/regular (0.09s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.837808617Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestArtifacts/regular","Elapsed":0.09}
+{"Time":"2026-10-01T06:54:31.837823605Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestArtifacts/symlink"}
+{"Time":"2026-10-01T06:54:31.837826719Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts/symlink","Output":"=== RUN   TestArtifacts/symlink\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.934475642Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts/symlink","Output":"--- PASS: TestArtifacts/symlink (0.10s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:31.934525084Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestArtifacts/symlink","Elapsed":0.1}
+{"Time":"2026-10-01T06:54:31.934541922Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestArtifacts/hardlink"}
+{"Time":"2026-10-01T06:54:31.934544939Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts/hardlink","Output":"=== RUN   TestArtifacts/hardlink\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.030228184Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts/hardlink","Output":"--- PASS: TestArtifacts/hardlink (0.10s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.030297967Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestArtifacts/hardlink","Elapsed":0.1}
+{"Time":"2026-10-01T06:54:32.030307116Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestArtifacts/fifo"}
+{"Time":"2026-10-01T06:54:32.030310036Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts/fifo","Output":"=== RUN   TestArtifacts/fifo\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.125433554Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts/fifo","Output":"--- PASS: TestArtifacts/fifo (0.10s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.125493508Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestArtifacts/fifo","Elapsed":0.1}
+{"Time":"2026-10-01T06:54:32.125505284Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestArtifacts/oversized"}
+{"Time":"2026-10-01T06:54:32.125510345Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts/oversized","Output":"=== RUN   TestArtifacts/oversized\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.225129393Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts/oversized","Output":"--- PASS: TestArtifacts/oversized (0.10s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.225178154Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestArtifacts/oversized","Elapsed":0.1}
+{"Time":"2026-10-01T06:54:32.225786544Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestArtifacts","Output":"--- PASS: TestArtifacts (0.48s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.225828103Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestArtifacts","Elapsed":0.48}
+{"Time":"2026-10-01T06:54:32.225838517Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestCrashCannotPublish"}
+{"Time":"2026-10-01T06:54:32.225841826Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestCrashCannotPublish","Output":"=== RUN   TestCrashCannotPublish\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.330325078Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestCrashCannotPublish","Output":"--- PASS: TestCrashCannotPublish (0.10s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.330382792Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestCrashCannotPublish","Elapsed":0.1}
+{"Time":"2026-10-01T06:54:32.330402258Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestSourceLimit"}
+{"Time":"2026-10-01T06:54:32.330407319Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestSourceLimit","Output":"=== RUN   TestSourceLimit\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.337671604Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestSourceLimit","Output":"--- PASS: TestSourceLimit (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.337727664Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestSourceLimit","Elapsed":0.01}
+{"Time":"2026-10-01T06:54:32.337736813Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout"}
+{"Time":"2026-10-01T06:54:32.337739538Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout","Output":"=== RUN   TestCancellationAndTimeout\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.337746935Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout/timeout"}
+{"Time":"2026-10-01T06:54:32.337749563Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout/timeout","Output":"=== RUN   TestCancellationAndTimeout/timeout\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.905947228Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout/timeout","Output":"--- PASS: TestCancellationAndTimeout/timeout (0.57s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:32.906010102Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout/timeout","Elapsed":0.57}
+{"Time":"2026-10-01T06:54:32.906032973Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout/cancel"}
+{"Time":"2026-10-01T06:54:32.906040078Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout/cancel","Output":"=== RUN   TestCancellationAndTimeout/cancel\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:33.220274094Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout/cancel","Output":"--- PASS: TestCancellationAndTimeout/cancel (0.31s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:33.22034086Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout/cancel","Elapsed":0.31}
+{"Time":"2026-10-01T06:54:33.220358671Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout","Output":"--- PASS: TestCancellationAndTimeout (0.88s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:33.220379207Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestCancellationAndTimeout","Elapsed":0.88}
+{"Time":"2026-10-01T06:54:33.220570065Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestFilesystemAndNetwork"}
+{"Time":"2026-10-01T06:54:33.22062447Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestFilesystemAndNetwork","Output":"=== RUN   TestFilesystemAndNetwork\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:33.339521058Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestFilesystemAndNetwork","Output":"--- PASS: TestFilesystemAndNetwork (0.12s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:33.339591912Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestFilesystemAndNetwork","Elapsed":0.12}
+{"Time":"2026-10-01T06:54:33.339612156Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestAllScratchPathsShareQuota"}
+{"Time":"2026-10-01T06:54:33.33961527Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestAllScratchPathsShareQuota","Output":"=== RUN   TestAllScratchPathsShareQuota\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:33.506243014Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestAllScratchPathsShareQuota","Output":"--- PASS: TestAllScratchPathsShareQuota (0.17s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:33.50629158Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestAllScratchPathsShareQuota","Elapsed":0.17}
+{"Time":"2026-10-01T06:54:33.506300729Z","Action":"run","Package":"circuitstudio/buildworker","Test":"TestMemoryAndProcessLimits"}
+{"Time":"2026-10-01T06:54:33.506303649Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestMemoryAndProcessLimits","Output":"=== RUN   TestMemoryAndProcessLimits\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:34.200051071Z","Action":"output","Package":"circuitstudio/buildworker","Test":"TestMemoryAndProcessLimits","Output":"--- PASS: TestMemoryAndProcessLimits (0.69s)\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:34.200117059Z","Action":"pass","Package":"circuitstudio/buildworker","Test":"TestMemoryAndProcessLimits","Elapsed":0.69}
+{"Time":"2026-10-01T06:54:34.200128154Z","Action":"output","Package":"circuitstudio/buildworker","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-10-01T06:54:35.213785015Z","Action":"output","Package":"circuitstudio/buildworker","Output":"ok  \tcircuitstudio/buildworker\t19.826s\n"}
+{"Time":"2026-10-01T06:54:35.214365083Z","Action":"pass","Package":"circuitstudio/buildworker","Elapsed":19.828}

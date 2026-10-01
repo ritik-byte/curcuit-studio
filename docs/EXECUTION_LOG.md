@@ -1,0 +1,307 @@
+# Execution log — approved Phase 0
+
+Date: 2026-09-30. Authorization: the user's “Approved” response to the
+pre-development report. Branch: main, initialized locally; no commit or remote.
+The original 18 planning documents remain unchanged.
+
+## Scope and current result
+
+Implemented the first feasibility slices, not the full P0 or P1:
+project/profile contracts, exact cycle representation, emulator characterization,
+Rust WASM lifecycle/time core, JS/WASM bridge and selected capability guards.
+
+**Final local verification: 47 tests pass (41 TypeScript/adapter/integration,
+6 against the actual Rust WASM artifact).** TypeScript checking, Rust formatting,
+Clippy with warnings denied and npm audit pass. No tests are skipped.
+
+**P0 is not passed. P1 is not started.** The host has no installed WSL, Docker,
+Go or Linux build environment. The Linux environment question is pending.
+No Arduino CLI/AVR toolchain was installed or submitted firmware compiled.
+No unsafe host build fallback was used.
+
+## Slice 1 — profile/schema/time contract
+
+Files: package.json/package-lock.json, .npmrc, tsconfig.json,
+packages/project-schema/{project.schema.json,uno-profile.json,src/validate.ts,test/project.test.ts},
+packages/simulation-protocol/{src/time.ts,test/time.test.ts},
+tests/fixtures/uno-led-button.project.json.
+
+Tests were written before implementation using minimal callable stubs.
+First command: npm.cmd test.
+Actual Red: 22 tests, 19 failed / 3 passed. Failures were behavior assertions:
+invalid projects accepted; timestamps returned zero; expected rejection absent.
+Implemented fixed Uno constraints, non-mutating schema validation, reference/ID
+checks, model pins, JSON/size/depth checks and u64 decimal-string conversion.
+Added two boundary regression cases; those already passed existing behavior.
+Final slice: 24 passed, zero failed. npm.cmd run typecheck passed after fixes.
+
+Dependency checks:
+- Initial Ajv 8.17.1 lockfile audit reported GHSA-2g4f-4pwh-qvx6, moderate
+  ReDoS involving the $data option. Changed the pin to 8.20.0 before install.
+- @types/node 24.0.0 conflicted with TypeScript 7.0.2's DOM URLPattern types.
+  Updated the pin to 24.19.0; kept skipLibCheck=false.
+- Installed with scripts disabled. Dependency version/integrity lockfile retained.
+- PowerShell ConvertFrom-Json could not read the lockfile's empty root key;
+  inspection used Node JSON.parse instead. An initial node -e quoting attempt
+  failed; subsequent helper commands used stdin here-strings.
+- No claim that local save/editor FRs are complete: these tests cover contracts.
+
+## Slice 2 — avr8js characterization
+
+Files: integrations/avr8js/{src/adapter.ts,test/adapter.test.ts},
+tests/fixtures/{avr-programs.ts,README.md}; dependency pin avr8js 0.21.1.
+
+First command: node --test integrations/avr8js/test/adapter.test.ts.
+Actual Red: 7 failed / 0 passed. Implemented the smallest adapter; next run
+passed 5 and failed 2 timing/golden tests. The CBI instruction was one cycle
+short in the pinned engine. Source inspection and manufacturer timing tables
+confirmed the discrepancy; added a version-specific cycle correction before
+peripheral tick rather than changing the expected trace.
+Final: 7 passed, including ten independent fresh runs with the expected events.
+
+Memory is explicitly 32768 flash bytes and 2048 SRAM bytes; program application
+limit is 32256 bytes. Reset recreates all engine/peripheral state.
+Timestamp semantics are instruction-end observation, not silicon edge timing.
+
+## Slice 3 — Rust core and scalar WASM ABI
+
+Files: rust-toolchain.toml, engines/simulation-rust/{Cargo.toml,Cargo.lock,src/lib.rs,test/core.test.ts},
+scripts/{setup-rust.ps1,build-core.ps1}.
+
+Tool setup: verified rustup-init 1.29.1 SHA256
+6d5b5709addc0122c916d8c810da8d8a7b086a5d64fa805ef404d506392aadc8;
+installed Rust 1.98.1, wasm32-unknown-unknown, rustfmt and clippy under .tools.
+No machine PATH change. Core has no Cargo dependencies.
+
+Tests preceded behavior; compiled ABI stubs ensured actual assertion failures
+rather than a missing-module failure.
+Commands: .\scripts\build-core.ps1; node --test engines/simulation-rust/test/core.test.ts.
+Actual Red: 6 failed / 0 passed. Final: 6 passed.
+Rust owns lifecycle, cycle acceptance, limits, reset generation and sequence.
+Tests exercise the actual WASM build in Node, not a JS reimplementation.
+An initial rustfmt --check reported a trailing blank line; ran cargo fmt and
+the subsequent check passed.
+
+## Slice 4 — Rust/JS bridge
+
+Files: integrations/avr8js/{src/runtime.ts,test/runtime.test.ts}.
+
+First command: node --test integrations/avr8js/test/runtime.test.ts.
+Actual Red: 4 failed / 0 passed. Final initial bridge: 4 passed.
+Added engine-fault propagation and u64-wraparound tests: 2 failed / 4 passed
+before fixes. Final bridge: 6 passed. All fault/state policy remains in Rust;
+the adapter performs instruction mechanics and translation.
+Repeated reset commands do not reset twice; paused core prevents MCU stepping.
+Per-instance generation/event sequence comes from Rust.
+
+## Slice 5 — selected unsupported-operation guards
+
+Files: integrations/avr8js/src/adapter.ts and test/unsupported.test.ts.
+
+First command: node --test integrations/avr8js/test/unsupported.test.ts.
+Actual Red: 4 failed / 0 passed. Fixed a hand-encoded X-register setup operand
+in the test fixture and added a direct register assertion before implementation.
+Implemented conservative I/O admission, covered instruction rejection, program
+fetch bounds and terminal fault behavior. Final: 4 passed.
+Direct and indirect ADC/SPI access fixtures fail with explicit errors.
+
+**Limit:** this is not complete ISA/peripheral enforcement. Arduino startup
+registers remain deliberately rejected until compiled-core fixtures exist.
+Unknown-opcode families, stack/internal interrupt paths and full timer behavior
+still need coverage. No arbitrary-user-firmware interface is exposed.
+
+## Commands and final required-check results
+
+Executed:
+
+- git init -b main — succeeded; existing files preserved.
+- npm.cmd install --package-lock-only --ignore-scripts --no-fund — created pins;
+  initial audit finding corrected as described above.
+- npm.cmd ci --ignore-scripts --no-fund — succeeded.
+- npm.cmd install avr8js@0.21.1 --ignore-scripts --no-fund — succeeded.
+- npm.cmd run typecheck — final pass.
+- npm.cmd test — final 41 passed, 0 failed, 0 skipped.
+- npm.cmd run test:core — final 6 passed, 0 failed, 0 skipped.
+- .\scripts\build-core.ps1 — release WASM build succeeded offline.
+- cargo fmt --manifest-path engines/simulation-rust/Cargo.toml --check — final pass.
+- cargo clippy --manifest-path engines/simulation-rust/Cargo.toml --target wasm32-unknown-unknown --offline -- -D warnings — pass.
+- npm.cmd audit --audit-level=moderate — zero reported vulnerabilities.
+- npm.cmd audit signatures — 10 verified package registry signatures;
+  one verified attestation. This does not prove absence of malicious behavior.
+- npm.cmd sbom --sbom-format cyclonedx — evidence generated.
+- .\scripts\verify.ps1 — all included checks pass, exit 0.
+
+The build/verification scripts use workspace-local Cargo when present; the cargo
+commands above were invoked using that exact binary and workspace-local homes.
+Full dependency licenses/notices and their hashes are retained in
+THIRD_PARTY_NOTICES.md and docs/evidence/npm-license-inventory.json.
+Rust/toolchain/Node bundled licensing still needs a distribution-level audit
+before a release; the npm inventory is not a complete product SBOM.
+
+## Measurement, not acceptance
+
+On the inspected i5-8350U Windows host with Node 24.18.0, a tight RJMP loop
+performed 8,000,000 instructions / 16,000,000 simulated cycles in **0.8366871
+wall seconds** through the per-instruction Rust/JS bridge.
+
+This is one Node-only no-GPIO characterization, not the requested browser
+blink/button benchmark, not a statistical performance gate, and not a claim
+of hardware equivalence. No browser/device matrix or UI performance test ran.
+
+## Next work and remaining risks
+
+1. Provision the user-selected local WSL2 builder and prove per-job isolation;
+   installing Linux alone does not make a secure compiler sandbox.
+2. Audit/pin CLI/core/compiler archives; test network/filesystem/resource and
+   cancellation enforcement before compiling any submitted source.
+3. Compile known Arduino fixtures twice; expand startup/peripheral guards and
+   timing tests using actual artifacts. Do not silently relax the guard.
+4. Complete Rust input ordering/replay, graph/net/component policy and event
+   transport/backpressure, then browser conformance and representative measurement.
+5. Re-evaluate P0. Only proceed to editor/API P1 work after all gates pass.
+
+No source-distribution or public-release licensing approval, no sandbox proof,
+no Arduino compilation, no browser tests and no hosted CI run are claimed.
+Local required checks are reproducible via verify.ps1; hosted CI is not yet set up.
+
+## Local WSL2 provisioning, 2026-09-30
+
+The user selected local WSL2 and asked to continue. Host inspection showed
+Virtual Machine Platform enabled and an active hypervisor. The inbox WSL
+installation command returned the uninstalled stub message twice without
+installing WSL. Microsoft's standalone 3.0.1 x64 MSI was downloaded instead.
+Its SHA256 matched release metadata and Authenticode validated Microsoft
+Corporation before the elevated installer was launched.
+
+The host MSI completed with exit 0 and no reboot request. `wsl --version`
+reported WSL 3.0.1.0 and kernel package 6.18.40.1-1. No automatic restart was
+performed. The result is retained in `docs/evidence/wsl-host-install.json`.
+
+The online Ubuntu installation produced no progress or registered distribution
+and was stopped. The official Ubuntu 24.04.5 WSL image was downloaded directly,
+passed hash verification, and installed as `CircuitStudioBuild`. WSL lists it
+as version 2 and it successfully boots the Linux kernel. Both PowerShell
+installation scripts passed parser checks and ran successfully.
+
+`docs/LOCAL_BUILDER.md` records provenance and installation steps.
+`docs/BUILDER_ISOLATION_TESTS.md` records the acceptance matrix.
+`docs/evidence/linux-toolchain-candidates.json` records official Linux CLI,
+AVR core and compiler metadata; their archives have not been installed or run.
+No new simulation code changed during this provisioning step, so the existing
+47-test result above is the previous run, not a new sandbox validation result.
+
+### Isolation characterization
+
+Installed bubblewrap 0.9.0-1ubuntu0.3 using Ubuntu's signed package metadata.
+The initially cached 0.9.0-1ubuntu0.1 pin failed after refreshing APT metadata;
+the available security-update package was inspected and pinned before retrying.
+Windows automount and interop were configured off in the dedicated distribution.
+No Windows restart occurred; the dedicated distro and then the otherwise-empty
+WSL VM were restarted to apply and inspect configuration.
+
+The first sandbox command failed because allowing only AF_UNIX also blocked
+bubblewrap's local netlink setup. AF_NETLINK was added while INET/INET6/VSOCK
+remained denied. A first host test incorrectly equated binfmt entry presence
+with interop enablement; the entry persists with interop configured off. The
+corrected test records this fact and additionally checks actual Windows
+execution and socket denial inside the job. This does not claim removal of
+WSL's underlying binfmt interpreter. systemd-binfmt remains a failed host unit.
+
+The initial cancellation oracle expected a nonzero systemd-run exit after an
+intentional stop. Actual behavior was exit 0 even though processes were removed.
+The preflight now verifies cleanup and records launcher status; the future Go
+supervisor must represent cancellation independently of that status.
+
+Final `scripts/verify-wsl-builder.ps1`: **11 trusted probes passed**. Effective
+limits and resource enforcement were observed, not merely configured. The
+result and probe/source hashes are in `docs/evidence/wsl-isolation-preflight.json`.
+No leftover circuitstudio-probe units were found. The original 18 supplied
+document hashes were checked and remain unchanged.
+
+These are environment preflight results, not a complete hostile-build gate.
+Diagnostics/artifact bounds, cross-job isolation, all writable mounts and actual
+toolchain builds remain pending. Firmware compilation and Phase 1 are not started.
+
+## 2026-10-01 — Phase 0 accepted; approved Phase 1 implemented
+
+The earlier pending statements above are historical. The user approved the
+analysis and selected local WSL2; Phase 0 completed and authorized continuation
+to the private POC without another approval request. No public deployment or
+later roadmap phase was started.
+
+### Phase 0 completion
+
+Provisioned verified Go 1.27.1, Arduino CLI 1.5.1, Arduino AVR 1.8.8, AVR GCC
+7.3.0-atmel3.6.1-arduino7, and five exact builtin archives. Nine archive hashes
+and 31 bundled license records are retained. Implemented the Go sandbox
+supervisor, safe artifact collection, bounded diagnostics, cancellation, quotas,
+and recovery. Ten clean offline builds each of blink and button have identical
+firmware hashes. Compiled firmware runs through the actual Rust/avr8js bridge.
+
+Initial browser throughput failed. Batching, predecoded opcode guards and removal
+of unobservable Timer1/2 callbacks preserved the canonical trace while bringing
+both installed browsers below the 20-second budget for ten virtual seconds.
+The CBI cycle correction and Timer0 behavior remain characterized. Unknown
+opcode families, truncated instructions, SRAM/flash/fetch/stack violations and
+unsupported active I/O have explicit errors. PHASE0_ACCEPTANCE.md records the
+private gate and its fidelity limits.
+
+### Phase 1 Red/Green work and integrated checks
+
+- Added actual-WASM tests for topology, input ordering, same-time commands,
+  reset, floating resolution, contention and bounded queues. The five new
+  tests initially failed on absent exports, then passed after Rust implementation.
+- Added integration tests for graph rejection and deterministic scheduled-button
+  replay. They initially failed on absent validation/input APIs; implementation
+  passed with instruction quanta 1, 7 and 4096 producing identical traces.
+- Added persistence tests before implementation: missing module failed, then
+  save/reload, incomplete graphs, quota preservation, corrupt storage and future
+  schema handling passed.
+- Added API tests before the server implementation: absent Server/New/Job failed,
+  then session/origin, ownership, malformed request, queue and cancellation tests
+  passed under the race detector. Added artifact, revocation and lease checks.
+- The trace-limit regression failed because the final accepted batch was lost
+  on an exception. The runtime now exposes buffered fault observations; the test
+  verifies exactly 100,000 accepted events, including sequence 100000.
+- Implemented Solid/Pixi/Monaco editing, accessible wiring controls, local project
+  import/export/save/open/delete, immutable simulation inputs, verified build
+  artifacts, run controls, trace export and explicit capability errors.
+- Ajv's generated ESM initially contained CommonJS helper imports. The generator
+  now bundles a static ESM validator, so browser validation needs no unsafe eval.
+  Pixi's supplied CSP-compatible implementation likewise avoids unsafe eval.
+- Monaco 0.57 uses the new package exports/language-registration paths and native
+  EditContext. Browser editor tests click the actual editor, then type through
+  keyboard input; its internal readonly textarea is not the active input surface.
+- A WSL systemd service alone did not keep the distro alive. The hidden launcher
+  now keeps a waiting WSL client until the app service stops. No Windows restart.
+- A final crash-recovery rerun exposed a real lock-inheritance race. Added
+  O_CLOEXEC to the supervisor lock and a regression check. The complete Go vet/
+  race suite then passed with 30 test/subtest results, including all 20 builds.
+
+The app E2E checks use real sandboxed compilation in Chrome 153.0.8010.54 and
+Edge 154.0.4258.37. Button/LED behavior, exact paused cycle, reset, storage reload,
+invalid wiring, edited compiler errors, floating D2, contention, future schema,
+and recoverable quota failure passed. One hundred reset/stop cycles per browser
+leave zero live simulation Workers. At 100 scene objects, measured median
+rendering is about 60 FPS and control p95 about 12 ms. Exact current values are
+in app-e2e.json. Ten scheduled-button traces match across runs and browsers.
+
+Worker backpressure holds virtual time until an acknowledgement while still
+accepting Pause. Replacing repeated fast-mode timer delays with message-driven
+wakeups reduced the complete transport benchmark to about 5.8/5.6 wall seconds
+for ten simulated seconds, Chrome/Edge respectively. The normal UI remains paced
+at real time. See worker-acceptance.json for exact results and the trace hash.
+
+The main verification passes 54 TypeScript tests, 11 actual Rust WASM tests,
+strict typechecking, rustfmt, Clippy with warnings denied, and npm audit. npm
+verified 33 installed registry signatures and seven attestations. Monaco's
+DOMPurify dependency is overridden to patched 3.4.16; npm reports zero known
+vulnerabilities. Colord's omitted license is retained from its registry gitHead;
+all installed packages now have license records. This is private provenance,
+not distribution-level legal approval.
+
+Pinned provisioning now includes the support archives and frozen package
+metadata with an empty library index. Reprovisioning and the complete offline
+build suite passed; compiled bytes are unchanged and fixture build p95 is below
+one second on the final run. README.md documents launch, stop, verification,
+retention and scope. PHASE1_ACCEPTANCE.md records completion and known limits.

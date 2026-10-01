@@ -1,0 +1,132 @@
+﻿{
+    "scope":  "Trusted synthetic preflight; full build acceptance remains pending",
+    "recorded_at":  "2026-10-01T06:19:10.527764+00:00",
+    "kernel":  "6.18.40.1-microsoft-standard-WSL2",
+    "results":  [
+                    {
+                        "name":  "host_settings",
+                        "passed":  true,
+                        "detail":  {
+                                       "controllers":  [
+                                                           "cpuset",
+                                                           "cpu",
+                                                           "io",
+                                                           "memory",
+                                                           "hugetlb",
+                                                           "pids",
+                                                           "rdma"
+                                                       ],
+                                       "windows_mount":  false,
+                                       "interop_configured_off":  true,
+                                       "binfmt_entry_present":  true
+                                   },
+                        "seconds":  0.005
+                    },
+                    {
+                        "name":  "identity",
+                        "passed":  true,
+                        "detail":  {
+                                       "uid":  64349,
+                                       "caps":  "0000000000000000",
+                                       "no_new_privs":  "1",
+                                       "processes":  [
+                                                         "1",
+                                                         "2"
+                                                     ]
+                                   },
+                        "seconds":  0.157
+                    },
+                    {
+                        "name":  "filesystem",
+                        "passed":  true,
+                        "detail":  {
+                                       "outside_paths_hidden":  true,
+                                       "root_usr_dev_readonly":  true,
+                                       "scratch_writable":  true
+                                   },
+                        "seconds":  0.144
+                    },
+                    {
+                        "name":  "network",
+                        "passed":  true,
+                        "detail":  {
+                                       "denied_socket_types":  6
+                                   },
+                        "seconds":  0.165
+                    },
+                    {
+                        "name":  "windows_execution",
+                        "passed":  true,
+                        "detail":  {
+                                       "windows_execution_denied":  true,
+                                       "exit_code":  1,
+                                       "diagnostic":  "\u003c3\u003eWSL (3 - ) ERROR: UtilGetPpid:1359: Failed to parse: /proc/1/stat, content: 1 (bwrap) S 0 1 1 0 -1 4194624 48 0 0 0 0 0 0 0 20 0 1 0 617 3678208 351 18446744073709551615 98998144225280 98998144261289 140724924057472 0 0 0 65536 4096 0 1 0 0 17 5 0 0 0 0 0 98998144284944 98998144286984 98998738403328 140724924066233 140724924067440 140724924067440 140724924067817 0"
+                                   },
+                        "seconds":  0.163
+                    },
+                    {
+                        "name":  "scratch",
+                        "passed":  true,
+                        "detail":  {
+                                       "scratch_bytes":  134217728,
+                                       "enospc":  true
+                                   },
+                        "seconds":  0.292
+                    },
+                    {
+                        "name":  "memory",
+                        "passed":  true,
+                        "detail":  {
+                                       "unit_result":  "oom-kill",
+                                       "exit_code":  1
+                                   },
+                        "seconds":  0.554
+                    },
+                    {
+                        "name":  "processes",
+                        "passed":  true,
+                        "detail":  {
+                                       "children_started":  61,
+                                       "process_limit_enforced":  true
+                                   },
+                        "seconds":  0.219
+                    },
+                    {
+                        "name":  "timeout",
+                        "passed":  true,
+                        "detail":  {
+                                       "unit_result":  "timeout",
+                                       "elapsed_seconds":  1.313
+                                   },
+                        "seconds":  1.313
+                    },
+                    {
+                        "name":  "cpu_and_limits",
+                        "passed":  true,
+                        "detail":  {
+                                       "memory.max":  "536870912",
+                                       "memory.swap.max":  "0",
+                                       "pids.max":  "64",
+                                       "cpu_quota":  200000,
+                                       "cpu_period":  100000,
+                                       "throttled_periods":  10
+                                   },
+                        "seconds":  3.218
+                    },
+                    {
+                        "name":  "cancellation",
+                        "passed":  true,
+                        "detail":  {
+                                       "processes_before_stop":  4,
+                                       "cgroup_empty":  true,
+                                       "stop_seconds":  0.014,
+                                       "launcher_exit_code":  0,
+                                       "requires_explicit_cancelled_state":  true
+                                   },
+                        "seconds":  0.151
+                    }
+                ],
+    "passed":  true,
+    "probe_sha256":  "b921df319fc7ee62699d5c37685133e0bc2b036ab1bc2350784cbcadce2784cd",
+    "windows_probe_sha256":  "97ac98b1a92c286054cce55239cfccdfc23a5517bd07fe693072c9ca96c7dabb"
+}
