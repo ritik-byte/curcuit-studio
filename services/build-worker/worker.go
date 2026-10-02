@@ -304,8 +304,33 @@ func collect(dir string, names []string) (map[string][]byte, error) {
 
 // Build compiles the single allowlisted sketch with a fixed, provisioned command.
 func (w *Worker) Build(ctx context.Context, source []byte) Result {
+	return w.BuildTarget(ctx, source, "arduino:avr:uno")
+}
+
+func TargetLimit(target string) int {
+	switch target {
+	case "arduino:avr:uno":
+		return 32256
+	case "arduino:avr:nano:cpu=atmega328":
+		return 30720
+	default:
+		return 0
+	}
+}
+func (w *Worker) BuildTarget(ctx context.Context, source []byte, target string) Result {
+	limit := TargetLimit(target)
+	if limit == 0 {
+		return Result{State: "unsupported_target"}
+	}
 	if _, err := os.Stat(toolchain + "/compile.sh"); err != nil {
 		return Result{State: "toolchain_unavailable"}
 	}
-	return w.run(ctx, source, []string{"/bin/bash", "/toolchain/compile.sh"}, []string{"firmware.bin", "firmware.elf", "firmware.hex"})
+	result := w.run(ctx, source, []string{"/bin/bash", "/toolchain/compile.sh", target}, []string{"firmware.bin", "firmware.elf", "firmware.hex"})
+	if result.State == "succeeded" {
+		length := len(result.Artifacts["firmware.bin"])
+		if length == 0 || length%2 != 0 || length > limit {
+			return Result{State: "invalid_artifact", Diagnostics: "Firmware exceeds selected board profile or is malformed"}
+		}
+	}
+	return result
 }

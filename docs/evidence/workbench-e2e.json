@@ -1,0 +1,49 @@
+{
+  "recordedAt": "2026-10-02T09:49:23.156Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "fullCanvas": {
+        "x": 0,
+        "y": 218,
+        "width": 1600,
+        "height": 706
+      },
+      "menus": 6,
+      "panZoom": true,
+      "pngExport": true,
+      "mobileOverflow": false,
+      "search": true,
+      "realPhoto": true,
+      "servo": true,
+      "stepper": true,
+      "relay": true,
+      "reset": true,
+      "compilerNavigation": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.37",
+      "fullCanvas": {
+        "x": 2.015625,
+        "y": 218,
+        "width": 1597.984375,
+        "height": 706
+      },
+      "menus": 6,
+      "panZoom": true,
+      "pngExport": true,
+      "mobileOverflow": false,
+      "search": true,
+      "realPhoto": true,
+      "servo": true,
+      "stepper": true,
+      "relay": true,
+      "reset": true,
+      "compilerNavigation": true,
+      "errors": []
+    }
+  ]
+}

@@ -10,6 +10,36 @@ import (
 	"time"
 )
 
+func TestBuildTargetIsAuthenticatedAndPreserved(t *testing.T) {
+	called := make(chan string, 1)
+	s := NewTargets(t.TempDir(), func(_ context.Context, _ []byte, target string) worker.Result {
+		called <- target
+		return worker.Result{State: "succeeded", Artifacts: map[string][]byte{"firmware.bin": {0, 0}}}
+	})
+	defer s.Close()
+	token := session(t, s)
+	if got := request(s, "POST", "/api/builds", token, `{"source":"hello","target":"esp32:esp32:esp32"}`).Code; got != 400 {
+		t.Fatal(got)
+	}
+	w := request(s, "POST", "/api/builds", token, `{"source":"hello","target":"arduino:avr:nano:cpu=atmega328"}`)
+	if w.Code != 202 {
+		t.Fatal(w.Code, w.Body)
+	}
+	var j Job
+	json.Unmarshal(w.Body.Bytes(), &j)
+	if j.Target != "arduino:avr:nano:cpu=atmega328" {
+		t.Fatal(j)
+	}
+	select {
+	case target := <-called:
+		if target != j.Target {
+			t.Fatal(target)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("build not called")
+	}
+}
+
 func request(s *Server, method, path, token, body string) *httptest.ResponseRecorder {
 	r := httptest.NewRequest(method, "http://127.0.0.1:8787"+path, strings.NewReader(body))
 	r.Header.Set("Origin", "http://127.0.0.1:8787")

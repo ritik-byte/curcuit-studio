@@ -1,3 +1,4 @@
+import {panel,prepareWorkbench,openExample} from './workbench-test-helpers.mjs';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 
@@ -15,6 +16,7 @@ try {
 
   await page.goto('http://127.0.0.1:8787');
   await page.waitForFunction(() => window.studio?.ready, {}, { timeout: 30000 });
+  await prepareWorkbench(page);
 
   // 1. Test Undo / Redo initial state
   assert.equal(await page.evaluate(() => window.studio.canUndo), false, 'Initially canUndo should be false');

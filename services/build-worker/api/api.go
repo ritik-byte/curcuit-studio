@@ -21,6 +21,7 @@ import (
 const origin = "http://127.0.0.1:8787"
 
 type Job struct {
+	Target       string `json:"target"`
 	ID           string `json:"id"`
 	State        string `json:"state"`
 	Diagnostics  string `json:"diagnostics"`
@@ -38,7 +39,7 @@ type Job struct {
 type Server struct {
 	mu              sync.Mutex
 	static          string
-	build           func(context.Context, []byte) worker.Result
+	build           func(context.Context, []byte, string) worker.Result
 	sessions        map[string]time.Time
 	jobs            map[string]*Job
 	queue           chan *Job
@@ -57,6 +58,9 @@ func randomID() string {
 }
 func hash(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 func New(static string, build func(context.Context, []byte) worker.Result) *Server {
+	return NewTargets(static, func(ctx context.Context, source []byte, _ string) worker.Result { return build(ctx, source) })
+}
+func NewTargets(static string, build func(context.Context, []byte, string) worker.Result) *Server {
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &Server{static: static, build: build, sessions: map[string]time.Time{}, jobs: map[string]*Job{}, queue: make(chan *Job, 3), ctx: ctx, cancel: cancel, done: make(chan struct{}), maintenanceDone: make(chan struct{})}
 	go s.work()
@@ -106,7 +110,7 @@ func (s *Server) work() {
 			j.State = "running"
 			source := j.source
 			s.mu.Unlock()
-			result := s.build(j.ctx, source)
+			result := s.build(j.ctx, source, j.Target)
 			s.mu.Lock()
 			if j.ctx.Err() != nil {
 				result = worker.Result{State: "cancelled"}
@@ -121,7 +125,7 @@ func (s *Server) work() {
 			}
 			if result.State == "succeeded" {
 				firmware := result.Artifacts["firmware.bin"]
-				if len(firmware) == 0 || len(firmware) > 32256 || len(firmware)%2 != 0 {
+				if len(firmware) == 0 || len(firmware) > worker.TargetLimit(j.Target) || len(firmware)%2 != 0 {
 					j.State = "invalid_artifact"
 				} else {
 					j.Firmware = firmware
@@ -217,7 +221,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				active++
 			}
 		}
-		if active >= 3 || len(s.jobs) >= 32 || len(s.queue) == cap(s.queue) {
+		if active >= 3 || len(s.queue) == cap(s.queue) {
 			reject(w, 429, "BUILD_QUEUE_FULL")
 			return
 		}
@@ -240,6 +244,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		var body struct {
 			Source string `json:"source"`
+			Target string `json:"target"`
 		}
 		dec := json.NewDecoder(strings.NewReader(string(data)))
 		dec.DisallowUnknownFields()
@@ -252,9 +257,33 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			reject(w, 400, "INVALID_SOURCE")
 			return
 		}
+		if body.Target == "" {
+			body.Target = "arduino:avr:uno"
+		}
+		if worker.TargetLimit(body.Target) == 0 {
+			reject(w, 400, "UNSUPPORTED_TARGET")
+			return
+		}
+		// Retention is a bounded cache, not a quota on successful development.
+		// Never evict a queued or running job, including another session's job.
+		if len(s.jobs) >= 32 {
+			var oldest *Job
+			for _, previous := range s.jobs {
+				if previous.State != "queued" && previous.State != "running" && (oldest == nil || previous.expires.Before(oldest.expires)) {
+					oldest = previous
+				}
+			}
+			if oldest == nil {
+				reject(w, 429, "BUILD_QUEUE_FULL")
+				return
+			}
+			oldest.cancel()
+			delete(s.jobs, oldest.ID)
+		}
 		ctx, cancel := context.WithCancel(s.ctx)
 		j := &Job{ID: randomID(), State: "queued", SourceHash: hash([]byte(body.Source)), Profile: "arduino-cli-1.5.1_avr-1.8.8", owner: token, source: []byte(body.Source), ctx: ctx, cancel: cancel, expires: time.Now().Add(time.Hour), lease: time.Now().Add(10 * time.Second)}
 		s.jobs[j.ID] = j
+		j.Target = body.Target
 		s.queue <- j
 		reply(w, 202, j)
 		return
@@ -296,7 +325,7 @@ func (s *Server) asset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch filepath.Ext(name) {
-	case ".html", ".js", ".css", ".wasm", ".ttf":
+	case ".html", ".js", ".css", ".wasm", ".ttf", ".png", ".jpg", ".webp":
 	default:
 		reject(w, 404, "NOT_FOUND")
 		return

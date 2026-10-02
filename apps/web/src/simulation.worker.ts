@@ -53,6 +53,10 @@ self.onmessage=async(event:MessageEvent)=>{
       runtime.input(BigInt(m.id),m.at===undefined?runtime.cycle():BigInt(m.at),m.pressed);
       snapshot({type:"inputAck",id:m.id}); return;
     }
+    if(m.type==='analog'){
+      runtime.analog(BigInt(m.id),m.at===undefined?runtime.cycle():BigInt(m.at),m.componentId,m.value);
+      snapshot({type:'inputAck',id:m.id});return;
+    }
     if(m.type==="speed") {fast=m.fast===true;anchor();return;}
     throw new Error("UNKNOWN_MESSAGE");
   } catch(error) {fault(error);}

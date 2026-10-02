@@ -1,3 +1,4 @@
+import {panel,prepareWorkbench,openExample} from './workbench-test-helpers.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {writeFile, mkdir} from 'node:fs/promises';
@@ -12,13 +13,14 @@ for (const [name, executablePath] of [['Chrome', 'C:/Program Files/Google/Chrome
 
     await page.goto('http://127.0.0.1:8787');
     await page.waitForFunction(() => window.studio?.ready, {}, {timeout: 30000});
+  await prepareWorkbench(page);
 
     // 1. Test Nano project creation and simulation
-    await page.getByRole('button', {name: 'New Nano project', exact: true}).click();
+    await openExample(page,"New Nano project");
     await page.waitForFunction(() => window.studio?.ready);
     assert.equal(await page.getByLabel('Project title').inputValue(), 'Arduino Nano Project');
-    assert.match(await page.locator('.panel-head').nth(1).innerText(), /ARDUINO NANO/);
-    assert.match(await page.locator('.panel-head').nth(0).innerText(), /NANO · 16 MHz/);
+    assert.match(await page.locator('.lab>.panel:nth-child(2) .panel-head').innerText(), /ARDUINO NANO/);
+    assert.match(await page.locator('.lab>.panel:first-child .panel-head').innerText(), /NANO · 16 MHz/);
 
     // Add resistor and LED to Nano project
     await page.getByRole('button', {name: 'Add resistor', exact: true}).click();
@@ -49,11 +51,11 @@ for (const [name, executablePath] of [['Chrome', 'C:/Program Files/Google/Chrome
     await page.waitForFunction(() => window.studio.state === 'Stopped');
 
     // 2. Test ESP32 project creation and pinouts
-    await page.getByRole('button', {name: 'New ESP32 project', exact: true}).click();
+    await openExample(page,"New ESP32 project (layout only)");
     await page.waitForFunction(() => window.studio?.ready);
     assert.equal(await page.getByLabel('Project title').inputValue(), 'ESP32 DevKit Project');
-    assert.match(await page.locator('.panel-head').nth(1).innerText(), /ESP32/);
-    assert.match(await page.locator('.panel-head').nth(0).innerText(), /ESP32 · 240 MHz/);
+    assert.match(await page.locator('.lab>.panel:nth-child(2) .panel-head').innerText(), /ESP32/);
+    assert.match(await page.locator('.lab>.panel:first-child .panel-head').innerText(), /ESP32 · 240 MHz/);
 
     // Verify ESP32 pins in wire options
     const wireOptions = await page.getByLabel('Wire from').locator('option').allInnerTexts();
@@ -62,15 +64,15 @@ for (const [name, executablePath] of [['Chrome', 'C:/Program Files/Google/Chrome
     assert.ok(wireOptions.some(opt => opt.includes('esp32 · D2')));
 
     // 3. Test scratch project & sensor additions with interactive controls
-    await page.getByRole('button', {name: 'New blank project', exact: true}).click();
+    await openExample(page,"New blank project");
     await page.waitForFunction(() => window.studio?.ready);
     assert.equal(await page.getByLabel('Project title').inputValue(), 'Scratch Project (Uno)');
 
     // Add sensors and test their parameter controls
     await page.getByRole('button', {name: 'Add potentiometer', exact: true}).click();
     await page.getByRole('button', {name: 'Add photoresistor', exact: true}).click();
-    await page.getByRole('button', {name: 'Add ultrasonic', exact: true}).click();
-    await page.getByRole('button', {name: 'Add dht22', exact: true}).click();
+    await page.getByRole('button', {name: 'Add ultrasonic (layout only)', exact: true}).click();
+    await page.getByRole('button', {name: 'Add dht22 (layout only)', exact: true}).click();
 
     // Select potentiometer and adjust slider
     await page.getByLabel('Selected component').selectOption('potentiometer');

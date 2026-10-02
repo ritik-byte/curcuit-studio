@@ -1,3 +1,4 @@
+import {panel,prepareWorkbench,openExample} from './workbench-test-helpers.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {writeFile,mkdir} from 'node:fs/promises';
@@ -8,6 +9,7 @@ for(const [name,executablePath] of [['Chrome','C:/Program Files/Google/Chrome/Ap
   const page=await browser.newPage({viewport:{width:1440,height:1100}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto('http://127.0.0.1:8787');
   await page.waitForFunction(()=>window.studio?.ready,{},{timeout:30000});
+  await prepareWorkbench(page);
   while(await page.evaluate(()=>window.studio.rendering.primitives)<100)await page.getByRole('button',{name:'Connect',exact:true}).click();
   await page.getByRole('button',{name:'Build sketch',exact:true}).click();
   await page.waitForFunction(()=>window.studio?.buildState==='succeeded',{},{timeout:70000});
@@ -46,7 +48,7 @@ for(const [name,executablePath] of [['Chrome','C:/Program Files/Google/Chrome/Ap
   assert.equal(await page.getByLabel('Project title').inputValue(),'Button light');
   assert.equal(await page.getByRole('button',{name:/^Remove wire /}).count(),0);
   // Restore the example for the review screenshot. The incomplete saved copy stays.
-  await page.getByRole('button',{name:'New button project',exact:true}).click();
+  await openExample(page,"New button project");
   await mkdir('docs/evidence',{recursive:true});await page.screenshot({path:`docs/evidence/app-${name.toLowerCase()}.png`,fullPage:true});
   assert.deepEqual(errors,[]);
   results.push({browser:name,version:browser.version(),passed:true,controlSamples:sorted.length,controlP95ms:p95,resetStopCycles:100,liveSimulationWorkersAfterStop:0,medianFps:fps,scenePrimitives:metrics.rendering.primitives});

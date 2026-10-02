@@ -1,0 +1,59 @@
+{
+  "recordedAt": "2026-10-02T09:50:18.495Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "targets": [
+        "arduino:avr:uno",
+        "arduino:avr:nano:cpu=atmega328",
+        "arduino:avr:uno",
+        "arduino:avr:uno",
+        "arduino:avr:uno",
+        "arduino:avr:uno",
+        "arduino:avr:nano:cpu=atmega328",
+        "arduino:avr:uno",
+        "arduino:avr:nano:cpu=atmega328"
+      ],
+      "adc": true,
+      "serial": true,
+      "liveSensors": true,
+      "pauseReset": true,
+      "pirActiveHigh": true,
+      "liveSwitch": true,
+      "powerShortRejected": true,
+      "legacyNanoReload": true,
+      "undoInvalidatesFirmware": true,
+      "compilerMarkers": true,
+      "esp32LayoutOnly": true,
+      "passed": true
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.37",
+      "targets": [
+        "arduino:avr:uno",
+        "arduino:avr:nano:cpu=atmega328",
+        "arduino:avr:uno",
+        "arduino:avr:uno",
+        "arduino:avr:uno",
+        "arduino:avr:uno",
+        "arduino:avr:nano:cpu=atmega328",
+        "arduino:avr:uno",
+        "arduino:avr:nano:cpu=atmega328"
+      ],
+      "adc": true,
+      "serial": true,
+      "liveSensors": true,
+      "pauseReset": true,
+      "pirActiveHigh": true,
+      "liveSwitch": true,
+      "powerShortRejected": true,
+      "legacyNanoReload": true,
+      "undoInvalidatesFirmware": true,
+      "compilerMarkers": true,
+      "esp32LayoutOnly": true,
+      "passed": true
+    }
+  ]
+}

@@ -18,7 +18,9 @@
     "stop": "powershell -NoProfile -File scripts/stop-studio.ps1",
     "test:app": "node scripts/verify-app.mjs",
     "test:worker": "node scripts/verify-worker.mjs",
-    "test:app-failures": "node scripts/verify-app-failures.mjs"
+    "test:app-failures": "node scripts/verify-app-failures.mjs",
+    "test:hardware-ide": "node scripts/verify-hardware-ide.mjs",
+    "test:workbench": "node scripts/verify-workbench.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0",

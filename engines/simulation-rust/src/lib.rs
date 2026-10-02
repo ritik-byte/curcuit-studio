@@ -1,5 +1,7 @@
 use std::cell::RefCell;
 mod circuit;
+mod hardware;
+mod robotics;
 
 const OK: i32 = 0;
 const INVALID_STATE: i32 = 1;
@@ -29,6 +31,9 @@ struct Core {
     inputs: Vec<Input>,
     last_input: Option<Input>,
     button: u32,
+    sensor_values: [u32; 2],
+    initial_inputs: [u32; 3],
+    input_mode: u32,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -36,6 +41,7 @@ struct Input {
     id: u64,
     at: u64,
     pressed: u32,
+    kind: u32,
 }
 
 impl Core {
@@ -50,6 +56,9 @@ impl Core {
             inputs: Vec::new(),
             last_input: None,
             button: 0,
+            sensor_values: [512, 500],
+            initial_inputs: [0, 512, 500],
+            input_mode: 0,
         }
     }
 
@@ -100,7 +109,8 @@ impl Core {
                 self.sequence = 0;
                 self.inputs.clear();
                 self.last_input = None;
-                self.button = 0;
+                self.button = self.initial_inputs[0];
+                self.sensor_values = [self.initial_inputs[1], self.initial_inputs[2]];
             }
             self.state = next;
             OK
@@ -193,6 +203,16 @@ pub extern "C" fn fail_engine() {
 
 #[no_mangle]
 pub extern "C" fn input(generation: u64, id: u64, at: u64, pressed: u32) -> i32 {
+    schedule_input(generation, id, at, 0, pressed)
+}
+#[no_mangle]
+pub extern "C" fn analog_input(generation: u64, id: u64, at: u64, kind: u32, value: u32) -> i32 {
+    if !(1..=2).contains(&kind) {
+        return INVALID_ARGUMENT;
+    }
+    schedule_input(generation, id, at, kind, value)
+}
+fn schedule_input(generation: u64, id: u64, at: u64, kind: u32, pressed: u32) -> i32 {
     CORE.with_borrow_mut(|core| {
         if generation != core.generation || id == 0 {
             return STALE_COMMAND;
@@ -200,10 +220,15 @@ pub extern "C" fn input(generation: u64, id: u64, at: u64, pressed: u32) -> i32 
         if !matches!(core.state, State::Running | State::Paused) {
             return INVALID_STATE;
         }
-        if pressed > 1 || at > core.max_cycles {
+        if pressed > [1, 1023, 10000][kind as usize] || at > core.max_cycles {
             return INVALID_ARGUMENT;
         }
-        let input = Input { id, at, pressed };
+        let input = Input {
+            id,
+            at,
+            pressed,
+            kind,
+        };
         if let Some(last) = core.last_input {
             if input == last {
                 return OK;
@@ -237,7 +262,11 @@ pub extern "C" fn input_due() -> u64 {
             return 0;
         }
         let input = core.inputs.remove(0);
-        core.button = input.pressed;
+        if input.kind == 0 {
+            core.button = input.pressed;
+        } else {
+            core.sensor_values[(input.kind - 1) as usize] = input.pressed;
+        }
         input.id
     })
 }
@@ -248,6 +277,13 @@ pub extern "C" fn button() -> u32 {
 #[no_mangle]
 pub extern "C" fn resolve_d2(drive: u32) -> u32 {
     CORE.with_borrow_mut(|core| {
+        if core.input_mode == 1 {
+            if drive > 3 || (drive < 2 && drive != core.button) {
+                core.state = State::Failed;
+                return 3;
+            }
+            return core.button;
+        }
         if drive > 3 || (core.button == 1 && drive == 1) {
             core.state = State::Failed;
             return 3; // contention, distinct from unknown/floating = 2
@@ -260,4 +296,46 @@ pub extern "C" fn resolve_d2(drive: u32) -> u32 {
             1
         }
     })
+}
+
+#[no_mangle]
+pub extern "C" fn configure_inputs(mode: u32, digital: u32, pot: u32, lux: u32) -> i32 {
+    CORE.with_borrow_mut(|core| {
+        if core.state != State::Ready || core.cycle != 0 {
+            return INVALID_STATE;
+        }
+        if mode > 1 || digital > 1 || pot > 1023 || lux > 10000 {
+            return INVALID_ARGUMENT;
+        }
+        core.input_mode = mode;
+        core.initial_inputs = [digital, pot, lux];
+        core.button = digital;
+        core.sensor_values = [pot, lux];
+        OK
+    })
+}
+#[no_mangle]
+pub extern "C" fn sensor_value(kind: u32) -> u32 {
+    CORE.with_borrow(|core| {
+        if (1..=2).contains(&kind) {
+            core.sensor_values[(kind - 1) as usize]
+        } else {
+            u32::MAX
+        }
+    })
+}
+#[no_mangle]
+pub extern "C" fn sensor_voltage(kind: u32, setting: u32, supply: u32) -> u32 {
+    if supply != 3300 && supply != 5000 {
+        return u32::MAX;
+    }
+    match kind {
+        1 if setting <= 1023 => (setting * supply + 511) / 1023,
+        2 if setting == 0 => 0,
+        // Declared ideal LDR divider: 10 kΩ at 10 lux, gamma .7, 10 kΩ to ground.
+        2 if setting <= 10000 => {
+            ((supply as f64) / (1.0 + (10.0 / setting as f64).powf(0.7))).round() as u32
+        }
+        _ => u32::MAX,
+    }
 }

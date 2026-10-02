@@ -122,6 +122,7 @@
       "NEG"
     ],
     "pir": [
+      "VCC",
       "OUT",
       "GND"
     ],
@@ -145,7 +146,638 @@
       "VCC",
       "DATA",
       "GND"
-    ]
+    ],
+    "servo": [
+      "PWM",
+      "V+",
+      "GND"
+    ],
+    "stepper": [
+      "A-",
+      "A+",
+      "B+",
+      "B-"
+    ],
+    "a4988": [
+      "ENABLE",
+      "MS1",
+      "MS2",
+      "MS3",
+      "RESET",
+      "SLEEP",
+      "STEP",
+      "DIR",
+      "VDD",
+      "GND",
+      "1B",
+      "1A",
+      "2A",
+      "2B",
+      "VMOT",
+      "GND2"
+    ],
+    "relay": [
+      "VCC",
+      "GND",
+      "IN",
+      "NC",
+      "COM",
+      "NO"
+    ],
+    "dc-motor": [
+      "+",
+      "-"
+    ],
+    "l298n": [
+      "VS",
+      "GND",
+      "5V",
+      "ENA",
+      "IN1",
+      "IN2",
+      "IN3",
+      "IN4",
+      "ENB",
+      "OUT1",
+      "OUT2",
+      "OUT3",
+      "OUT4"
+    ],
+    "uln2003": [
+      "IN1",
+      "IN2",
+      "IN3",
+      "IN4",
+      "VCC",
+      "GND",
+      "OUT1",
+      "OUT2",
+      "OUT3",
+      "OUT4",
+      "COM"
+    ],
+    "stepper-unipolar": [
+      "COM",
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "stepper-dual": [
+      "A1-",
+      "A1+",
+      "B1+",
+      "B1-",
+      "A2-",
+      "A2+",
+      "B2+",
+      "B2-"
+    ],
+    "relay-dpdt": [
+      "COIL1",
+      "COIL2",
+      "NC1",
+      "COM1",
+      "NO1",
+      "NC2",
+      "COM2",
+      "NO2"
+    ],
+    "ntc": [
+      "VCC",
+      "OUT",
+      "GND"
+    ],
+    "ds18b20": [
+      "VCC",
+      "DQ",
+      "GND"
+    ],
+    "bmp180": [
+      "VCC",
+      "GND",
+      "SCL",
+      "SDA"
+    ],
+    "mpu6050": [
+      "VCC",
+      "GND",
+      "SCL",
+      "SDA",
+      "XDA",
+      "XCL",
+      "AD0",
+      "INT"
+    ],
+    "mq2": [
+      "VCC",
+      "GND",
+      "AO",
+      "DO"
+    ],
+    "hx711": [
+      "VCC",
+      "GND",
+      "DT",
+      "SCK",
+      "E+",
+      "E-",
+      "A+",
+      "A-",
+      "B+",
+      "B-"
+    ],
+    "load-cell": [
+      "E+",
+      "E-",
+      "A+",
+      "A-"
+    ],
+    "ds1307": [
+      "VCC",
+      "GND",
+      "SDA",
+      "SCL",
+      "SQW"
+    ],
+    "button-mini": [
+      "1",
+      "2"
+    ],
+    "dip-switch": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "keypad": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "C1",
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "joystick": [
+      "VCC",
+      "GND",
+      "VRX",
+      "VRY",
+      "SW"
+    ],
+    "slide-pot": [
+      "VCC",
+      "SIG",
+      "GND"
+    ],
+    "encoder": [
+      "CLK",
+      "DT",
+      "SW",
+      "VCC",
+      "GND"
+    ],
+    "rgb-led": [
+      "R",
+      "G",
+      "B",
+      "COM"
+    ],
+    "led-bar": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6",
+      "A7",
+      "A8",
+      "A9",
+      "A10",
+      "K1",
+      "K2",
+      "K3",
+      "K4",
+      "K5",
+      "K6",
+      "K7",
+      "K8",
+      "K9",
+      "K10"
+    ],
+    "neopixel": [
+      "VDD",
+      "VSS",
+      "DIN",
+      "DOUT"
+    ],
+    "led-ring": [
+      "VCC",
+      "GND",
+      "DIN",
+      "DOUT"
+    ],
+    "led-strip": [
+      "VCC",
+      "GND",
+      "DIN",
+      "DOUT"
+    ],
+    "led-matrix": [
+      "VCC",
+      "GND",
+      "DIN",
+      "DOUT"
+    ],
+    "neopixel-meter": [
+      "DIN",
+      "GND"
+    ],
+    "nlsf595": [
+      "VCC",
+      "GND",
+      "SI",
+      "SCK",
+      "RCK",
+      "SCLR",
+      "OE",
+      "SO",
+      "R0",
+      "G0",
+      "B0",
+      "R1",
+      "G1",
+      "B1",
+      "R2",
+      "G2",
+      "B2"
+    ],
+    "lcd1602": [
+      "VSS",
+      "VDD",
+      "VO",
+      "RS",
+      "RW",
+      "E",
+      "D0",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "A",
+      "K"
+    ],
+    "lcd2004": [
+      "VSS",
+      "VDD",
+      "VO",
+      "RS",
+      "RW",
+      "E",
+      "D0",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "A",
+      "K"
+    ],
+    "lcd-i2c": [
+      "GND",
+      "VCC",
+      "SDA",
+      "SCL"
+    ],
+    "oled": [
+      "GND",
+      "VCC",
+      "SCL",
+      "SDA"
+    ],
+    "sh1107": [
+      "GND",
+      "VCC",
+      "SCL",
+      "SDA"
+    ],
+    "nokia5110": [
+      "VCC",
+      "GND",
+      "SCE",
+      "RST",
+      "DC",
+      "DN",
+      "SCLK",
+      "LED"
+    ],
+    "tft": [
+      "VCC",
+      "GND",
+      "CS",
+      "RESET",
+      "DC",
+      "SDI",
+      "SCK",
+      "LED",
+      "SDO"
+    ],
+    "tft-touch": [
+      "VCC",
+      "GND",
+      "CS",
+      "RESET",
+      "DC",
+      "SDI",
+      "SCK",
+      "SDO",
+      "SDA",
+      "SCL",
+      "INT"
+    ],
+    "epaper": [
+      "VCC",
+      "GND",
+      "DIN",
+      "CLK",
+      "CS",
+      "DC",
+      "RST",
+      "BUSY"
+    ],
+    "max7219": [
+      "VCC",
+      "GND",
+      "DIN",
+      "CS",
+      "CLK",
+      "DOUT"
+    ],
+    "seven-segment": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "DP",
+      "COM"
+    ],
+    "tm1637": [
+      "VCC",
+      "GND",
+      "CLK",
+      "DIO"
+    ],
+    "tv": [
+      "VIDEO",
+      "GND"
+    ],
+    "ir-receiver": [
+      "VCC",
+      "GND",
+      "OUT"
+    ],
+    "ir-remote": [],
+    "rfid": [
+      "3V3",
+      "GND",
+      "RST",
+      "IRQ",
+      "MISO",
+      "MOSI",
+      "SCK",
+      "SDA"
+    ],
+    "microsd": [
+      "VCC",
+      "GND",
+      "CS",
+      "SCK",
+      "MOSI",
+      "MISO"
+    ],
+    "74hc595": [
+      "VCC",
+      "GND",
+      "DS",
+      "SHCP",
+      "STCP",
+      "MR",
+      "OE",
+      "Q0",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6",
+      "Q7",
+      "Q7S"
+    ],
+    "74hc165": [
+      "VCC",
+      "GND",
+      "PL",
+      "CP",
+      "CE",
+      "DS",
+      "Q7",
+      "Q7N",
+      "D0",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7"
+    ],
+    "gate-not": [
+      "A",
+      "Y"
+    ],
+    "gate-and": [
+      "A",
+      "B",
+      "Y"
+    ],
+    "gate-or": [
+      "A",
+      "B",
+      "Y"
+    ],
+    "gate-xor": [
+      "A",
+      "B",
+      "Y"
+    ],
+    "gate-nand": [
+      "A",
+      "B",
+      "Y"
+    ],
+    "mux": [
+      "A",
+      "B",
+      "S",
+      "Y"
+    ],
+    "flipflop": [
+      "D",
+      "CLK",
+      "Q",
+      "QN"
+    ],
+    "flipflop-dsr": [
+      "D",
+      "CLK",
+      "SET",
+      "RESET",
+      "Q",
+      "QN"
+    ],
+    "clock": [
+      "CLK",
+      "GND"
+    ],
+    "analyzer": [
+      "D0",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "GND"
+    ],
+    "supply12": [
+      "+",
+      "-"
+    ],
+    "breadboard": [
+      "a1",
+      "b1",
+      "c1",
+      "d1",
+      "e1",
+      "f1",
+      "g1",
+      "h1",
+      "i1",
+      "j1",
+      "a2",
+      "b2",
+      "c2",
+      "d2",
+      "e2",
+      "f2",
+      "g2",
+      "h2",
+      "i2",
+      "j2",
+      "a3",
+      "b3",
+      "c3",
+      "d3",
+      "e3",
+      "f3",
+      "g3",
+      "h3",
+      "i3",
+      "j3",
+      "a4",
+      "b4",
+      "c4",
+      "d4",
+      "e4",
+      "f4",
+      "g4",
+      "h4",
+      "i4",
+      "j4",
+      "a5",
+      "b5",
+      "c5",
+      "d5",
+      "e5",
+      "f5",
+      "g5",
+      "h5",
+      "i5",
+      "j5",
+      "a6",
+      "b6",
+      "c6",
+      "d6",
+      "e6",
+      "f6",
+      "g6",
+      "h6",
+      "i6",
+      "j6",
+      "a7",
+      "b7",
+      "c7",
+      "d7",
+      "e7",
+      "f7",
+      "g7",
+      "h7",
+      "i7",
+      "j7",
+      "a8",
+      "b8",
+      "c8",
+      "d8",
+      "e8",
+      "f8",
+      "g8",
+      "h8",
+      "i8",
+      "j8",
+      "a9",
+      "b9",
+      "c9",
+      "d9",
+      "e9",
+      "f9",
+      "g9",
+      "h9",
+      "i9",
+      "j9",
+      "a10",
+      "b10",
+      "c10",
+      "d10",
+      "e10",
+      "f10",
+      "g10",
+      "h10",
+      "i10",
+      "j10"
+    ],
+    "text": []
   }
 }
-

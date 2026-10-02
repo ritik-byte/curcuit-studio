@@ -1,0 +1,182 @@
+{
+  "uno": {
+    "file": "/photo-uno.png",
+    "author": "Arduino",
+    "source": "https://commons.wikimedia.org/wiki/File:ArduinoUNO.png",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "title": "File:ArduinoUNO.png",
+    "description": "A top-view image of an Arduino UNO board"
+  },
+  "nano": {
+    "file": "/photo-nano.jpg",
+    "author": "David Mellis",
+    "source": "https://commons.wikimedia.org/wiki/File:Arduino_Nano.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "title": "File:Arduino Nano.jpg",
+    "description": "&lt;a href=\"http://arduino.cc/en/Main/ArduinoBoardNano\" rel=\"nofollow\"&gt;arduino.cc/en/Main/ArduinoBoardNano&lt;/a&gt;"
+  },
+  "esp32": {
+    "file": "/photo-esp32.jpg",
+    "author": "Edwiyanto",
+    "source": "https://commons.wikimedia.org/wiki/File:ESP32_Dev_Board.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "File:ESP32 Dev Board.jpg",
+    "description": "ESP 32 Development Board"
+  },
+  "servo": {
+    "file": "/photo-servo.jpg",
+    "author": "Suyash Dwivedi",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Pro_SG90_micro_servo_motor.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "File:Tower Pro SG90 micro servo motor.jpg",
+    "description": "Counterfeit Tower Pro SG90 micro servo motor"
+  },
+  "stepper": {
+    "file": "/photo-stepper.jpg",
+    "author": "oomlout",
+    "source": "https://commons.wikimedia.org/wiki/File:Nema_17_Stepper_Motor.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "title": "File:Nema 17 Stepper Motor.jpg",
+    "description": "Nema 17 Stepper Motor."
+  },
+  "a4988": {
+    "file": "/photo-a4988.jpg",
+    "author": "Kushagra Keshari",
+    "source": "https://commons.wikimedia.org/wiki/File:A4988_stepper_motor_driver.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "File:A4988 stepper motor driver.jpg",
+    "description": "The A4988 stepper motor drivers are used extensively in DIY CNC machines, 3-D printers and other projects requiring a more capable and versatile driver."
+  },
+  "relay": {
+    "file": "/photo-relay.jpg",
+    "author": "Suyash Dwivedi",
+    "source": "https://commons.wikimedia.org/wiki/File:SRD-05VDC-SL-C_5V_one-channel_relay_module.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "File:SRD-05VDC-SL-C 5V one-channel relay module.jpg",
+    "description": "SRD-05VDC-SL-C 5V one-channel relay module"
+  },
+  "dc-motor": {
+    "file": "/photo-dc-motor.jpg",
+    "author": "toshinori baba",
+    "source": "https://commons.wikimedia.org/wiki/File:DC_motor.JPG",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "title": "File:DC motor.JPG",
+    "description": "営団地下鉄（現東京メトロ）100形のDCモーター（地下鉄博物館で撮影）"
+  },
+  "stepper-unipolar": {
+    "file": "/photo-stepper-unipolar.jpg",
+    "author": "Kushagra Keshari",
+    "source": "https://commons.wikimedia.org/wiki/File:28BYJ-48_unipolar_stepper_motor_with_ULN2003_driver.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "File:28BYJ-48 unipolar stepper motor with ULN2003 driver.jpg",
+    "description": "This is a 5-volt unipolar stepper motor which is among the most popular ones among the hobbyists. This stepper motor contains a reduction gear mechanism to increase the torque on the output. The motor is driven by a ULN2003 Darlington-transistor array-based driver."
+  },
+  "ultrasonic": {
+    "file": "/photo-ultrasonic.jpg",
+    "author": "SparkFun",
+    "source": "https://commons.wikimedia.org/wiki/File:SparkFun_HC-SR04_Ultrasonic-Sensor_13959-01a.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "title": "File:SparkFun HC-SR04 Ultrasonic-Sensor 13959-01a.jpg",
+    "description": "HC-SR04 ultrasonic ranging sensor. This economical sensor provides 2cm to 400cm of non-contact measurement functionality with a ranging accuracy that can reach up to 3mm. Each HC-SR04 module includes an ultrasonic transmitter, a receiver and a control circuit. There are only four pins on the HC-SR04: VCC (Power), Trig (Trigger), Echo (Receive), and GND (Ground). [1] Sold for $4 by SparkFun in 2019."
+  },
+  "dht22": {
+    "file": "/photo-dht22.jpg",
+    "author": "Ubahnverleih",
+    "source": "https://commons.wikimedia.org/wiki/File:DHT22-Temperatur-Sensor.jpg",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "title": "File:DHT22-Temperatur-Sensor.jpg",
+    "description": "DHT22-Temperatur-Sensor"
+  },
+  "led": {
+    "file": "/photo-led.jpg",
+    "author": "Mister rf",
+    "source": "https://commons.wikimedia.org/wiki/File:LED_-_5mm_Green.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "File:LED - 5mm Green.jpg",
+    "description": "The internal view of a light up  green LED."
+  },
+  "rgb-led": {
+    "file": "/photo-rgb-led.jpg",
+    "author": "Mister rf",
+    "source": "https://commons.wikimedia.org/wiki/File:RGB_LED_5mm.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "File:RGB LED 5mm.jpg",
+    "description": "LED 5mm RGB (4-Pin) \nRGB LEDs with wide-spread 5mm housing, standard types."
+  },
+  "potentiometer": {
+    "file": "/photo-potentiometer.jpg",
+    "author": "User:Zephyris",
+    "source": "https://commons.wikimedia.org/wiki/File:Rotary_Potentiometer.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "title": "File:Rotary Potentiometer.jpg",
+    "description": ""
+  },
+  "photoresistor": {
+    "file": "/photo-photoresistor.jpg",
+    "author": "Raimond Spekking",
+    "source": "https://commons.wikimedia.org/wiki/File:Photoresistor_with_orange_background-7537.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "File:Photoresistor with orange background-7537.jpg",
+    "description": "Photoresistor with orange background, rear view"
+  },
+  "resistor": {
+    "file": "/photo-resistor.jpg",
+    "author": "oomlout",
+    "source": "https://commons.wikimedia.org/wiki/File:220_ohms_5%25_axial_resistor.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "title": "File:220 ohms 5% axial resistor.jpg",
+    "description": "220 ohms 5% axial resistor."
+  },
+  "button": {
+    "file": "/photo-button.jpg",
+    "author": "oomlout",
+    "source": "https://commons.wikimedia.org/wiki/File:5_x_Pushbuttons.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "title": "File:5 x Pushbuttons.jpg",
+    "description": "5 x Pushbuttons."
+  },
+  "switch": {
+    "file": "/photo-switch.jpg",
+    "author": "SparkFun Electronics from Boulder, USA",
+    "source": "https://commons.wikimedia.org/wiki/File:Mountable_Slide_Switch_(35529389702).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "title": "File:Mountable Slide Switch (35529389702).jpg",
+    "description": "&lt;a href=\"https://www.sparkfun.com/products/14330\" rel=\"noreferrer nofollow\"&gt;www.sparkfun.com/products/14330&lt;/a&gt;"
+  },
+  "breadboard": {
+    "file": "/photo-breadboard.png",
+    "author": "Guhuru",
+    "source": "https://commons.wikimedia.org/wiki/File:Breadboard.png",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "title": "File:Breadboard.png",
+    "description": "Top and bottom view of 400-holes breadboard, showing the connections between holes."
+  },
+  "buzzer": {
+    "file": "/photo-buzzer.png",
+    "author": "Andy Oakley",
+    "source": "https://commons.wikimedia.org/wiki/File:Cjam-piezo-buzzer.png",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "File:Cjam-piezo-buzzer.png",
+    "description": "A piezo buzzer"
+  }
+}

@@ -1,3 +1,4 @@
+import {panel,prepareWorkbench,openExample} from './workbench-test-helpers.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -8,7 +9,8 @@ for(const [name,executablePath] of [['Chrome','C:/Program Files/Google/Chrome/Ap
  try {
   const page=await browser.newPage({viewport:{width:1440,height:1100}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto('http://127.0.0.1:8787');await page.waitForFunction(()=>window.studio?.ready);
-  async function edit(source){await page.locator('.monaco-editor .view-lines').click();await page.keyboard.press('Control+A');await page.keyboard.insertText(source);}
+  await prepareWorkbench(page);
+  async function edit(source){await panel(page,'Properties',false);await panel(page,'Output',false);await panel(page,'Code',true);await page.locator('.monaco-editor .view-lines').click();await page.keyboard.press('Control+A');await page.keyboard.insertText(source);await panel(page,'Code',false);await panel(page,'Properties',true);}
   async function build(){await page.getByRole('button',{name:'Build sketch',exact:true}).click();await page.waitForFunction(()=>!['idle','queued','running'].includes(window.studio.buildState),{},{timeout:70000});}
   await edit('void setup( BROKEN\n');await build();assert.equal(await page.evaluate(()=>window.studio.buildState),'failed');assert.ok(await page.getByRole('button',{name:'Run',exact:true}).isDisabled());assert.match(await page.locator('.diagnostics').innerText(),/error:/);
   await edit('void setup(){pinMode(13,OUTPUT);}\nvoid loop(){digitalWrite(13,digitalRead(2));}\n');await build();assert.equal(await page.evaluate(()=>window.studio.buildState),'succeeded');

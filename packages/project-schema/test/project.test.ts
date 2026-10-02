@@ -61,9 +61,11 @@ test("FR-010: series resistor value is fixed for this profile", () => {
   const value = fresh(); value.components[2].properties.resistanceOhms = 0; rejected(value, "SCHEMA_INVALID");
 });
 
-test("FR-003: one instance of each approved component model", () => {
-  const value = fresh(); value.components.push({ ...value.components[1], id: "led2" });
+test("FR-003: one instance of each approved board model", () => {
+  const value = fresh(); value.components.push({ ...value.components[0], id: "uno2" });
   rejected(value, "PROFILE_COMPONENT_COUNT");
+  const multi = fresh(); multi.components.push({ ...multi.components[1], id: "led2" });
+  assert.equal(validateProject(multi).valid, true);
 });
 
 test("NFR-003: source path cannot traverse out of scratch or select scripts", () => {

@@ -1,10 +1,12 @@
 import validateShape from "./shape.generated.js";
 import profile from "../uno-profile.json" with { type: "json" };
+import {boardFor} from './boards.ts';
 
 export interface ValidationIssue { code: string; path: string }
 export interface ValidationResult { valid: boolean; issues: ValidationIssue[] }
 interface Endpoint { componentId: string; pinId: string }
 interface Project {
+  board:{profile:string};firmware:{target:string};
   components: { id: string; type: keyof typeof profile.pins }[];
   wires: { id: string; from: Endpoint; to: Endpoint }[];
   simulation: { maxCycles: string };
@@ -60,9 +62,12 @@ export function validateProject(project: unknown): ValidationResult {
     counts.set(component.type, (counts.get(component.type) ?? 0) + 1);
   }
   const boardCount = (counts.get("uno") ?? 0) + (counts.get("nano") ?? 0) + (counts.get("esp32") ?? 0);
-  if (boardCount !== 1 || [...counts.values()].some(count => count > 1)) {
+  if (boardCount !== 1) {
     return failure("PROFILE_COMPONENT_COUNT", "/components");
   }
+  const board=boardFor(value);
+  if(counts.get(board.component)!==1)return failure('BOARD_MISMATCH','/components');
+  if(value.firmware.target!==board.target && !(board.component==='nano'&&value.firmware.target==='arduino:avr:nano'))return failure('TARGET_MISMATCH','/firmware/target');
   const wireIds = new Set<string>();
   for (const [index, wire] of value.wires.entries()) {
     if (wireIds.has(wire.id)) return failure("DUPLICATE_ID", "/wires/" + index + "/id");
@@ -72,9 +77,8 @@ export function validateProject(project: unknown): ValidationResult {
       const component = components.get(endpoint.componentId);
       const path = "/wires/" + index + "/" + end;
       if (!component) return failure("DANGLING_ENDPOINT", path);
-      if (!profile.pins[component.type].includes(endpoint.pinId)) return failure("UNSUPPORTED_PIN", path);
+      if (!(profile.pins[component.type] as readonly string[]).includes(endpoint.pinId)) return failure("UNSUPPORTED_PIN", path);
     }
   }
   return { valid: true, issues: [] };
 }
-

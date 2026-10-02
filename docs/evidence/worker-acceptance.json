@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-01T08:34:25.481Z",
+  "recordedAt": "2026-10-01T14:36:10.882Z",
   "results": [
     {
       "browser": "Chrome",
@@ -11,7 +11,7 @@
         "backpressureCycle": "10657",
         "state": 3
       },
-      "tenSimulatedSecondsWallMs": 6433.199999988079
+      "tenSimulatedSecondsWallMs": 8573.799999952316
     },
     {
       "browser": "Edge",
@@ -23,7 +23,7 @@
         "backpressureCycle": "10657",
         "state": 3
       },
-      "tenSimulatedSecondsWallMs": 5800.299999952316
+      "tenSimulatedSecondsWallMs": 8183.899999976158
     }
   ]
 }

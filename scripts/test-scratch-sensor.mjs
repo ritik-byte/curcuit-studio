@@ -1,3 +1,4 @@
+import {panel,prepareWorkbench,openExample} from './workbench-test-helpers.mjs';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 
@@ -15,10 +16,11 @@ try {
 
   await page.goto('http://127.0.0.1:8787');
   await page.waitForFunction(() => window.studio?.ready, {}, { timeout: 30000 });
+  await prepareWorkbench(page);
 
   // 1. Create a blank project from scratch
   console.log('Step 1: Creating blank project from scratch...');
-  await page.getByRole('button', { name: 'New blank project', exact: true }).click();
+  await openExample(page,"New blank project");
   await page.waitForTimeout(300);
 
   // Verify only Uno is present, 0 wires
@@ -87,6 +89,7 @@ void loop() {
     ['uno:D13', 'resistor:1'],
     ['resistor:2', 'led:A'],
     ['led:K', 'uno:GND'],
+    ['pir:VCC', 'uno:5V'],
     ['pir:OUT', 'uno:D2'],
     ['pir:GND', 'uno:GND']
   ];
@@ -99,19 +102,19 @@ void loop() {
   }
 
   const wireCount = await page.locator('.wire-row').count();
-  assert.equal(wireCount, 5, `Expected 5 wires connected, got ${wireCount}`);
-  console.log('✓ 5 wires successfully connected!');
+  assert.equal(wireCount, 6, `Expected 6 wires connected, got ${wireCount}`);
+  console.log('✓ 6 wires successfully connected!');
 
   // 7. Write sketch that reads PIR motion and controls LED
   console.log('Step 7: Writing PIR motion-activated sketch...');
   const pirSketch = `// PIR motion sensor with LED alert
 void setup() {
   pinMode(13, OUTPUT);
-  pinMode(2, INPUT_PULLUP);
+  pinMode(2, INPUT);
 }
 
 void loop() {
-  bool motion = digitalRead(2) == LOW;
+  bool motion = digitalRead(2) == HIGH;
   digitalWrite(13, motion ? HIGH : LOW);
 }
 `;
@@ -140,13 +143,14 @@ void loop() {
 
   // 10. Trigger motion
   console.log('Step 10: Triggering PIR motion...');
-  await page.getByRole('button', { name: 'Hold button', exact: true }).dispatchEvent('pointerdown');
+  await page.getByLabel('Selected component').selectOption('pir');
+  await page.getByRole('button', { name: 'Trigger motion', exact: true }).click();
   await page.waitForFunction(() => window.studio.led === true, {}, { timeout: 10000 });
   assert.equal(await page.evaluate(() => window.studio.led), true, 'LED should turn ON when motion is triggered');
   console.log('✓ LED turned ON upon motion detection!');
 
   // Release motion
-  await page.getByRole('button', { name: 'Hold button', exact: true }).dispatchEvent('pointerup');
+  await page.getByRole('button', { name: 'Clear motion', exact: true }).click();
   await page.waitForFunction(() => window.studio.led === false, {}, { timeout: 10000 });
   assert.equal(await page.evaluate(() => window.studio.led), false, 'LED should turn OFF when motion clears');
   console.log('✓ LED turned OFF when motion stopped!');

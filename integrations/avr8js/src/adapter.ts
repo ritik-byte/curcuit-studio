@@ -1,11 +1,12 @@
 import { CPU, AVRIOPort, AVRTimer, avrInstruction, portBConfig, portCConfig, portDConfig,
-  timer0Config } from "avr8js";
+  timer0Config,AVRADC,adcConfig,ADCMuxInputType,AVRUSART,usart0Config } from "avr8js";
 import profile from "../../../packages/project-schema/uno-profile.json" with { type: "json" };
 import { opcodeFlags } from "./opcodes.ts";
 
 export interface GpioObservation {
-  cycle: bigint; pin: "D13" | "D2"; drive: "LOW" | "HIGH" | "Z" | "PULLUP";
+  cycle: bigint; pin?: "D13" | "D12" | "D2"; drive?: "LOW" | "HIGH" | "Z" | "PULLUP"; byte?:number;
 }
+export interface AdapterOptions {applicationBytes?:number;serial?:boolean;analogChannels?:number[];stepper?:boolean}
 export interface EngineSnapshot {
   flashBytes: number; sramBytes: number; cycle: bigint; pc: number; data: Uint8Array;
 }
@@ -24,10 +25,14 @@ export class UnoAdapter {
   private resolver?: (drive: number) => number;
   private resolving = false;
   private d2Level = 2;
+  private options:AdapterOptions;
+  private adc?:AVRADC;
+  private voltages=new Map<number,number>();
 
-  constructor(program: Uint8Array) {
+  constructor(program: Uint8Array,options:AdapterOptions={}) {
+    this.options=options;
     if (!(program instanceof Uint8Array) || program.length === 0
-        || program.length % 2 !== 0 || program.length > profile.applicationBytes) {
+        || program.length % 2 !== 0 || program.length > (options.applicationBytes??profile.applicationBytes)) {
       throw new Error("INVALID_PROGRAM_SIZE");
     }
     this.program = program.slice();
@@ -53,7 +58,21 @@ export class UnoAdapter {
     new AVRIOPort(this.cpu, portCConfig);
     this.portD = new AVRIOPort(this.cpu, portDConfig);
     this.observe(portB, 5, "D13");
+    if(this.options.stepper)this.observe(portB,4,'D12');
     this.observe(this.portD, 2, "D2");
+    if(this.options.analogChannels?.length){
+      const adc=new AVRADC(this.cpu,adcConfig);this.adc=adc;
+      const read=adc.onADCRead;
+      adc.onADCRead=input=>{
+        if(input.type!==ADCMuxInputType.SingleEnded||!this.options.analogChannels!.includes(input.channel))throw new Error('UNCONNECTED_ADC_CHANNEL');
+        read(input);
+      };
+      for(const [channel,value]of this.voltages)adc.channelValues[channel]=value;
+    }
+    if(this.options.serial){
+      const serial=new AVRUSART(this.cpu,usart0Config,16000000);
+      serial.onByteTransmit=byte=>{this.pending.push({byte});};
+    }
     // Arduino AVR 1.8.8 init configures timers and enables the ADC without
     // starting a conversion. Admit only the characterized digital startup modes.
     const modes = new Map<number, readonly number[]>([
@@ -64,6 +83,17 @@ export class UnoAdapter {
     ]);
     const supportedIo = new Set([0x23, 0x24, 0x25, 0x29, 0x2a, 0x2b, 0x5d, 0x5e, 0x5f,
       0x35, 0x46, ...modes.keys()]);
+    if(this.adc){
+      modes.delete(0x7a);for(const address of [0x78,0x79,0x7a,0x7b,0x7c,0x7e])supportedIo.add(address);
+      modes.set(0x7b,[0]); // no auto-trigger/free-running conversion in this profile
+      modes.set(0x7c,Array.from({length:8},(_,i)=>0x40+i)); // AVCC, right aligned
+      modes.set(0x7a,Array.from({length:256},(_,i)=>i).filter(v=>(v&0x28)===0)); // no ADC interrupts/auto trigger
+    }
+    if(this.options.serial){
+      for(const address of [0xc0,0xc1,0xc2,0xc4,0xc5,0xc6])supportedIo.add(address);
+      modes.set(0xc1,Array.from({length:256},(_,i)=>i).filter(v=>(v&~0xb8)===0));
+      modes.set(0xc2,[6]); // asynchronous 8N1
+    }
     const allowedData = new Uint8Array(this.cpu.data.length).fill(1);
     allowedData.fill(0, 32, 256);
     for (const address of supportedIo) allowedData[address] = 1;
@@ -88,6 +118,10 @@ export class UnoAdapter {
       return read(address);
     };
     this.cpu.writeData = (address, value, mask) => {
+      // Physical headers may be drawn without a supported execution model.
+      // Reject effects on unmodeled GPIO instead of silently dropping them.
+      const gpioMask=address>=0x23&&address<=0x25?(this.options.stepper?0x30:0x20):address>=0x29&&address<=0x2b?0x04:undefined;
+      if(gpioMask!==undefined&&(value&~gpioMask)!==0)throw new Error('UNSUPPORTED_GPIO_WRITE:'+address);
       if (restrictedWrites[address] && !allowedWrites[(address << 8) | value]) {
         throw new Error("UNSUPPORTED_IO_WRITE:" + address);
       }
@@ -96,7 +130,7 @@ export class UnoAdapter {
     };
   }
 
-  private observe(port: AVRIOPort, bit: number, pin: "D13" | "D2"): void {
+  private observe(port: AVRIOPort, bit: number, pin: "D13" | "D12" | "D2"): void {
     let previous = port.pinState(bit);
     port.addListener(() => {
       const state = port.pinState(bit);
@@ -175,6 +209,10 @@ export class UnoAdapter {
 
   // Input is an already-resolved net level, not a UI gesture or resistor model.
   injectD2(high: boolean): void { this.portD.setPin(2, high); }
+  setAnalog(channel:number,millivolts:number):void {
+    if(!this.adc||!this.options.analogChannels?.includes(channel)||!Number.isInteger(millivolts)||millivolts<0||millivolts>5000)throw new Error('INVALID_ANALOG_INPUT');
+    this.voltages.set(channel,millivolts/1000);this.adc.channelValues[channel]=millivolts/1000;
+  }
 
   setInputResolver(resolver: (drive: number) => number): void { this.resolver = resolver; this.resolveInput(); }
   resolveInput(): void {

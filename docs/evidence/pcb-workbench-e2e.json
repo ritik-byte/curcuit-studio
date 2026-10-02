@@ -1,0 +1,33 @@
+{
+  "recordedAt": "2026-10-02T09:48:36.590Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "componentDragAndDrop": true,
+      "dragUndoRedo": true,
+      "floatingWindowMovement": true,
+      "infoIconPopup": true,
+      "pcbWorkspaceMode": true,
+      "pcbRouting": true,
+      "pcbCheckDRC": true,
+      "exportPcbSvg": true,
+      "exportBomCsv": true,
+      "returnToCircuit": true
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.37",
+      "componentDragAndDrop": true,
+      "dragUndoRedo": true,
+      "floatingWindowMovement": true,
+      "infoIconPopup": true,
+      "pcbWorkspaceMode": true,
+      "pcbRouting": true,
+      "pcbCheckDRC": true,
+      "exportPcbSvg": true,
+      "exportBomCsv": true,
+      "returnToCircuit": true
+    }
+  ]
+}

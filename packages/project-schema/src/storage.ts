@@ -1,7 +1,8 @@
 import fixture from "../../../tests/fixtures/uno-led-button.project.json" with {type:"json"};
 import {validateProject} from "./validate.ts";
 
-export type Project = Omit<typeof fixture,"components"|"board"> & {
+export type Project = Omit<typeof fixture,"components"|"board"|"extensions"> & {
+  extensions?: Record<string, any>;
   board: {
     profile: string;
     mcu: string;
@@ -17,6 +18,7 @@ export type Project = Omit<typeof fixture,"components"|"board"> & {
     position: { x: number; y: number };
     rotation: number;
     properties: {
+      [key:string]:string|number|boolean|undefined;
       resistanceOhms?: number;
       color?: "red" | "green" | "blue" | "yellow";
       closed?: boolean;
@@ -33,7 +35,11 @@ export type Project = Omit<typeof fixture,"components"|"board"> & {
 export function parseProject(value: unknown): Project {
   const result=validateProject(value);
   if(!result.valid) throw new Error(result.issues[0].code+" "+result.issues[0].path);
-  return structuredClone(value) as Project;
+  const project=structuredClone(value) as Project;
+  if(project.board.profile==='nano-digital-poc-v1'){
+    project.board.applicationBytes=30720;project.firmware.target='arduino:avr:nano:cpu=atmega328';
+  }
+  return project;
 }
 const KEY="circuit-studio.projects.v1";
 export class ProjectStore {
@@ -85,9 +91,9 @@ export function newProject(sample:"blink"|"button"|"blank"|"nano"|"esp32"="butto
       clockHz: 16000000,
       flashBytes: 32768,
       sramBytes: 2048,
-      applicationBytes: 32256
+      applicationBytes: 30720
     };
-    (p.firmware as any).target = "arduino:avr:nano";
+    p.firmware.target = "arduino:avr:nano:cpu=atmega328";
     p.components = [{
       id: "nano",
       type: "nano",
@@ -142,4 +148,3 @@ export function newProject(sample:"blink"|"button"|"blank"|"nano"|"esp32"="butto
     : "// Hold the button to light the LED.\nvoid setup() {\n  pinMode(13, OUTPUT);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  bool pressed = digitalRead(2) == LOW;\n  digitalWrite(13, pressed ? HIGH : LOW);\n}\n";
   return p;
 }
-

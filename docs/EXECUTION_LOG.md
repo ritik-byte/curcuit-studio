@@ -456,3 +456,90 @@ Authorization: User requested adding other boards (Arduino Nano, ESP32) with rea
 - `scripts/verify-browsers.mjs`: 10-repetition conformance and 10-simulated-seconds throughput benchmarks pass on Chrome and Edge.
 - `scripts/verify-build-worker.ps1`: Go vet, race detection, and 30 test/subtest results pass.
 
+
+## 2026-10-01 - Verified hardware and IDE milestone
+
+Analyzed Antigravity baseline be78c74 before implementation; see
+[NEXT_PHASE_REVIEW.md](NEXT_PHASE_REVIEW.md). Preserved its catalog, board drawings,
+autosave and history. Corrected fake pin aliases, target mismatches and PIR/contact
+semantics; added actual Nano compilation, powered ADC sensor models and UART TX.
+The IDE now includes live sensor controls, a serial monitor, compiler markers and
+navigation, Arduino snippets/shortcuts and wired examples. ESP32, HC-SR04 and
+DHT22 remain explicitly layout-only pending their own execution models.
+
+Verified 85 TypeScript tests, 17 actual-WASM tests, 34 race-enabled Go test/subtest
+results, strict typing, Rust formatting/clippy and zero npm audit vulnerabilities.
+Chrome and Edge passed real compilation/sensor/serial/diagnostic workflows, legacy
+Nano reload, live switches, power-short rejection and undo firmware invalidation.
+Existing digital stress tests passed 100 reset/stop cycles per browser with zero
+simulation Workers left alive, approximately 60 fps, and control p95 below 17 ms.
+Editor history/catalog regression suites also passed.
+
+A longer regression run exposed the historical 32-result cache blocking new builds.
+Added a failing regression and fixed bounded eviction of the oldest completed
+result while protecting active jobs. Go race checks passed after the fix.
+
+[HARDWARE_IDE_ACCEPTANCE.md](HARDWARE_IDE_ACCEPTANCE.md) records model limits and
+evidence. The earlier Phase 4 entry above established editor/catalog behavior;
+it did not establish ESP32 execution or sensor protocol fidelity. This milestone
+is not the general SPICE/hybrid phase in the original roadmap.
+
+## 2026-10-02 - Full-window workbench, photo catalog and robotics
+
+Continued the user's Wokwi-inspired library request, their selected motors/robotics
+simulation priority, and their latest Paint-style canvas/menu/photo request.
+Reviewed the existing bounded AVR model before expanding it; see
+[COMPONENT_LIBRARY_REVIEW.md](COMPONENT_LIBRARY_REVIEW.md).
+
+Added a full-window canvas with collapsible panels, six application menus,
+select/wire/pan tools, zoom, fit, grid/snapping, full screen and viewport PNG export.
+The library now has 92 categorized/searchable entries: 77 insertable types and
+15 planned boards. Twenty common parts show locally stored real reference photos
+with author/source/license credits; other cards have labeled diagrams.
+
+Added Rust actuator models and verified topology for servo pulses, A4988-driven
+bipolar stepper motion and active-high relay state. Real locally compiled sketches
+and wired examples drive all three. Servo follows a live ADC knob, the stepper
+moves 20 steps forward/back, and the relay follows a button. Reset and trace replay
+remain deterministic. Other catalog parts retain explicit layout-only/planned
+status. Mechanical loads, motor currents, relay load circuits and additional MCU
+engines remain outside this milestone.
+
+Verified 91 TypeScript tests, 20 actual-WASM tests, strict typing, Rust formatting/
+clippy, zero npm audit findings and 35 race-enabled Go test/subtest pass results.
+Chrome and Edge passed workbench menus, full canvas, pan/zoom, real photo loading,
+PNG download, 390 px overflow checks, robotics and compiler navigation with no
+page exceptions. Existing app/failure/hardware suites and editor/scratch/board
+regressions also passed after adapting them to the collapsible panels.
+
+A loaded-host regression exposed the old two-second startup watchdog expiring
+while the Worker module was loading. Startup now has a ten-second allowance;
+running simulation retains the two-second heartbeat deadline. The new Chrome
+acceptance deliberately delays module loading by 2.5 seconds and passes.
+
+An automatic tool policy check rejected cleanup of an unused earlier Uno photo;
+the file was retained and credited. No cleanup bypass was attempted. The latest
+web bundle is served by the existing local WSL2 app at http://127.0.0.1:8787.
+
+[WORKBENCH_ACCEPTANCE.md](WORKBENCH_ACCEPTANCE.md) records usage, evidence, asset
+provenance and exact supported behavior. Earlier acceptance entries remain
+historical; broad catalog coverage does not establish full hardware emulation.
+
+## 2026-10-02 — Interactive PCB design, floating resizable windows, and workbench improvements
+
+Addressed the user's report regarding component dragging on canvas, fixed tool panels,
+canvas clutter, and request for larger circuits and PCB design / routing phase.
+
+1. **Component Dragging and Pointer Capture**: Fixed component dragging in `apps/web/src/canvas.ts` using native pointer capture (`setPointerCapture`), preventing inner artwork interception. Supports smooth drag, cancellation via Escape, and reversible undo/redo (`Ctrl+Z`).
+2. **Persistent Floating Resizable Windows**: Added movable and 8-direction resizable floating windows (`apps/web/src/windows.ts`) with header drag handles, double-click default reset, keyboard navigation, focus z-index raising, and viewport clamping above transport controls (`z-index: 1000`). Geometry is persisted in `localStorage`.
+3. **Info Dialogs**: Replaced verbose canvas text with compact info `ⓘ` dialogs (`.info-window`) for canvas instructions, part descriptions, pinouts, and workspace capabilities.
+4. **PCB Design & Board Routing**:
+   - Added `packages/project-schema/src/pcb.ts` data model: millimeter board outline, footprint assignment (`concept`, `header-2.54`, `axial-10.16`, `led-2.54`), schematic-derived net calculation (`netsFor`), manual two-layer copper routing (`addRoute`), Design Rule Checking (`checkPcb`: unverified footprints, unrouted nets, net mismatches, board edges, clearances), and Bill of Materials (`bomCsv`).
+   - Added interactive HTML5 Canvas PCB design view (`apps/web/src/pcb-view.ts`) with soldermask, copper pads, tracks (Top Copper `#f06a64`, Bottom Copper `#5e9eff`), ratsnest airwires, and SVG/BOM exports.
+   - Removed artificial single-instance-per-type restriction for passive/sensor parts in `validate.ts`, while maintaining strict one-MCU-board validation.
+5. **Full Acceptance & Regression Testing**:
+   - `scripts/verify-pcb-workbench.mjs` passed 100% on Chrome and Edge (evidence saved in `docs/evidence/pcb-workbench-e2e.json`, `pcb-workbench-chrome.png`, `pcb-workbench-edge.png`).
+   - `scripts/verify-workbench.mjs` passed 100% on Chrome and Edge.
+   - `scripts/verify-hardware-ide.mjs` passed 100% on Chrome and Edge.
+   - `scripts/verify.ps1`: Release WASM core build, TypeScript typecheck, 92 unit tests, 20 core tests, `cargo fmt --check`, `cargo clippy -D warnings`, and npm audit (0 vulnerabilities) all passed.
+

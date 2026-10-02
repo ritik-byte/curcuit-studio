@@ -17,7 +17,7 @@ func main() {
 	if err := w.Recover(); err != nil {
 		log.Fatal(err)
 	}
-	app := api.New("/var/lib/circuitstudio/app", w.Build)
+	app := api.NewTargets("/var/lib/circuitstudio/app", w.BuildTarget)
 	server := &http.Server{Addr: "127.0.0.1:8787", Handler: app, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16384}
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)

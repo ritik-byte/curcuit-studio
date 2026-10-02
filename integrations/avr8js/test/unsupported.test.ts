@@ -28,3 +28,7 @@ test("T-SIM-LOAD: instruction fetch cannot continue outside supplied program ima
   const engine = new UnoAdapter(words(0x0000)); engine.step();
   assert.throws(() => engine.step(), { message: "PROGRAM_COUNTER_RANGE" });
 });
+test('unimplemented GPIO writes cannot silently disappear',()=>{
+ const engine=new UnoAdapter(words(0xe100,0xb904)); // r16=16; OUT DDRB,r16 selects D12
+ engine.step();assert.throws(()=>engine.step(),/UNSUPPORTED_GPIO_WRITE/);
+});
