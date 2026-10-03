@@ -1,0 +1,43 @@
+{
+  "recordedAt": "2026-10-02T17:47:13.163Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "nearestPins": true,
+      "clickConnect": true,
+      "dragConnect": true,
+      "breadboard": true,
+      "bendsColorUndo": true,
+      "cablesAboveComponents": true,
+      "selectWireOverBoard": true,
+      "moveRotateKeepsEndpoints": true,
+      "zoomedWiring": true,
+      "cancel": true,
+      "reusePins": true,
+      "saveReload": true,
+      "touchWiring": true,
+      "occludedPinsIgnored": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.37",
+      "nearestPins": true,
+      "clickConnect": true,
+      "dragConnect": true,
+      "breadboard": true,
+      "bendsColorUndo": true,
+      "cablesAboveComponents": true,
+      "selectWireOverBoard": true,
+      "moveRotateKeepsEndpoints": true,
+      "zoomedWiring": true,
+      "cancel": true,
+      "reusePins": true,
+      "saveReload": true,
+      "touchWiring": true,
+      "occludedPinsIgnored": true,
+      "errors": []
+    }
+  ]
+}

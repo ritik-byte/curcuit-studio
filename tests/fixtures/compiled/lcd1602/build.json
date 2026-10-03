@@ -1,0 +1,9 @@
+{
+  "target": "arduino:avr:uno",
+  "profile": "arduino-cli-1.5.1_avr-1.8.8",
+  "sourceHash": "3e0977b8b48305ff8f2469f0e1b1a07f814c054a00fa1761829b554060db555e",
+  "firmwareHash": "b998d48209b0b300912c1e3fe8d75ab040b3cfa897179ae518f1f82de896ef15",
+  "libraries": {
+    "LiquidCrystal": "1.0.7"
+  }
+}

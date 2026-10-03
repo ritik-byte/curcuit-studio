@@ -1,0 +1,10 @@
+{
+  "libraries": [
+    {
+      "name": "LiquidCrystal",
+      "version": "1.0.7",
+      "url": "https://downloads.arduino.cc/libraries/github.com/arduino-libraries/LiquidCrystal-1.0.7.zip",
+      "sha256": "f7b14c42afbbdcfbe66073e6ef1e4cbaa03f5d11f52f9ab91c916b6ccac38434"
+    }
+  ]
+}

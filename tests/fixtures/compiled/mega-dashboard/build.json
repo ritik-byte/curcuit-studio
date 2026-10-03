@@ -1,0 +1,9 @@
+{
+  "target": "arduino:avr:mega",
+  "profile": "arduino-cli-1.5.1_avr-1.8.8",
+  "sourceHash": "aa99b923203a8a003e069c68e2f9833d7a877315b2f0fbd20abc1beb2ae0de98",
+  "firmwareHash": "60a179fdcefa4bdc5ae99bf743f5ae19643aa46277aaf47b336c8877947de01c",
+  "libraries": {
+    "LiquidCrystal": "1.0.7"
+  }
+}

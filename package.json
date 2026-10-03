@@ -20,7 +20,10 @@
     "test:worker": "node scripts/verify-worker.mjs",
     "test:app-failures": "node scripts/verify-app-failures.mjs",
     "test:hardware-ide": "node scripts/verify-hardware-ide.mjs",
-    "test:workbench": "node scripts/verify-workbench.mjs"
+    "test:workbench": "node scripts/verify-workbench.mjs",
+    "test:workspace-pcb": "node scripts/verify-workspace-pcb.mjs",
+    "test:canvas-wiring": "node scripts/verify-canvas-wiring.mjs",
+    "test:multiple-parts": "node scripts/verify-multiple-parts.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0",

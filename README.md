@@ -47,6 +47,23 @@ visible canvas. **Components**, **Properties**, **Code**, **Serial**, **Examples
 and **Output** open their respective panels. V/W/H select the pointer, wire and pan
 tools; F fits the circuit, and R rotates the selected part.
 
+Drag a component anywhere in the circuit view; Escape cancels an unfinished move.
+Drag a library card onto the canvas or press Ctrl+D to duplicate a selected part.
+Repeated parts are supported for layout editing, up to 500 components and 2,000
+wires. Double-click a part to open Properties. Drag panel headers and resize their
+edges; positions persist locally. **View → Reset window layout** restores them.
+Guidance lives behind **ⓘ** buttons, including the status icon beside Run controls.
+
+Breadboards are available under **Add Part → Breadboard** and in the library.
+Try **Examples → Breadboard blink example → Build sketch → Run**. Its ten columns
+each have separate connected a–e and f–j strips, with isolation across the center.
+
+Use the **PCB** tab for board dimensions, footprint placement, manual same-net
+routing and top/bottom copper. **Check board** reports basic geometry/connectivity
+issues. **File → Export PCB SVG** produces a review drawing; **Export BOM CSV**
+lists parts. Concept footprints require verification and there is no fabrication
+export yet. Details: [PCB_WORKSPACE_ACCEPTANCE.md](docs/PCB_WORKSPACE_ACCEPTANCE.md).
+
 The searchable catalog contains 92 entries: 77 insertable part types and 15 planned
 boards. Twenty common parts have locally stored real hardware photos, with source
 and license links under **Help → Photo credits**. Other cards display labeled
@@ -84,6 +101,7 @@ npm.cmd run test:app-failures
 npm.cmd run test:worker
 npm.cmd run test:hardware-ide
 npm.cmd run test:workbench
+npm.cmd run test:workspace-pcb
 ```
 
 Run browser benchmarks sequentially on an otherwise idle host. The browser suites
@@ -100,10 +118,20 @@ schema change. It avoids runtime code generation under the browser CSP.
 ## Supported scope
 
 One Uno or classic Nano ATmega328P at 16 MHz. Nano uses its real compiler target
-and 30 KiB application limit; Uno retains 32,256 application bytes. D13 drives an
-LED with a 220-ohm series resistor or a visual active buzzer. D2 accepts one button,
-switch, or powered active-HIGH PIR. Contact inputs use `INPUT_PULLUP`; PIR uses
-`INPUT`. Power and ground are distinct; unsupported pins cannot alias D13.
+and 30 KiB application limit; Uno retains 32,256 application bytes. Digital GPIO
+D2–D13 supports independent outputs and inputs. Repeated LEDs, 220-ohm series
+resistors, buttons, switches, PIR sensors, analog modules, buzzers, servos, relays
+and A4988/stepper systems retain their own terminals and state. Each LED needs
+its own resistor branch; the resistor can be on either side. Contact inputs use
+`INPUT_PULLUP`; powered active-HIGH PIR inputs use `INPUT`. D0/D1 remain reserved
+for serial, and power/ground are distinct nets. This is a bounded digital/module
+model, not a current, thermal or general analog circuit solver.
+
+Open **Examples → Red / green LEDs example**, then **Build sketch → Run** for the
+six-part, seven-wire circuit with two independently alternating LEDs and a shared
+breadboard ground strip. Existing repeated-part projects also run after rebuilding.
+Select a button and use **Hold button**, or hold it directly on the canvas. Each
+switch, PIR and analog sensor control targets the selected component instance.
 
 Powered potentiometer and LDR modules connect to A0–A5 on Uno or A0–A7 on Nano.
 Their modeled voltages reach actual AVR ADC conversions. The potentiometer is an
@@ -114,14 +142,15 @@ asynchronous 8N1; the monitor keeps the latest 16 KiB, while accepted bytes rema
 in the bounded trace. Serial events observe data-register writes, not stop-bit
 completion. No serial input or electrical waveform is simulated.
 
-Servo and relay inputs use D13. The A4988/stepper profile uses D13 STEP and D12
-DIR, verified logic/motor power and static microstep straps. Servo examples use
+Servo and relay inputs can use D2–D13. A4988 STEP and DIR use separate digital
+GPIO, verified logic/motor power and static microstep straps. The examples use
+D13 for servo/relay/STEP and D12 for DIR. Servo examples use
 manual pulses rather than Servo.h. Actuators model position or relay state, without
 mechanical inertia, torque, current or switched-load circuit solving. See
 [WORKBENCH_ACCEPTANCE.md](docs/WORKBENCH_ACCEPTANCE.md) for precise limits.
 
 ESP32, HC-SR04 and DHT22 remain **layout-only**, clearly labeled in the UI. They
-need separate execution/protocol models before Run is supported. Other GPIO,
+need separate execution/protocol models before Run is supported. D0/D1 GPIO,
 PWM, SPI, I2C, EEPROM, watchdog, sleep, switch bounce, PIR warm-up timing, current
 calculation and general electrical networks remain outside this profile. The
 adapter checks executed opcodes, memory, stack and peripheral accesses; it is not
@@ -150,3 +179,18 @@ The current milestone is documented in [the engineering review](docs/NEXT_PHASE_
 and [hardware/IDE acceptance](docs/HARDWARE_IDE_ACCEPTANCE.md).
 This is a private POC, not a public release or distribution license clearance.
 The original analysis and 18 supplied documents remain unchanged historical inputs.
+
+### Canvas wiring and repeated parts
+
+Click a socket and then another socket, or drag between them. Hover labels show
+component and pin names; nearby sockets snap to the nearest target at any zoom.
+While drawing, click empty canvas to add bends, Backspace to undo the last bend,
+and Escape or right-click to cancel. The contextual wire toolbar sets cable colors.
+Cables render above component artwork and stay attached when parts move or rotate.
+Crossing cables are separate unless their endpoints share an electrical terminal.
+Bends and colors are saved with the project and included in undo/redo.
+
+See [wiring acceptance](docs/CANVAS_WIRING_ACCEPTANCE.md) and
+[multiple-parts acceptance](docs/MULTIPLE_PARTS_ACCEPTANCE.md) for current evidence
+and model limits. Run `npm run test:canvas-wiring` and `npm run test:multiple-parts`
+against the local app to repeat the Chrome/Edge browser checks.

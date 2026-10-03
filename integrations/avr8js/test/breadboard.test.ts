@@ -1,0 +1,7 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';
+import{newProject}from'../../../packages/project-schema/src/storage.ts';import{createRuntime}from'../src/runtime.ts';import{blink}from'../../../tests/fixtures/avr-programs.ts';
+const wasm=await readFile(new URL('../../../engines/simulation-rust/target/wasm32-unknown-unknown/release/circuit_sim_core.wasm',import.meta.url));
+function circuit(){const p=newProject();p.components.push({id:'bb',type:'breadboard',modelVersion:'1.0.0',position:{x:0,y:0},rotation:0,properties:{}});const w=p.wires.shift()!;p.wires.push({id:'bb-in',from:w.from,to:{componentId:'bb',pinId:'a1'}},{id:'bb-out',from:{componentId:'bb',pinId:'e1'},to:w.to});return p;}
+test('Breadboard tie strips conduct the supported compiled GPIO circuit',async()=>{const p=circuit(),r=await createRuntime(wasm,blink,10000n,p);r.command(1n,1);assert.doesNotThrow(()=>r.advance(100n));});
+test('Breadboard center gap does not short opposite five-hole strips',async()=>{const p=circuit();p.wires.find(w=>w.id==='bb-out')!.from.pinId='f1';await assert.rejects(()=>createRuntime(wasm,blink,10000n,p),/UNSUPPORTED_TOPOLOGY|MISSING_COMPONENT/);});
+test('Separate breadboard instances do not share strips by name',async()=>{const p=circuit();p.components.push({...structuredClone(p.components.at(-1)!),id:'bb2'});p.wires.find(w=>w.id==='bb-out')!.from.componentId='bb2';await assert.rejects(()=>createRuntime(wasm,blink,10000n,p));});

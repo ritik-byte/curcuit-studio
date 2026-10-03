@@ -118,6 +118,99 @@
             "applicationBytes"
           ],
           "additionalProperties": false
+        },
+        {
+          "properties": {
+            "profile": {
+              "const": "mega-digital-v1"
+            },
+            "mcu": {
+              "const": "atmega2560"
+            },
+            "clockHz": {
+              "const": 16000000
+            },
+            "flashBytes": {
+              "const": 262144
+            },
+            "sramBytes": {
+              "const": 8192
+            },
+            "applicationBytes": {
+              "const": 253952
+            }
+          },
+          "required": [
+            "profile",
+            "mcu",
+            "clockHz",
+            "flashBytes",
+            "sramBytes",
+            "applicationBytes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "profile": {
+              "const": "pico-layout-v1"
+            },
+            "mcu": {
+              "const": "rp2040"
+            },
+            "clockHz": {
+              "const": 133000000
+            },
+            "flashBytes": {
+              "const": 2097152
+            },
+            "sramBytes": {
+              "const": 270336
+            },
+            "applicationBytes": {
+              "const": 2097152
+            }
+          },
+          "required": [
+            "profile",
+            "mcu",
+            "clockHz",
+            "flashBytes",
+            "sramBytes",
+            "applicationBytes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "profile": {
+              "const": "stm32-l031-layout-v1"
+            },
+            "mcu": {
+              "const": "stm32l031k6"
+            },
+            "clockHz": {
+              "const": 32000000
+            },
+            "flashBytes": {
+              "const": 32768
+            },
+            "sramBytes": {
+              "const": 8192
+            },
+            "applicationBytes": {
+              "const": 32768
+            }
+          },
+          "required": [
+            "profile",
+            "mcu",
+            "clockHz",
+            "flashBytes",
+            "sramBytes",
+            "applicationBytes"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -210,7 +303,11 @@
               "analyzer",
               "supply12",
               "breadboard",
-              "text"
+              "text",
+              "battery9v",
+              "mega",
+              "pico",
+              "stm32-l031"
             ]
           },
           "modelVersion": {
@@ -886,7 +983,13 @@
               "properties": {
                 "properties": {
                   "type": "object",
-                  "properties": {},
+                  "properties": {
+                    "value": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1023
+                    }
+                  },
                   "additionalProperties": false
                 }
               }
@@ -1634,6 +1737,78 @@
                 }
               }
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "battery9v"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "mega"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "pico"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "stm32-l031"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         ]
       }
@@ -1685,6 +1860,41 @@
               "pinId"
             ],
             "additionalProperties": false
+          },
+          "points": {
+            "type": "array",
+            "maxItems": 128,
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer",
+                  "minimum": -100000,
+                  "maximum": 100000
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": -100000,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "#0d9488",
+              "#dc2626",
+              "#334155",
+              "#2563eb",
+              "#eab308",
+              "#a855f7"
+            ]
           }
         },
         "required": [
@@ -1728,7 +1938,10 @@
             "arduino:avr:uno",
             "arduino:avr:nano",
             "esp32:esp32:esp32",
-            "arduino:avr:nano:cpu=atmega328"
+            "arduino:avr:nano:cpu=atmega328",
+            "arduino:avr:mega",
+            "rp2040:rp2040:rpipico",
+            "STMicroelectronics:stm32:Nucleo_32:pnum=NUCLEO_L031K6"
           ]
         },
         "toolchainProfile": {

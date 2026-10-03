@@ -1,24 +1,30 @@
+import {portAConfig,portEConfig,portFConfig,portGConfig,portHConfig,portJConfig,portKConfig,portLConfig,type AVRPortConfig} from 'avr8js';
 import { CPU, AVRIOPort, AVRTimer, avrInstruction, portBConfig, portCConfig, portDConfig,
   timer0Config,AVRADC,adcConfig,ADCMuxInputType,AVRUSART,usart0Config } from "avr8js";
 import profile from "../../../packages/project-schema/uno-profile.json" with { type: "json" };
 import { opcodeFlags } from "./opcodes.ts";
 
 export interface GpioObservation {
-  cycle: bigint; pin?: "D13" | "D12" | "D2"; drive?: "LOW" | "HIGH" | "Z" | "PULLUP"; byte?:number;
+  cycle: bigint; pin?: `D${number}`; drive?: "LOW" | "HIGH" | "Z" | "PULLUP"; byte?:number;
 }
-export interface AdapterOptions {applicationBytes?:number;serial?:boolean;analogChannels?:number[];stepper?:boolean}
+export interface AdapterOptions {applicationBytes?:number;serial?:boolean;analogChannels?:number[];stepper?:boolean;digitalPins?:boolean;mega?:boolean}
 export interface EngineSnapshot {
   flashBytes: number; sramBytes: number; cycle: bigint; pc: number; data: Uint8Array;
 }
 const drives = ["LOW", "HIGH", "Z", "PULLUP"] as const;
 
-// Engine mechanics only. Rust owns lifecycle, accepted inputs and net rules.
+// Engine mechanics only. Rust owns lifecycle/time; the runtime resolves validated instance nets.
 // This characterization adapter is not an arbitrary-firmware safety boundary.
 export class UnoAdapter {
   private readonly program: Uint8Array;
   private readonly flags: Uint8Array;
   private cpu!: CPU;
   private portD!: AVRIOPort;
+  private portB!: AVRIOPort;
+  private pinPorts=new Map<string,{port:AVRIOPort;bit:number;address:number}>();
+  private flashBytes=32768;private sramBytes=2048;private sramStart=256;
+  private inputResolvers=new Map<string,(drive:number)=>number>();
+  private inputLevels=new Map<string,number>();
   private pending: Omit<GpioObservation, "cycle">[] = [];
   private failed = false;
   private stackUnsafe = false;
@@ -30,38 +36,45 @@ export class UnoAdapter {
   private voltages=new Map<number,number>();
 
   constructor(program: Uint8Array,options:AdapterOptions={}) {
-    this.options=options;
+    this.options=options;this.flashBytes=options.mega?262144:32768;this.sramBytes=options.mega?8192:2048;this.sramStart=options.mega?512:256;
     if (!(program instanceof Uint8Array) || program.length === 0
         || program.length % 2 !== 0 || program.length > (options.applicationBytes??profile.applicationBytes)) {
       throw new Error("INVALID_PROGRAM_SIZE");
     }
     this.program = program.slice();
     this.flags = new Uint8Array(program.length / 2);
-    for (let i = 0; i < this.flags.length; i++) this.flags[i] = opcodeFlags[program[2*i] | program[2*i+1] << 8];
+    for (let i = 0; i < this.flags.length; i++) this.flags[i] = this.flagsFor(program[2*i] | program[2*i+1] << 8);
     this.reset();
   }
 
+  private flagsFor(opcode:number):number {
+    if(this.options.mega){if(opcode===0x9519)return 1|8;if(opcode===0x9419)return 1;if(opcode===0x95d8||(opcode&0xfe0f)===0x9006||(opcode&0xfe0f)===0x9007)return 1|128;}
+    return opcodeFlags[opcode];
+  }
   reset(): void {
-    const flash = new Uint16Array(profile.flashBytes / 2).fill(0xffff);
+    const flash = new Uint16Array(this.flashBytes / 2).fill(0xffff);
     for (let i = 0; i < this.program.length; i += 2) {
       flash[i / 2] = this.program[i] | (this.program[i + 1] << 8);
     }
-    this.cpu = new CPU(flash, profile.sramBytes);
+    this.cpu = new CPU(flash, this.sramBytes+this.sramStart-256);
     this.pending = [];
     this.failed = false;
     this.stackUnsafe = false;
-    new AVRTimer(this.cpu, timer0Config);
+    new AVRTimer(this.cpu, this.options.mega?{...timer0Config,compAInterrupt:0x2a,compBInterrupt:0x2c,ovfInterrupt:0x2e}:timer0Config);
     // Timer1/2 counters, interrupts and compare outputs are outside this profile.
     // Their harmless Arduino init register values are retained below, but no
     // unobservable timer callbacks are scheduled.
-    const portB = new AVRIOPort(this.cpu, portBConfig);
-    new AVRIOPort(this.cpu, portCConfig);
-    this.portD = new AVRIOPort(this.cpu, portDConfig);
-    this.observe(portB, 5, "D13");
-    if(this.options.stepper)this.observe(portB,4,'D12');
-    this.observe(this.portD, 2, "D2");
+    this.adc=undefined;this.inputLevels.clear();this.pinPorts.clear();
+    const configs:Record<string,AVRPortConfig>=this.options.mega?{A:portAConfig,B:portBConfig,C:portCConfig,D:portDConfig,E:portEConfig,F:portFConfig,G:portGConfig,H:portHConfig,J:portJConfig,K:portKConfig,L:portLConfig}:{B:portBConfig,C:portCConfig,D:portDConfig};
+    const ports=Object.fromEntries(Object.entries(configs).map(([name,config])=>[name,new AVRIOPort(this.cpu,this.options.mega?{...config,pinChange:undefined,externalInterrupts:[]}:config)]));this.portB=ports.B;this.portD=ports.D;
+    const megaPins=['E0','E1','E4','E5','G5','E3','H3','H4','H5','H6','B4','B5','B6','B7','J1','J0','H1','H0','D3','D2','D1','D0',...Array.from({length:8},(_,i)=>'A'+i),...Array.from({length:8},(_,i)=>'C'+(7-i)),'D7','G2','G1','G0',...Array.from({length:8},(_,i)=>'L'+(7-i)),'B3','B2','B1','B0'];
+    const pins=this.options.mega?megaPins:Array.from({length:14},(_,i)=>(i<8?'D'+i:'B'+(i-8)));
+    const gpioMasks=new Map<number,number>();
+    pins.forEach((name,n)=>{if(n<2)return;const port=ports[name[0]],bit=Number(name.slice(1)),config=configs[name[0]],pin=`D${n}`;this.pinPorts.set(pin,{port,bit,address:config.PIN});
+      if(this.options.digitalPins||pin==='D13'||pin==='D2'||this.options.stepper&&pin==='D12'){this.observe(port,bit,pin as `D${number}`);for(const address of [config.PIN,config.DDR,config.PORT])gpioMasks.set(address,(gpioMasks.get(address)??0)|1<<bit);}
+    });
     if(this.options.analogChannels?.length){
-      const adc=new AVRADC(this.cpu,adcConfig);this.adc=adc;
+      const adc=new AVRADC(this.cpu,this.options.mega?{...adcConfig,numChannels:16,muxInputMask:63,muxChannels:Object.fromEntries(Array.from({length:16},(_,i)=>[i<8?i:i+24,{type:ADCMuxInputType.SingleEnded,channel:i}]))}:adcConfig);this.adc=adc;
       const read=adc.onADCRead;
       adc.onADCRead=input=>{
         if(input.type!==ADCMuxInputType.SingleEnded||!this.options.analogChannels!.includes(input.channel))throw new Error('UNCONNECTED_ADC_CHANNEL');
@@ -70,7 +83,7 @@ export class UnoAdapter {
       for(const [channel,value]of this.voltages)adc.channelValues[channel]=value;
     }
     if(this.options.serial){
-      const serial=new AVRUSART(this.cpu,usart0Config,16000000);
+      const serial=new AVRUSART(this.cpu,this.options.mega?{...usart0Config,rxCompleteInterrupt:0x32,dataRegisterEmptyInterrupt:0x34,txCompleteInterrupt:0x36}:usart0Config,16000000);
       serial.onByteTransmit=byte=>{this.pending.push({byte});};
     }
     // Arduino AVR 1.8.8 init configures timers and enables the ADC without
@@ -81,11 +94,12 @@ export class UnoAdapter {
       [0xb0, [0, 1]], [0xb1, [0, 4]],
       [0x7a, [0, 4, 6, 7, 0x87]], [0xc1, [0]],
     ]);
+    if(this.options.mega)for(const [address,values]of [[0x90,[0,1]],[0x91,[0,2,3]],[0xa0,[0,1]],[0xa1,[0,2,3]],[0x120,[0,1]],[0x121,[0,2,3]],[0x5b,[0,1,2,3]],[0x5c,[0,1]]] as const)modes.set(address,values);
     const supportedIo = new Set([0x23, 0x24, 0x25, 0x29, 0x2a, 0x2b, 0x5d, 0x5e, 0x5f,
-      0x35, 0x46, ...modes.keys()]);
+      0x35, 0x46, ...modes.keys(),...gpioMasks.keys()]);
     if(this.adc){
       modes.delete(0x7a);for(const address of [0x78,0x79,0x7a,0x7b,0x7c,0x7e])supportedIo.add(address);
-      modes.set(0x7b,[0]); // no auto-trigger/free-running conversion in this profile
+      modes.set(0x7b,this.options.mega?[0,8]:[0]); // no auto-trigger/free-running conversion in this profile
       modes.set(0x7c,Array.from({length:8},(_,i)=>0x40+i)); // AVCC, right aligned
       modes.set(0x7a,Array.from({length:256},(_,i)=>i).filter(v=>(v&0x28)===0)); // no ADC interrupts/auto trigger
     }
@@ -95,10 +109,10 @@ export class UnoAdapter {
       modes.set(0xc2,[6]); // asynchronous 8N1
     }
     const allowedData = new Uint8Array(this.cpu.data.length).fill(1);
-    allowedData.fill(0, 32, 256);
+    allowedData.fill(0, 32, this.sramStart);
     for (const address of supportedIo) allowedData[address] = 1;
-    const restrictedWrites = new Uint8Array(256);
-    const allowedWrites = new Uint8Array(65536);
+    const restrictedWrites = new Uint8Array(512);
+    const allowedWrites = new Uint8Array(131072);
     for (const [address, values] of modes) {
       restrictedWrites[address] = 1;
       for (const value of values) allowedWrites[(address << 8) | value] = 1;
@@ -114,13 +128,14 @@ export class UnoAdapter {
     };
     this.cpu.readData = address => {
       checkAddress(address, "READ");
+      if(gpioMasks.has(address))for(const [pin,level]of this.inputLevels)if(level===2&&this.pinPorts.get(pin)?.address===address)throw new Error('FLOATING_INPUT');
       if (address === 0x29 && this.resolver && this.d2Level === 2) throw new Error("FLOATING_INPUT");
       return read(address);
     };
     this.cpu.writeData = (address, value, mask) => {
       // Physical headers may be drawn without a supported execution model.
       // Reject effects on unmodeled GPIO instead of silently dropping them.
-      const gpioMask=address>=0x23&&address<=0x25?(this.options.stepper?0x30:0x20):address>=0x29&&address<=0x2b?0x04:undefined;
+      const gpioMask=gpioMasks.get(address);
       if(gpioMask!==undefined&&(value&~gpioMask)!==0)throw new Error('UNSUPPORTED_GPIO_WRITE:'+address);
       if (restrictedWrites[address] && !allowedWrites[(address << 8) | value]) {
         throw new Error("UNSUPPORTED_IO_WRITE:" + address);
@@ -130,7 +145,7 @@ export class UnoAdapter {
     };
   }
 
-  private observe(port: AVRIOPort, bit: number, pin: "D13" | "D12" | "D2"): void {
+  private observe(port: AVRIOPort, bit: number, pin: `D${number}`): void {
     let previous = port.pinState(bit);
     port.addListener(() => {
       const state = port.pinState(bit);
@@ -138,7 +153,7 @@ export class UnoAdapter {
         this.pending.push({ pin, drive: drives[state] });
         previous = state;
       }
-      if (pin === "D2") this.resolveInput();
+      if (pin === "D2"||this.inputResolvers.has(pin)) this.resolveInput();
     });
   }
 
@@ -180,13 +195,14 @@ export class UnoAdapter {
     if (!flags) throw new Error("UNSUPPORTED_INSTRUCTION");
     if ((flags & 2) && (this.cpu.pc + 1) * 2 >= this.program.length) throw new Error("TRUNCATED_INSTRUCTION");
     if (flags & 60) {
-      const push = flags & 4 ? 1 : flags & 8 ? 2 : 0;
-      const pop = flags & 16 ? 1 : flags & 32 ? 2 : 0;
+      const push = flags & 4 ? 1 : flags & 8 ? (this.cpu.pc22Bits?3:2) : 0;
+      const pop = flags & 16 ? 1 : flags & 32 ? (this.cpu.pc22Bits?3:2) : 0;
       const sp = this.cpu.SP;
-      if ((push && (sp < 0x100 + push - 1 || sp >= this.cpu.data.length))
-        || (pop && (sp < 0xff || sp + pop >= this.cpu.data.length))) throw new Error("STACK_RANGE");
+      if ((push && (sp < this.sramStart + push - 1 || sp >= this.cpu.data.length))
+        || (pop && (sp < this.sramStart-1 || sp + pop >= this.cpu.data.length))) throw new Error("STACK_RANGE");
     }
-    if ((flags & 64) && this.cpu.data16[15] >= profile.flashBytes) throw new Error("FLASH_ADDRESS_RANGE");
+    if ((flags & 64) && this.cpu.data16[15] >= this.flashBytes) throw new Error("FLASH_ADDRESS_RANGE");
+    if((flags&128)&&((this.cpu.data[0x5b]<<16)|this.cpu.data16[15])>=this.flashBytes)throw new Error('FLASH_ADDRESS_RANGE');
     avrInstruction(this.cpu);
     if (flags & 60) this.checkStack();
     // avr8js 0.21.1 omits CBI's extra cycle for classic AVR/ATmega328P.
@@ -204,7 +220,7 @@ export class UnoAdapter {
 
   private checkStack(): void {
     const sp = this.cpu.SP;
-    this.stackUnsafe = sp < 0x101 || sp >= this.cpu.data.length;
+    this.stackUnsafe = sp < this.sramStart+(this.cpu.pc22Bits?2:1) || sp >= this.cpu.data.length;
   }
 
   // Input is an already-resolved net level, not a UI gesture or resistor model.
@@ -216,9 +232,13 @@ export class UnoAdapter {
 
   setInputResolver(resolver: (drive: number) => number): void { this.resolver = resolver; this.resolveInput(); }
   resolveInput(): void {
-    if (!this.resolver || this.resolving) return;
+    if ((!this.resolver&&!this.inputResolvers.size) || this.resolving) return;
     this.resolving = true;
     try {
+      for(const [pin,resolver]of this.inputResolvers){const {port,bit}=this.pinPorts.get(pin)!;
+        const level=resolver(port.pinState(bit));if(level===3)throw new Error('DRIVER_CONTENTION');this.inputLevels.set(pin,level);port.setPin(bit,level===1);
+      }
+      if(!this.resolver)return;
       const level = this.resolver(this.portD.pinState(2));
       if (level === 3) throw new Error("DRIVER_CONTENTION");
       this.d2Level = level;
@@ -226,8 +246,10 @@ export class UnoAdapter {
     } finally { this.resolving = false; }
   }
 
+  setInputResolvers(resolvers:Map<string,(drive:number)=>number>):void {this.inputResolvers=resolvers;this.resolveInput();}
+
   snapshot(): EngineSnapshot {
-    return { flashBytes: this.cpu.progBytes.length, sramBytes: profile.sramBytes,
+    return { flashBytes: this.cpu.progBytes.length, sramBytes: this.sramBytes,
       cycle: BigInt(this.cpu.cycles), pc: this.cpu.pc, data: this.cpu.data.slice() };
   }
 }

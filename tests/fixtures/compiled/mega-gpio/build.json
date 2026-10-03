@@ -1,0 +1,7 @@
+{
+  "target": "arduino:avr:mega",
+  "profile": "arduino-cli-1.5.1_avr-1.8.8",
+  "sourceHash": "70a36f508b1cc6c5ad88f459d29a28e27e8bfd13a46d39667726af2708560ace",
+  "firmwareHash": "7b4227240bb10efed8ca32495fe72f164a857dda427d72dfacb7b79fdf237da8",
+  "libraries": {}
+}

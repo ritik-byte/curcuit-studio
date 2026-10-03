@@ -1,7 +1,8 @@
 import fixture from "../../../tests/fixtures/uno-led-button.project.json" with {type:"json"};
 import {validateProject} from "./validate.ts";
 
-export type Project = Omit<typeof fixture,"components"|"board"|"extensions"> & {
+export type Project = Omit<typeof fixture,"components"|"board"|"extensions"|"wires"> & {
+  wires: {id:string;from:{componentId:string;pinId:string};to:{componentId:string;pinId:string};points?:{x:number;y:number}[];color?:string}[];
   extensions?: Record<string, any>;
   board: {
     profile: string;
@@ -147,4 +148,9 @@ export function newProject(sample:"blink"|"button"|"blank"|"nano"|"esp32"="butto
     ? "// D13 → 220 Ω → LED → GND\nvoid setup() {\n  pinMode(13, OUTPUT);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(100);\n  digitalWrite(13, LOW);\n  delay(100);\n}\n"
     : "// Hold the button to light the LED.\nvoid setup() {\n  pinMode(13, OUTPUT);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  bool pressed = digitalRead(2) == LOW;\n  digitalWrite(13, pressed ? HIGH : LOW);\n}\n";
   return p;
+}
+
+export function newBoardProject(type:'mega'|'pico'|'stm32-l031'):Project {
+ const definitions={"mega":{"profile":"mega-digital-v1","mcu":"atmega2560","clockHz":16000000,"flashBytes":262144,"sramBytes":8192,"applicationBytes":253952,"target":"arduino:avr:mega","analogChannels":16,"name":"Arduino Mega 2560","runnable":true},"pico":{"profile":"pico-layout-v1","mcu":"rp2040","clockHz":133000000,"flashBytes":2097152,"sramBytes":270336,"applicationBytes":2097152,"target":"rp2040:rp2040:rpipico","analogChannels":3,"name":"Raspberry Pi Pico","runnable":false},"stm32-l031":{"profile":"stm32-l031-layout-v1","mcu":"stm32l031k6","clockHz":32000000,"flashBytes":32768,"sramBytes":8192,"applicationBytes":32768,"target":"STMicroelectronics:stm32:Nucleo_32:pnum=NUCLEO_L031K6","analogChannels":7,"name":"STM32 Nucleo L031K6","runnable":false}};const d=definitions[type],p=newProject('blank');
+ p.title=d.name+' project';p.board={profile:d.profile,mcu:d.mcu,clockHz:d.clockHz,flashBytes:d.flashBytes,sramBytes:d.sramBytes,applicationBytes:d.applicationBytes};p.firmware.target=d.target;p.components=[{id:type,type,modelVersion:'1.0.0',position:{x:60,y:100},rotation:0,properties:{}}];return parseProject(p);
 }

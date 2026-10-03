@@ -543,3 +543,90 @@ canvas clutter, and request for larger circuits and PCB design / routing phase.
    - `scripts/verify-hardware-ide.mjs` passed 100% on Chrome and Edge.
    - `scripts/verify.ps1`: Release WASM core build, TypeScript typecheck, 92 unit tests, 20 core tests, `cargo fmt --check`, `cargo clippy -D warnings`, and npm audit (0 vulnerabilities) all passed.
 
+## 2026-10-02 - Canvas recovery, reusable breadboards and PCB verification
+
+Continued from the PCB/workbench checkpoint and the user's follow-up reporting
+permanent messages, horizontal-only movement and missing breadboards. Preserved
+the existing Wokwi-inspired catalog, photo assets and PCB work.
+
+Removed the canvas notice overlay in favor of information buttons and an accessible
+status region. Corrected floating windows to use viewport positioning, aligned
+their coordinate bounds, added accessible close labels and retained geometry
+across reload and smaller screens. The full-width circuit viewport now measures
+1600 × 786 at a 1600 × 1000 browser size. Native pointer capture supports component
+movement on both axes, with zoom, cancellation and one-step undo/redo. Repeated
+parts, catalog drag-and-drop and duplication work within a 500-part/2,000-wire limit.
+
+Repaired the breadboard artwork syntax and implemented/tested its connected
+five-hole strips, center-gap isolation and isolation across board instances.
+Added a wired Breadboard blink example that compiles and runs through actual AVR
+GPIO. Repeated electrical models are explicitly rejected by the current simulator
+before fixed terminals could alias; breadboards and annotations can repeat.
+
+PCB data now validates at project boundaries. Circuit nets include breadboard
+ties, and routed connection lines disappear correctly. Basic board checks have
+bounded work and explicit incomplete-check reporting. Wrong-net routes are rejected
+without mutating the board; stale circuit routes remain diagnosable. The Code
+window remains accessible in PCB mode. SVG export remains a review artifact,
+not fabrication output.
+
+107 TypeScript and 20 actual-WASM tests passed. Chrome and Edge passed the new
+workspace/PCB suite, including actual component movement, cancellation, window
+movement/resizing/persistence, repeated breadboards, library drops, board routing,
+project reload, export and mobile viewport recovery. A 250-part import and Fit
+took about 1.2 seconds in each browser on this host. Robotics/workbench, application
+failure and hardware/IDE regressions also passed. Repeated isolated test profiles
+exhausted the builder's configured 32-session lease limit during verification;
+restarted the local builder and reran the interrupted hardware tests successfully.
+
+See [PCB_WORKSPACE_ACCEPTANCE.md](PCB_WORKSPACE_ACCEPTANCE.md) and
+[workspace-pcb-e2e.json](evidence/workspace-pcb-e2e.json) for current evidence and
+limits. Older counts and artwork-only breadboard notes above remain historical.
+
+Final control stress verification passed 100 reset/stop cycles in each browser,
+with zero leaked simulation Workers, approximately 60 fps and control p95 of
+20 ms in Chrome / 19.5 ms in Edge. The local app responds successfully on port 8787.
+
+
+## 2026-10-02 — Foreground wiring and independent component instances
+
+User reported difficult canvas wiring, cables hidden behind parts, then a blocked
+six-part/seven-wire circuit with two LEDs. Completed both requests in the existing
+local WSL2 workspace without replacing browser projects or committing changes.
+
+- Replaced first-match/body-constrained pin selection with nearest visible pin
+  targeting, labels, snap rings and breadboard strip feedback. Added real
+  drag-to-connect, click connections, bend points, colors, cancellation and
+  foreground shaded cables. Wire geometry and picking share a full path; visual
+  points/colors persist and have bounded schema validation.
+- Replaced the single-instance hardware map with component-ID/pin-ID nets and
+  independent device states. D2–D13 GPIO now reaches actual AVR port observations;
+  repeated LEDs/resistors, contact/PIR inputs, analog modules, buzzers, servos,
+  relays and stepper systems can coexist without terminal/state aliasing.
+- Rust continues lifecycle/time/queue/quota policy. Worker-local TypeScript now
+  validates instance topologies and tracks device state; legacy Rust topology
+  exports remain characterization APIs. No Go/Rust binaries or sandbox policy changed.
+- Updated canvas LED/buzzer/input rendering and controls to use per-ID state.
+  Buttons support direct canvas holds and selected-button toolbar operation.
+  Added the ready-to-build Red / green LEDs example with shared breadboard ground.
+- Kept unsupported-model and electrical/topology diagnostics, GPIO restrictions,
+  500-part/2,000-wire editor limits and runtime cycle/event bounds. No claim of
+  general analog solving, hardware PWM, ESP32 execution or Wokwi feature parity.
+
+Validation:
+
+- 121 TypeScript tests pass; typecheck and production build pass.
+- New runtime tests include six parts/seven wires, all twelve GPIO outputs,
+  independent inputs/sensors/actuators, deterministic reset/replay, bad branches,
+  and a 401-part circuit with 200 independent LED/resistor pairs.
+- Chrome 153.0.8010.54 / Edge 154.0.4258.37: compiled alternating red/green LEDs,
+  direct independent canvas buttons, independent ADC sliders and reset pass.
+- Both browsers: dedicated canvas wiring suite passes mouse/touch, dense pins,
+  zoom/rotation/movement, foreground picking, bends/colors, storage and cancellation.
+- Both browsers: workbench, workspace/PCB and application-failure suites pass.
+  The 250-part layout import/Fit check took about 1.2 seconds per browser.
+- Production assets copied into the existing WSL2 app at http://127.0.0.1:8787.
+
+Current acceptance notes: CANVAS_WIRING_ACCEPTANCE.md and
+MULTIPLE_PARTS_ACCEPTANCE.md. Evidence includes canvas-wiring-e2e.json,
+multiple-parts-e2e.json, updated regression JSON and browser screenshots.

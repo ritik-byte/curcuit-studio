@@ -7,8 +7,22 @@ export function createWindows(specs:WindowSpec[]){
   let saved:Record<string,Rect>={},z=50;
   try{const raw=JSON.parse(localStorage.getItem(KEY)??'{}');if(raw&&typeof raw==='object')for(const s of specs){const r=raw[s.id];if(r&&['x','y','width','height'].every(k=>Number.isFinite(r[k])))saved[s.id]=r;}}catch{}
   const windows=new Map<string,{el:HTMLElement;rect:Rect;spec:WindowSpec}>();
-  const clamp=(r:Rect):Rect=>{const width=Math.max(Math.min(220,innerWidth-16),Math.min(r.width,innerWidth-16)),height=Math.max(Math.min(160,innerHeight-120),Math.min(r.height,innerHeight-120));return{width,height,x:Math.max(8,Math.min(r.x,innerWidth-width-8)),y:Math.max(64,Math.min(r.y,innerHeight-height-58))};};
-  const defaults=(s:WindowSpec):Rect=>clamp({x:s.side==='left'?8:s.side==='center'?(innerWidth-s.width)/2:innerWidth-s.width-12,y:s.id==='parts'?144:s.id==='serial'||s.id==='output'?innerHeight-s.height-58:154,width:s.width,height:s.height});
+  const clamp=(r:Rect):Rect=>{
+    const width=Math.max(Math.min(220,innerWidth-16),Math.min(r.width,innerWidth-16));
+    const height=Math.max(Math.min(160,innerHeight-110),Math.min(r.height,innerHeight-110));
+    return{
+      width,
+      height,
+      x:Math.max(8,Math.min(r.x,innerWidth-width-8)),
+      y:Math.max(60,Math.min(r.y,innerHeight-height-50))
+    };
+  };
+  const defaults=(s:WindowSpec):Rect=>clamp({
+    x:s.side==='left'?14:s.side==='center'?Math.max(14,(innerWidth-s.width)/2):Math.max(14,innerWidth-s.width-16),
+    y:s.id==='parts'?162:s.id==='serial'||s.id==='output'?Math.max(162,innerHeight-s.height-54):162,
+    width:Math.min(s.width,innerWidth-28),
+    height:Math.min(s.height,innerHeight-120)
+  });
   const apply=(item:{el:HTMLElement;rect:Rect})=>{item.rect=clamp(item.rect);for(const[key,value]of Object.entries({left:item.rect.x,top:item.rect.y,width:item.rect.width,height:item.rect.height}))item.el.style.setProperty(key,value+'px','important');};
   const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries([...windows].map(([id,w])=>[id,w.rect]))));}catch{}};
   function raise(el:HTMLElement){el.style.setProperty('z-index',String(++z),'important');}

@@ -309,6 +309,8 @@ func (w *Worker) Build(ctx context.Context, source []byte) Result {
 
 func TargetLimit(target string) int {
 	switch target {
+	case "arduino:avr:mega":
+		return 253952
 	case "arduino:avr:uno":
 		return 32256
 	case "arduino:avr:nano:cpu=atmega328":

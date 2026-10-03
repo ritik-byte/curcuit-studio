@@ -45,9 +45,20 @@ func TestTargetSpecificCompilation(t *testing.T) {
 	if result = w.BuildTarget(context.Background(), source, "arduino:avr:uno"); result.State != "failed" {
 		t.Fatal("Nano-only source passed Uno target", result.State)
 	}
-	for _, target := range []string{"esp32:esp32:esp32", "arduino:avr:mega", "arduino:avr:uno;id", "--build-property=bad"} {
+	for _, target := range []string{"esp32:esp32:esp32", "arduino:avr:leonardo", "arduino:avr:uno;id", "--build-property=bad"} {
 		if result = w.BuildTarget(context.Background(), source, target); result.State != "unsupported_target" {
 			t.Fatal(target, result.State)
 		}
+	}
+}
+
+func TestMegaAndDisplayLibrary(t *testing.T) {
+	source := []byte("#include <LiquidCrystal.h>\n#ifndef ARDUINO_AVR_MEGA2560\n#error wrong target\n#endif\nLiquidCrystal lcd(12,11,5,4,3,2);\nvoid setup(){lcd.begin(16,2);lcd.print(\"Mega\");pinMode(53,OUTPUT);}\nvoid loop(){digitalWrite(53,HIGH);delay(20);digitalWrite(53,LOW);delay(20);}\n")
+	result := New(workspace(t)).BuildTarget(context.Background(), source, "arduino:avr:mega")
+	if result.State != "succeeded" {
+		t.Fatal(result.State, result.Diagnostics)
+	}
+	if TargetLimit("arduino:avr:mega") != 253952 || len(result.Artifacts["firmware.bin"]) == 0 {
+		t.Fatal("invalid Mega profile")
 	}
 }

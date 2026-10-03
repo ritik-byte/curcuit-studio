@@ -1,0 +1,59 @@
+{
+  "recordedAt": "2026-10-02T17:48:08.213Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "fullCanvas": {
+        "x": 0,
+        "y": 150,
+        "width": 1600,
+        "height": 786
+      },
+      "dragBothAxes": true,
+      "dragAtZoom": true,
+      "cancelUndoRedo": true,
+      "windowsMoveResizePersist": true,
+      "allToolWindowsMove": true,
+      "repeatBreadboards": true,
+      "breadboardCompilationSimulation": true,
+      "dropFromLibrary": true,
+      "duplicate": true,
+      "pcbPlacement": true,
+      "netRouting": true,
+      "pcbUndoReload": true,
+      "pcbSvg": true,
+      "largeLayoutParts": 250,
+      "largeLayoutMs": 1191.5641000000032,
+      "mobileRecovery": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.37",
+      "fullCanvas": {
+        "x": 0,
+        "y": 150,
+        "width": 1600,
+        "height": 786
+      },
+      "dragBothAxes": true,
+      "dragAtZoom": true,
+      "cancelUndoRedo": true,
+      "windowsMoveResizePersist": true,
+      "allToolWindowsMove": true,
+      "repeatBreadboards": true,
+      "breadboardCompilationSimulation": true,
+      "dropFromLibrary": true,
+      "duplicate": true,
+      "pcbPlacement": true,
+      "netRouting": true,
+      "pcbUndoReload": true,
+      "pcbSvg": true,
+      "largeLayoutParts": 250,
+      "largeLayoutMs": 1153.331299999998,
+      "mobileRecovery": true,
+      "errors": []
+    }
+  ]
+}

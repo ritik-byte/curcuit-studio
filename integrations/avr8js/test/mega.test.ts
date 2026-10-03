@@ -1,0 +1,19 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';import{newBoardProject,parseProject}from'../../../packages/project-schema/src/storage.ts';import{megaDashboardExample}from'../../../packages/project-schema/src/display-examples.ts';import{createRuntime,type RuntimeEvent}from'../src/runtime.ts';import{UnoAdapter}from'../src/adapter.ts';import{words}from'../../../tests/fixtures/avr-programs.ts';
+const wasm=await readFile(new URL('../../../engines/simulation-rust/target/wasm32-unknown-unknown/release/circuit_sim_core.wasm',import.meta.url));
+async function firmware(name:string){return readFile(new URL('../../../tests/fixtures/compiled/'+name+'/firmware.bin',import.meta.url));}
+test('Mega executes real LiquidCrystal firmware, A15 and Timer0 with repeatable reset',async()=>{
+ const p=megaDashboardExample(),fw=await firmware('mega-dashboard');const run=async(quantum:number)=>{const r=await createRuntime(wasm,fw,16000000n,p);r.command(1n,1);r.analog(1n,2000000n,'slider',100);const events:RuntimeEvent[]=[];while(r.cycle()<6000000n)events.push(...r.advance(6000000n,quantum));assert.ok(events.some(e=>e.display?.text.includes('Mega 2560')));assert.ok(events.some(e=>e.display?.text.includes('ADC: 100')));r.command(2n,5);r.command(3n,1);const reset:RuntimeEvent[]=[];while(r.cycle()<2000000n)reset.push(...r.advance(2000000n));assert.ok(reset.some(e=>e.display?.text.includes('ADC: 512')));return events;};assert.deepEqual(await run(4096),await run(32));
+});
+test('Mega D53 / D22 / port H, 4 KiB SRAM and ADC15 work through actual compiled code',async()=>{
+ const p=newBoardProject('mega');for(const[id,type,properties]of [['button','button',{}],['slider','slide-pot',{value:900}]]as const)p.components.push({id,type,properties,modelVersion:'1.0.0',position:{x:0,y:0},rotation:0});
+ for(const[a,b]of [['button:1','mega:D22'],['button:2','mega:GND'],['slider:VCC','mega:5V'],['slider:GND','mega:GND'],['slider:SIG','mega:A15']]){const[x,xp]=a.split(':'),[y,yp]=b.split(':');p.wires.push({id:'w'+p.wires.length,from:{componentId:x,pinId:xp},to:{componentId:y,pinId:yp}});}
+ const r=await createRuntime(wasm,await firmware('mega-gpio'),16000000n,p);r.command(1n,1);r.input(1n,500000n,true,'button');r.input(2n,1500000n,false,'button');const events:RuntimeEvent[]=[];while(r.cycle()<2500000n)events.push(...r.advance(2500000n));assert.ok(events.some(e=>e.pin==='D53'&&e.drive==='HIGH'));assert.ok(events.some(e=>e.pin==='D53'&&e.drive==='LOW'&&BigInt(e.cycle)>1500000n));assert.ok(events.some(e=>e.pin==='D8'&&e.drive==='HIGH'));assert.match(events.filter(e=>e.byte!==undefined).map(e=>String.fromCharCode(e.byte!)).join(''),/77,900\r\n/);
+});
+test('Mega 22-bit calls preserve three-byte return addresses above 128 KiB flash',()=>{
+ const firmware=new Uint8Array(131078);firmware.set(words(0x940f,0x0000,0xcfff));firmware.set(words(0x9508),131072);
+ const e=new UnoAdapter(firmware,{mega:true,applicationBytes:253952,digitalPins:true});const before=e.snapshot();assert.equal(before.flashBytes,262144);assert.equal(before.sramBytes,8192);e.step();assert.equal(e.snapshot().pc,65536);e.step();assert.equal(e.snapshot().pc,2);assert.equal(e.snapshot().data[0x5d],before.data[0x5d]);assert.equal(e.snapshot().data[0x5e],before.data[0x5e]);
+});
+test('new board projects retain hardware identity, and unimplemented architectures cannot run AVR',async()=>{
+ for(const type of ['mega','pico','stm32-l031']as const){const p=newBoardProject(type);assert.equal(parseProject(p).components[0].type,type);if(type!=='mega')await assert.rejects(()=>createRuntime(wasm,words(0xcfff),100n,p),/BOARD_ENGINE_UNAVAILABLE/);}
+ const p=newBoardProject('mega');p.components.push({...p.components[0],id:'mega2'});assert.throws(()=>parseProject(p),/PROFILE_COMPONENT_COUNT/);
+});

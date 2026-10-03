@@ -1,14 +1,14 @@
 {
-  "recordedAt": "2026-10-02T09:49:23.156Z",
+  "recordedAt": "2026-10-03T07:20:01.065Z",
   "results": [
     {
       "browser": "Chrome",
       "version": "153.0.8010.54",
       "fullCanvas": {
         "x": 0,
-        "y": 218,
+        "y": 150,
         "width": 1600,
-        "height": 706
+        "height": 786
       },
       "menus": 6,
       "panZoom": true,
@@ -25,12 +25,12 @@
     },
     {
       "browser": "Edge",
-      "version": "154.0.4258.37",
+      "version": "154.0.4258.53",
       "fullCanvas": {
-        "x": 2.015625,
-        "y": 218,
-        "width": 1597.984375,
-        "height": 706
+        "x": 0,
+        "y": 150,
+        "width": 1600,
+        "height": 786
       },
       "menus": 6,
       "panZoom": true,

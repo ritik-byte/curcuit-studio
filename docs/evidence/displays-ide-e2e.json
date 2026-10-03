@@ -1,0 +1,41 @@
+{
+  "recordedAt": "2026-10-03T06:10:47.054Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "topMenus": true,
+      "libraryIncludeAndSave": true,
+      "lcdBattery": true,
+      "lcdLiveSlider": true,
+      "lcdReset": true,
+      "megaCompiledLcd": true,
+      "megaAdc15": true,
+      "rgb": true,
+      "sevenSegment": true,
+      "picoStm32HonestStatus": true,
+      "buildErrorStatus": true,
+      "dirtySketchStatus": true,
+      "mobileOverflow": false,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.53",
+      "topMenus": true,
+      "libraryIncludeAndSave": true,
+      "lcdBattery": true,
+      "lcdLiveSlider": true,
+      "lcdReset": true,
+      "megaCompiledLcd": true,
+      "megaAdc15": true,
+      "rgb": true,
+      "sevenSegment": true,
+      "picoStm32HonestStatus": true,
+      "buildErrorStatus": true,
+      "dirtySketchStatus": true,
+      "mobileOverflow": false,
+      "errors": []
+    }
+  ]
+}

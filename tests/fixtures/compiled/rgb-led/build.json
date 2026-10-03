@@ -1,0 +1,7 @@
+{
+  "target": "arduino:avr:uno",
+  "profile": "arduino-cli-1.5.1_avr-1.8.8",
+  "sourceHash": "379d104fdf5ca420ec6cbb92bcaadf46b39e328fdc48e0d4ae0e8b657ebc76d1",
+  "firmwareHash": "32aaae51266ee2f49558c37d274b7c5ecdd81a8c848baf2a2a2c438bd454cf70",
+  "libraries": {}
+}

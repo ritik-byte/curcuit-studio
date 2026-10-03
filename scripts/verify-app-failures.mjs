@@ -17,7 +17,7 @@ for(const [name,executablePath] of [['Chrome','C:/Program Files/Google/Chrome/Ap
   await page.getByRole('button',{name:'Run',exact:true}).click();await page.waitForFunction(()=>window.studio.state==='Failed');assert.match(await page.getByRole('status').innerText(),/no defined level/);
   await edit('void setup(){pinMode(13,OUTPUT);pinMode(2,OUTPUT);digitalWrite(2,HIGH);}\nvoid loop(){}\n');await build();
   await page.getByRole('button',{name:'Run',exact:true}).click();await page.waitForFunction(()=>window.studio.state==='Running'&&BigInt(window.studio.cycle)>10000n);
-  await page.getByRole('button',{name:'Hold button',exact:true}).dispatchEvent('pointerdown');await page.waitForFunction(()=>window.studio.state==='Failed');assert.match(await page.getByRole('status').innerText(),/drives HIGH/);assert.equal(await page.evaluate(()=>window.studio.workers),0);
+  await page.getByRole('button',{name:'Hold button',exact:true}).dispatchEvent('pointerdown');await page.waitForFunction(()=>window.studio.state==='Failed');assert.match(await page.getByRole('status').innerText(),/drivers conflict/);assert.equal(await page.evaluate(()=>window.studio.workers),0);
   // A newer project cannot replace current editor data silently.
   await page.locator('input[type=file]').setInputFiles({name:'future.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...fixture,schemaVersion:2}))});assert.match(await page.getByRole('status').innerText(),/UNSUPPORTED_VERSION/);
   await page.getByRole('button',{name:'Save project',exact:true}).click();

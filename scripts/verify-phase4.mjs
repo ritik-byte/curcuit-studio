@@ -19,7 +19,7 @@ for (const [name, executablePath] of [['Chrome', 'C:/Program Files/Google/Chrome
     await openExample(page,"New Nano project");
     await page.waitForFunction(() => window.studio?.ready);
     assert.equal(await page.getByLabel('Project title').inputValue(), 'Arduino Nano Project');
-    assert.match(await page.locator('.lab>.panel:nth-child(2) .panel-head').innerText(), /ARDUINO NANO/);
+    assert.match(await page.locator('.lab>.panel:nth-child(2) .panel-head').innerText(), /ARDUINO NANO/i);
     assert.match(await page.locator('.lab>.panel:first-child .panel-head').innerText(), /NANO · 16 MHz/);
 
     // Add resistor and LED to Nano project

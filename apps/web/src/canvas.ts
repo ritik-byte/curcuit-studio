@@ -3,6 +3,12 @@ import "pixi.js/unsafe-eval";
 import type {Project} from "../../../packages/project-schema/src/storage.ts";
 import profile from "../../../packages/project-schema/uno-profile.json" with {type:"json"};
 import{legacyParts,partSize,partPin,drawPart}from'./part-art.ts';
+import{parts}from'../../../packages/project-schema/src/catalog.ts';
+import{wirePath,wireDistance,nearestPin,type WirePoint}from'./wire-geometry.ts';
+
+export function getComponentPins(type: string): string[] {
+  return (profile.pins as Record<string, string[]>)[type] ?? parts[type]?.pins ?? ["1", "2"];
+}
 
 export function dimensions(type: string): [number, number] {
   if(!legacyParts.has(type))return partSize(type);
@@ -89,20 +95,32 @@ export async function createCanvas(
   pin: (id: string, pin: string) => void,
   selectWire?: (wireId: string | undefined) => void,
   toggleSwitch?: (id: string) => void,
-  triggerPir?: () => void,
+  triggerPir?: (id:string) => void,
   selectPart?: (id:string)=>void,
-  viewChanged?: (zoom:number)=>void
+  viewChanged?: (zoom:number)=>void,
+  wireActions?:{bend:(point:WirePoint)=>void;cancel:()=>void},
+  pressButton?:(id:string,down:boolean)=>void,
+  adjustSensor?:(id:string,value:number,key?:'value'|'lux')=>void
 ) {
   const app = new Application();
   await app.init({resizeTo:host, background:0xf2f5f4, antialias:true, resolution:Math.min(devicePixelRatio,2), autoDensity:true, preference:"webgl"});
   host.append(app.canvas);
   app.canvas.setAttribute("aria-label","Circuit workspace. Use the wiring controls below for keyboard access.");
   app.canvas.tabIndex=0;
+  const tooltip=document.createElement('div');tooltip.className='pin-tooltip';tooltip.setAttribute('role','tooltip');tooltip.hidden=true;host.append(tooltip);
   const scene = new Container();
   app.stage.addChild(scene);
 
   let current: Project, led = false, pressed = false, locked = false, selectedWireId: string | undefined;
-  let actuatorValues:Record<string,Record<string,number|boolean>>={};
+  let draftPin: {componentId: string; pinId: string} | undefined;
+  let mouseWorld = {x: 0, y: 0};
+  type PinTarget=WirePoint&{componentId:string;pinId:string};
+  let hoverPin:PinTarget|undefined,draftBends:WirePoint[]=[],draftColor='#0d9488';
+  let pinGesture:{startX:number;startY:number;source:PinTarget}|undefined;
+  let heldButton:string|undefined;
+  function releaseButton(){if(heldButton){const id=heldButton;heldButton=undefined;pressButton?.(id,false);}}
+  let wirePaths=new Map<string,WirePoint[]>();
+  let actuatorValues:Record<string,Record<string,number|boolean|string>>={};
   let zoom=1,panX=10,panY=10,showGrid=true,snap=true,tool:'select'|'wire'|'pan'='select';
   let panning:{x:number;y:number;px:number;py:number}|undefined;
   let drag: {id:string; startX:number; startY:number; x:number; y:number; nextX:number; nextY:number; scale:number} | undefined;
@@ -142,7 +160,7 @@ export async function createCanvas(
   };
 
   function draw() {
-    if(!current) return;
+    if(!current||host.clientWidth<1||host.clientHeight<1) return;
     const cached=new Set([...componentCache.values()].map(c=>c.box));
     for(const child of scene.removeChildren())if(!cached.has(child))child.destroy({children:true});
     const ids=new Set(current.components.map(c=>c.id));
@@ -161,52 +179,37 @@ export async function createCanvas(
     }
     scene.addChild(grid);
 
-    // Wires
+    // Cables are collected now and composited ABOVE the component artwork below.
+    const cableLayer=new Container();cableLayer.label='wires';wirePaths=new Map();
     const byId=new Map(current.components.map(c=>[c.id,c]));
-    for(const w of current.wires) {
-      const from = byId.get(w.from.componentId);
-      const to = byId.get(w.to.componentId);
-      if(!from || !to) continue;
-      const [x,y] = point(from, w.from.pinId);
-      const [tx,ty] = point(to, w.to.pinId);
-      const isGround = w.from.pinId.startsWith('GND') || w.to.pinId.startsWith('GND');
-      const isPower = ['5V','3.3V','3V3','VIN','VCC'].includes(w.from.pinId) || ['5V','3.3V','3V3','VIN','VCC'].includes(w.to.pinId);
-      const isSelected = w.id === selectedWireId;
-
-      // Selection halo
-      if(isSelected) {
-        const halo = new Graphics().moveTo(x,y);
-        if(isGround) {
-          const route = Math.max(y,ty)+40;
-          halo.lineTo(x+20,y).lineTo(x+20,route).lineTo(tx+20,route).lineTo(tx+20,ty).lineTo(tx,ty);
-        } else {
-          halo.lineTo((x+tx)/2,y).lineTo((x+tx)/2,ty).lineTo(tx,ty);
-        }
-        halo.stroke({color: 0x06b6d4, width: 8, alpha: 0.65});
-        scene.addChild(halo);
+    const stroke=(path:WirePoint[],color:number,width:number,alpha=1,offset=0)=>{const g=new Graphics().moveTo(path[0].x,path[0].y+offset);for(const p of path.slice(1))g.lineTo(p.x,p.y+offset);g.stroke({color,width,alpha,cap:'round',join:'round'});cableLayer.addChild(g);};
+    for(const w of current.wires){
+      const from=byId.get(w.from.componentId),to=byId.get(w.to.componentId);if(!from||!to)continue;
+      const[x,y]=point(from,w.from.pinId),[tx,ty]=point(to,w.to.pinId),path=wirePath({x,y},{x:tx,y:ty},w.points);wirePaths.set(w.id,path);
+      const ground=w.from.pinId.startsWith('GND')||w.to.pinId.startsWith('GND'),power=['5V','3.3V','3V3','VIN','VCC','V+','+'].includes(w.from.pinId)||['5V','3.3V','3V3','VIN','VCC','V+','+'].includes(w.to.pinId);
+      const color=w.color?Number.parseInt(w.color.slice(1),16):ground?0x334155:power?0xdc2626:0x0d9488,width=Math.max(3.2,2.6/scale);
+      if(w.id===selectedWireId)stroke(path,0x38bdf8,width+5/scale,.65);
+      stroke(path,0x142833,width+2,.24,1.8);stroke(path,0x142833,width+1);stroke(path,color,width);stroke(path,0xffffff,width*.26,.32,-.5);
+      for(const p of [path[0],path.at(-1)!])cableLayer.addChild(new Graphics().circle(p.x,p.y,3.3).fill(0x142833).circle(p.x,p.y,2.2).fill(color).circle(p.x-.5,p.y-.7,.7).fill(0xffffff));
+      if(w.id===selectedWireId)for(const p of w.points??[])cableLayer.addChild(new Graphics().circle(p.x,p.y,4/scale).fill(0xffffff).stroke({color:0x0284c7,width:1.5/scale}));
+    }
+    if(draftPin){
+      const c=byId.get(draftPin.componentId);if(c){const[x,y]=point(c,draftPin.pinId),target=hoverPin??mouseWorld,path=wirePath({x,y},target,draftBends),color=Number.parseInt(draftColor.slice(1),16);
+        stroke(path,0x142833,Math.max(4,3/scale),.45);stroke(path,color,Math.max(2.8,2/scale),.95);
+        cableLayer.addChild(new Graphics().circle(x,y,9/scale).stroke({color:0x2563eb,width:2/scale}));
+        for(const p of draftBends)cableLayer.addChild(new Graphics().circle(p.x,p.y,3/scale).fill(0xffffff).stroke({color:0x2563eb,width:1.5/scale}));
       }
-
-      const g = new Graphics().moveTo(x,y);
-      if(isGround) {
-        const route = Math.max(y,ty)+40;
-        g.lineTo(x+20,y).lineTo(x+20,route).lineTo(tx+20,route).lineTo(tx+20,ty).lineTo(tx,ty);
-      } else {
-        g.lineTo((x+tx)/2,y).lineTo((x+tx)/2,ty).lineTo(tx,ty);
-      }
-      const wireColor = isSelected ? 0x0284c7 : (isGround ? 0x475569 : isPower ? 0xdc2626 : 0x0d9488);
-      g.stroke({color: wireColor, width: isSelected ? 4 : 3});
-
-      g.eventMode = "static";
-      g.cursor = "pointer";
-      g.on("pointerdown", e => {
-        e.stopPropagation();
-        selectWire?.(w.id);
-      });
-      scene.addChild(g);
+    }
+    if(hoverPin&&!locked){
+      const c=byId.get(hoverPin.componentId);if(c?.type==='breadboard'){const row=hoverPin.pinId[0],column=hoverPin.pinId.slice(1),rows='abcde'.includes(row)?'abcde':'fghij';for(const row of rows){const[x,y]=point(c,row+column);cableLayer.addChild(new Graphics().circle(x,y,5).fill({color:0x22c55e,alpha:.25}));}}
+      cableLayer.addChild(new Graphics().circle(hoverPin.x,hoverPin.y,10/scale).fill({color:0x22c55e,alpha:.2}).stroke({color:0x15803d,width:2/scale}));
     }
 
     // Components
+    const boardLed=led;
     for(const c of current.components) {
+      const led=['uno','nano','esp32'].includes(c.type)?boardLed:!!(actuatorValues[c.id]?.lit??actuatorValues[c.id]?.active);
+      const pressed=!!(actuatorValues[c.id]?.pressed??(c.type==='switch'?c.properties.closed:c.type==='pir'?c.properties.motion:false));
       const key=JSON.stringify([c.type,c.properties,led,pressed,actuatorValues[c.id],selectedId===c.id]);
       const existing=componentCache.get(c.id);
       if(existing?.key===key){existing.box.position.set(c.position.x,c.position.y);existing.box.rotation=c.rotation*Math.PI/180;scene.addChild(existing.box);continue;}
@@ -221,8 +224,8 @@ export async function createCanvas(
       if(c.id===selectedId)box.addChild(new Graphics().roundRect(-5,-5,w+10,h+10,10).fill({color:0x3b82f6,alpha:.1}).stroke({color:0x2563eb,width:2}));
 
       // Background PCB / Body
-      let pcbColor = legacyParts.has(c.type)?0xffffff:0x193b45;
-      if (c.type === "uno") pcbColor = 0x0f4d54;
+      let pcbColor = c.type === 'breadboard' ? 0xfbfbfe : legacyParts.has(c.type)?0xffffff:0x193b45;
+      if (c.type === "uno" || c.type === "mega") pcbColor = 0x0f4d54;
       else if (c.type === "nano") pcbColor = 0x0284c7;
       else if (c.type === "esp32") pcbColor = 0x18181b;
       else if (c.type === "ultrasonic") pcbColor = 0x0284c7;
@@ -231,7 +234,7 @@ export async function createCanvas(
       else if (c.type === "dht22") pcbColor = 0xf8fafc;
       else if (c.type === "pir") pcbColor = 0x134e4a;
 
-      const body = new Graphics().roundRect(0,0,w,h,c.type.startsWith("uno")||c.type==="esp32"||c.type==="nano"?8:10).fill(pcbColor).stroke({color:0xc6d4d0,width:1});
+      const body = new Graphics().roundRect(0,0,w,h,c.type==='breadboard'?8:c.type.startsWith("uno")||c.type==="esp32"||c.type==="nano"?8:10).fill(pcbColor).stroke({color:c.type==='breadboard'?0xd4d8e0:0xc6d4d0,width:1});
       box.addChild(body);
       body.eventMode = "static";
       body.cursor = tool==='pan'?'grab':locked ? "default" : "move";
@@ -240,7 +243,43 @@ export async function createCanvas(
       });
 
       if(!legacyParts.has(c.type)){
-        drawPart(box,c,actuatorValues[c.id]);
+        drawPart(box,c,parts[c.type]?.board?{...actuatorValues[c.id],lit:boardLed}:actuatorValues[c.id]);
+        if (c.type === 'slide-pot' && locked) {
+          const v = Number(actuatorValues[c.id]?.value ?? c.properties.value ?? 512);
+          const thumbOverlay = new Graphics().roundRect(49+v/1023*64,54,17,34,4).fill({color:0xffffff, alpha:0.01});
+          thumbOverlay.eventMode = "static";
+          thumbOverlay.cursor = "grab";
+          box.sortableChildren = true;
+          thumbOverlay.zIndex = 10;
+          box.addChild(thumbOverlay);
+          thumbOverlay.on("pointerdown", (e) => {
+            e.stopPropagation();
+            const id = c.id;
+            const moveHandler = (moveEvent: PointerEvent) => {
+              const r = app.canvas.getBoundingClientRect();
+              const worldX = (moveEvent.clientX - r.left - panX) / scene.scale.x;
+              const worldY = (moveEvent.clientY - r.top - panY) / scene.scale.y;
+              const localX = worldX - c.position.x;
+              const localY = worldY - c.position.y;
+              const rad = -c.rotation * Math.PI / 180;
+              const lx = localX * Math.cos(rad) - localY * Math.sin(rad);
+              
+              const clampedX = Math.max(57.5, Math.min(121.5, lx));
+              const val = Math.max(0, Math.min(1023, Math.round(((clampedX - 57.5) / 64) * 1023)));
+              adjustSensor?.(id, val);
+            };
+            const upHandler = () => {
+              app.canvas.removeEventListener("pointermove", moveHandler);
+              app.canvas.removeEventListener("pointerup", upHandler);
+              app.canvas.removeEventListener("pointercancel", upHandler);
+              try { app.canvas.releasePointerCapture(e.pointerId); } catch(err) {}
+            };
+            app.canvas.addEventListener("pointermove", moveHandler);
+            app.canvas.addEventListener("pointerup", upHandler);
+            app.canvas.addEventListener("pointercancel", upHandler);
+            app.canvas.setPointerCapture(e.pointerId);
+          });
+        }
       }else if(c.type === "uno") {
         // USB port & DC jack
         box.addChild(new Graphics().roundRect(-4,24,30,34,3).fill(0xc8d1d3).rect(0,28,22,26).fill(0x334155));
@@ -322,18 +361,60 @@ export async function createCanvas(
         const dist = (c.properties as any)?.distanceCm ?? 50;
         box.addChild(label(`${dist} cm`,52,58,9,0xfef08a));
       } else if(c.type === "potentiometer") {
-        const val = (c.properties as any)?.value ?? 512;
+        const val = (actuatorValues[c.id]?.value ?? (c.properties as any)?.value ?? 512) as number;
         box.addChild(new Graphics().circle(55,44,30).fill(0x1e3a8a).stroke({color:0x3b82f6,width:2}));
-        box.addChild(new Graphics().circle(55,44,22).fill(0x60a5fa).stroke({color:0xffffff,width:1.5}));
+        const knob = new Graphics().circle(55,44,22).fill(0x60a5fa).stroke({color:0xffffff,width:1.5});
+        box.addChild(knob);
         // Rotary angle notch (-135deg to +135deg based on 0-1023)
         const rot = (-135 + (val / 1023) * 270) * Math.PI / 180;
         const nx = 55 + Math.cos(rot) * 18, ny = 44 + Math.sin(rot) * 18;
         box.addChild(new Graphics().moveTo(55,44).lineTo(nx,ny).stroke({color:0xffffff,width:3}));
         box.addChild(new Graphics().roundRect(20,84,70,18,2).fill(0x18181b));
         box.addChild(label(`POT: ${val}`,26,6,10,0xffffff));
+
+        if (locked) {
+          box.sortableChildren = true;
+          knob.zIndex = 10;
+          knob.eventMode = "static";
+          knob.cursor = "grab";
+          knob.on("pointerdown", (e) => {
+            e.stopPropagation();
+            const id = c.id;
+            const moveHandler = (moveEvent: PointerEvent) => {
+              const r = app.canvas.getBoundingClientRect();
+              const worldX = (moveEvent.clientX - r.left - panX) / scene.scale.x;
+              const worldY = (moveEvent.clientY - r.top - panY) / scene.scale.y;
+              const localX = worldX - c.position.x;
+              const localY = worldY - c.position.y;
+              const rad = -c.rotation * Math.PI / 180;
+              const lx = localX * Math.cos(rad) - localY * Math.sin(rad);
+              const ly = localX * Math.sin(rad) + localY * Math.cos(rad);
+              
+              const dx = lx - 55;
+              const dy = ly - 44;
+              let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+              if (angle > 135 && angle <= 180) angle = 135;
+              if (angle < -135 && angle >= -180) angle = -135;
+              
+              const v = Math.max(0, Math.min(1023, Math.round(((angle + 135) / 270) * 1023)));
+              adjustSensor?.(id, v);
+            };
+            const upHandler = () => {
+              app.canvas.removeEventListener("pointermove", moveHandler);
+              app.canvas.removeEventListener("pointerup", upHandler);
+              app.canvas.removeEventListener("pointercancel", upHandler);
+              try { app.canvas.releasePointerCapture(e.pointerId); } catch(err) {}
+            };
+            app.canvas.addEventListener("pointermove", moveHandler);
+            app.canvas.addEventListener("pointerup", upHandler);
+            app.canvas.addEventListener("pointercancel", upHandler);
+            app.canvas.setPointerCapture(e.pointerId);
+          });
+        }
       } else if(c.type === "photoresistor") {
-        const lux = (c.properties as any)?.lux ?? 500;
+        const lux = (actuatorValues[c.id]?.lux ?? (c.properties as any)?.lux ?? 500) as number;
         box.addChild(new Graphics().circle(55,44,24).fill(0xd97706).stroke({color:0x92400e,width:2}));
+        if (lux > 100) box.addChild(new Graphics().circle(55,44,24 + Math.min(18, (lux/10000)*18)).fill({color:0xfef08a, alpha: 0.1 + (lux/10000)*0.35}));
         // Serpentine track
         const track = new Graphics();
         track.moveTo(38,36).lineTo(72,36).lineTo(72,42).lineTo(38,42).lineTo(38,48).lineTo(72,48).lineTo(72,54).lineTo(38,54);
@@ -341,6 +422,36 @@ export async function createCanvas(
         box.addChild(track);
         box.addChild(new Graphics().roundRect(20,84,70,18,2).fill(0x18181b));
         box.addChild(label(`LDR: ${lux} lx`,22,6,10,0xffffff));
+        if (locked === true) {
+          const sensorCircle = new Graphics().circle(55,44,24).fill({color:0xffffff,alpha:0.01});
+          sensorCircle.eventMode = 'static';
+          sensorCircle.cursor = 'ns-resize';
+          box.sortableChildren = true;
+          sensorCircle.zIndex = 10;
+          box.addChild(sensorCircle);
+          sensorCircle.on("pointerdown", (e) => {
+            e.stopPropagation();
+            let startY = e.clientY;
+            let currentLux = lux;
+            const moveHandler = (moveEvent: PointerEvent) => {
+              const dy = startY - moveEvent.clientY;
+              startY = moveEvent.clientY;
+              const newLux = Math.max(0, Math.min(10000, currentLux + dy * 50));
+              currentLux = newLux;
+              adjustSensor?.(c.id, newLux, 'lux');
+            };
+            const upHandler = () => {
+              app.canvas.removeEventListener("pointermove", moveHandler);
+              app.canvas.removeEventListener("pointerup", upHandler);
+              app.canvas.removeEventListener("pointercancel", upHandler);
+              try { app.canvas.releasePointerCapture(e.pointerId); } catch(err) {}
+            };
+            app.canvas.addEventListener("pointermove", moveHandler);
+            app.canvas.addEventListener("pointerup", upHandler);
+            app.canvas.addEventListener("pointercancel", upHandler);
+            app.canvas.setPointerCapture(e.pointerId);
+          });
+        }
       } else if(c.type === "dht22") {
         const temp = (c.properties as any)?.temperatureC ?? 24;
         const hum = (c.properties as any)?.humidityPercent ?? 50;
@@ -366,8 +477,10 @@ export async function createCanvas(
         box.addChild(g, label("220 Ω",37,75,11));
       } else if(c.type === "button") {
         box.addChild(
-          new Graphics().roundRect(27,20,56,48,7).fill(0x37494e).circle(55,44,16).fill(pressed ? 0x41bda0 : 0x9cb1aa),
-          label("BUTTON", 29, 78, 11)
+          new Graphics().roundRect(23,16,64,56,6).fill(0x27272a).stroke({color:0x3f3f46,width:1.5}),
+          new Graphics().circle(55,44,20).fill(0x3f3f46),
+          pressed ? new Graphics().circle(55,44,13).fill(0x10b981).stroke({color:0x34d399,width:2}) : new Graphics().circle(55,44,15).fill(0xdc2626).stroke({color:0xef4444,width:1}),
+          label(pressed ? "PRESSED" : "BUTTON", pressed ? 28 : 31, 78, 10, pressed ? 0x10b981 : 0x415357)
         );
       } else if(c.type === "switch") {
         const isClosed = locked ? pressed : c.properties.closed === true;
@@ -376,6 +489,8 @@ export async function createCanvas(
         const knobX = isClosed ? 60 : 30;
         const knob = new Graphics().roundRect(knobX,33,20,24,4).fill(isClosed ? 0x16877a : 0x71717a).stroke({color:0xffffff,width:1.5});
         box.addChild(swBase, slot, knob);
+        box.addChild(new Graphics().circle(78,32,3).fill(isClosed ? 0x22c55e : 0x3f3f46));
+        if(isClosed) box.addChild(new Graphics().circle(78,32,6).fill({color:0x4ade80,alpha:0.4}));
         box.addChild(label(isClosed ? "SWITCH: ON" : "SWITCH: OFF", 22, 75, 10));
         swBase.eventMode = "static";
         swBase.cursor = "pointer";
@@ -410,15 +525,21 @@ export async function createCanvas(
         pirBase.cursor = "pointer";
         pirBase.on("pointerdown", e => {
           e.stopPropagation();
-          triggerPir?.();
+          triggerPir?.(c.id);
         });
       }
 
       // Pin sockets & interactive wiring points
-      const pins = profile.pins[c.type as keyof typeof profile.pins] ?? ["1","2"];
+      const pins = getComponentPins(c.type);
       pins.forEach((p)=>{
         const [px, py] = getPinLocalOffset(c.type, p);
-        const dot = new Graphics().circle(px, py, 6).fill(0xffffff).stroke({color:0x208d7d, width:2.5});
+        const isBreadboard = c.type === 'breadboard';
+        const dot = new Graphics();
+        if(isBreadboard){
+          dot.circle(px, py, 6).fill({color: 0x000000, alpha: 0.001});
+        }else{
+          dot.circle(px, py, 6).fill(0xffffff).stroke({color:0x208d7d, width:2.5});
+        }
         dot.eventMode = "static";
         dot.cursor = "crosshair";
         dot.on("pointerdown", e => {
@@ -428,7 +549,19 @@ export async function createCanvas(
         box.addChild(dot);
 
         // Pin text label placement
-        if(!legacyParts.has(c.type)){
+        if(c.type === "mega"){
+          if(py < 50){
+            const pinLabel=label(p,px+3,py+10,7,0xffffff);
+            pinLabel.rotation=Math.PI/2;box.addChild(pinLabel);
+          } else if(py > 250){
+            const pinLabel=label(p,px-3,py-10,7,0xffffff);
+            pinLabel.rotation=-Math.PI/2;box.addChild(pinLabel);
+          } else if(px < 50){
+            box.addChild(label(p,px+8,py-5,7,0xffffff));
+          } else {
+            box.addChild(label(p,px>400?px-22:px+8,py-5,7,0xffffff));
+          }
+        } else if(!legacyParts.has(c.type)){
           if(c.type!=='breadboard')box.addChild(label(p,px<30?px+8:px-6-p.length*6,py-5,8,0xe2e8f0));
         }else if(c.type === "uno") {
           const isTop = py < 50;
@@ -447,39 +580,63 @@ export async function createCanvas(
         }
       });
     }
+    scene.addChild(cableLayer);
   }
 
   function world(clientX:number,clientY:number){const r=app.canvas.getBoundingClientRect();return{x:(clientX-r.left-panX)/scene.scale.x,y:(clientY-r.top-panY)/scene.scale.y};}
   function hitPart(x:number,y:number){return [...current.components].reverse().find(c=>{const a=-c.rotation*Math.PI/180,dx=x-c.position.x,dy=y-c.position.y,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a),[w,h]=dimensions(c.type);return lx>=-7&&lx<=w+7&&ly>=-7&&ly<=h+7;});}
-  function cancelDrag(){if(drag){const c=current.components.find(c=>c.id===drag!.id);if(c)c.position={x:drag.x,y:drag.y};drag=undefined;scheduleDraw();}panning=undefined;}
-  const release=()=>{const d=drag;drag=undefined;panning=undefined;if(d&&(d.x!==d.nextX||d.y!==d.nextY))move(d.id,d.nextX,d.nextY);};
+  function findPin(p:WirePoint,radiusPx=13):PinTarget|undefined{
+    const candidates:PinTarget[]=[];
+    for(let i=current.components.length-1;i>=0;i--){const c=current.components[i];for(const pinId of getComponentPins(c.type)){const[x,y]=point(c,pinId);if(Math.hypot(x-p.x,y-p.y)>radiusPx/scene.scale.x)continue;
+      const covered=current.components.slice(i+1).some(top=>{const angle=-top.rotation*Math.PI/180,dx=x-top.position.x,dy=y-top.position.y,lx=dx*Math.cos(angle)-dy*Math.sin(angle),ly=dx*Math.sin(angle)+dy*Math.cos(angle),[w,h]=dimensions(top.type);return lx>0&&lx<w&&ly>0&&ly<h;});
+      if(!covered)candidates.push({x,y,componentId:c.id,pinId});
+    }}return nearestPin(candidates,p,radiusPx/scene.scale.x);
+  }
+  function updateHover(e:PointerEvent){
+    mouseWorld=world(e.clientX,e.clientY);hoverPin=!locked&&tool!=='pan'&&!panning&&!drag?findPin(mouseWorld,e.pointerType==='touch'?21:13):undefined;
+    tooltip.hidden=!hoverPin;if(hoverPin){tooltip.textContent=hoverPin.componentId+' · '+hoverPin.pinId+(draftPin?' — click to connect':' — click or drag to wire');const r=host.getBoundingClientRect();tooltip.style.left=Math.max(6,Math.min(host.clientWidth-270,e.clientX-r.left+15))+'px';tooltip.style.top=Math.max(6,Math.min(host.clientHeight-45,e.clientY-r.top+18))+'px';}
+    app.canvas.style.cursor=panning?'grabbing':tool==='pan'?'grab':hoverPin||draftPin||tool==='wire'?'crosshair':hitPart(mouseWorld.x,mouseWorld.y)&&!locked?'move':'default';
+  }
+  function cancelDrag(){releaseButton();if(drag){const c=current.components.find(c=>c.id===drag!.id);if(c)c.position={x:drag.x,y:drag.y};drag=undefined;scheduleDraw();}pinGesture=undefined;panning=undefined;}
+  const release=(e:PointerEvent)=>{
+    releaseButton();
+    const gesture=pinGesture;pinGesture=undefined;
+    if(gesture&&Math.hypot(e.clientX-gesture.startX,e.clientY-gesture.startY)>6&&document.elementFromPoint(e.clientX,e.clientY)===app.canvas){const target=findPin(world(e.clientX,e.clientY),e.pointerType==='touch'?21:13);if(target&&(target.componentId!==gesture.source.componentId||target.pinId!==gesture.source.pinId))pin(target.componentId,target.pinId);}
+    const d=drag;drag=undefined;panning=undefined;if(d&&(d.x!==d.nextX||d.y!==d.nextY))move(d.id,d.nextX,d.nextY);updateHover(e);scheduleDraw();
+  };
   new ResizeObserver(()=>{app.resize();scheduleDraw();}).observe(host);
-  function zoomAt(factor:number,x=host.clientWidth/2,y=host.clientHeight/2){const before=zoom;zoom=Math.max(.001,Math.min(4,zoom*factor));const ratio=zoom/before;panX=x-(x-panX)*ratio;panY=y-(y-panY)*ratio;draw();viewChanged?.(zoom);}
+  function zoomAt(factor:number,x=host.clientWidth/2,y=host.clientHeight/2){const before=zoom;zoom=Math.max(.001,Math.min(4,zoom*factor));const ratio=zoom/before;panX=x-(x-panX)*ratio;panY=y-(y-panY)*ratio;hoverPin=undefined;tooltip.hidden=true;draw();viewChanged?.(zoom);}
   app.canvas.addEventListener('wheel',e=>{e.preventDefault();const r=app.canvas.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top);},{passive:false});
   app.canvas.style.touchAction='none';
   app.canvas.addEventListener('pointerdown',e=>{
     if(e.button!==0&&e.button!==1)return;e.preventDefault();app.canvas.focus({preventScroll:true});app.canvas.setPointerCapture(e.pointerId);
-    if(tool==='pan'||e.button===1){panning={x:e.clientX,y:e.clientY,px:panX,py:panY};return;}
-    const p=world(e.clientX,e.clientY),c=hitPart(p.x,p.y);
-    if(c){
-      if(!locked){const radius=Math.max(7,8/scene.scale.x);const near=(profile.pins[c.type as keyof typeof profile.pins]??[]).find(id=>{const[x,y]=point(c,id);return Math.hypot(x-p.x,y-p.y)<=radius;});if(near){pin(c.id,near);return;}}
-      if(!locked&&tool==='select')drag={id:c.id,startX:e.clientX,startY:e.clientY,x:c.position.x,y:c.position.y,nextX:c.position.x,nextY:c.position.y,scale:scene.scale.x};
-      selectPart?.(c.id);selectWire?.(undefined);
-      if(locked&&c.type==='switch')toggleSwitch?.(c.id);if(locked&&c.type==='pir')triggerPir?.();return;
-    }
-    const distance=(a:number[],b:number[])=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p.x-a[0])*dx+(p.y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p.x-a[0]-t*dx,p.y-a[1]-t*dy);};
-    const byId=new Map(current.components.map(c=>[c.id,c]));
-    const wire=[...current.wires].reverse().find(w=>{const a=byId.get(w.from.componentId),b=byId.get(w.to.componentId);if(!a||!b)return false;const[x,y]=point(a,w.from.pinId),[tx,ty]=point(b,w.to.pinId),ground=w.from.pinId.startsWith('GND')||w.to.pinId.startsWith('GND'),route=Math.max(y,ty)+40,pts=ground?[[x,y],[x+20,y],[x+20,route],[tx+20,route],[tx+20,ty],[tx,ty]]:[[x,y],[(x+tx)/2,y],[(x+tx)/2,ty],[tx,ty]];return pts.slice(1).some((b,i)=>distance(pts[i],b)<6/scene.scale.x);});selectWire?.(wire?.id);
+    if(tool==='pan'||e.button===1){panning={x:e.clientX,y:e.clientY,px:panX,py:panY};tooltip.hidden=true;return;}
+    updateHover(e);const p=mouseWorld;
+    if(hoverPin){if(!draftPin)pinGesture={source:hoverPin,startX:e.clientX,startY:e.clientY};pin(hoverPin.componentId,hoverPin.pinId);scheduleDraw();return;}
+    if(draftPin&&!locked){wireActions?.bend({x:Math.max(-100000,Math.min(100000,snap?Math.round(p.x/10)*10:Math.round(p.x))),y:Math.max(-100000,Math.min(100000,snap?Math.round(p.y/10)*10:Math.round(p.y)))});return;}
+    const wire=[...wirePaths].reverse().find(([,path])=>wireDistance(p,path)<=7/scene.scale.x);if(wire){selectWire?.(wire[0]);return;}
+    const c=hitPart(p.x,p.y);if(c){if(!locked&&tool==='select')drag={id:c.id,startX:e.clientX,startY:e.clientY,x:c.position.x,y:c.position.y,nextX:c.position.x,nextY:c.position.y,scale:scene.scale.x};selectPart?.(c.id);selectWire?.(undefined);if(locked&&['button','button-mini'].includes(c.type)){heldButton=c.id;pressButton?.(c.id,true);}if(locked&&c.type==='switch')toggleSwitch?.(c.id);if(locked&&c.type==='pir')triggerPir?.(c.id);return;}
+    selectWire?.(undefined);
   });
-  app.canvas.addEventListener('pointermove',e=>{if(panning){panX=panning.px+e.clientX-panning.x;panY=panning.py+e.clientY-panning.y;scheduleDraw();}else if(drag){const d=drag,c=current.components.find(c=>c.id===d.id);if(!c)return;const snapTo=(n:number)=>Math.max(-100000,Math.min(100000,snap?Math.round(n/20)*20:Math.round(n)));d.nextX=snapTo(d.x+(e.clientX-d.startX)/d.scale);d.nextY=snapTo(d.y+(e.clientY-d.startY)/d.scale);c.position={x:d.nextX,y:d.nextY};scheduleDraw();}});
-  app.canvas.addEventListener('pointerup',release);app.canvas.addEventListener('pointercancel',cancelDrag);app.canvas.addEventListener('lostpointercapture',()=>{if(drag||panning)cancelDrag();});
-  window.addEventListener('blur',cancelDrag);window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelDrag();});
+  app.canvas.addEventListener('pointermove',e=>{
+    updateHover(e);
+    if(panning){panX=panning.px+e.clientX-panning.x;panY=panning.py+e.clientY-panning.y;}
+    else if(drag){const d=drag,c=current.components.find(c=>c.id===d.id);if(!c)return;const snapTo=(n:number)=>Math.max(-100000,Math.min(100000,snap?Math.round(n/20)*20:Math.round(n)));d.nextX=snapTo(d.x+(e.clientX-d.startX)/d.scale);d.nextY=snapTo(d.y+(e.clientY-d.startY)/d.scale);c.position={x:d.nextX,y:d.nextY};}
+    scheduleDraw();
+  });
+  app.canvas.addEventListener('pointerup',release);
+  app.canvas.addEventListener('pointercancel',()=>{cancelDrag();wireActions?.cancel();tooltip.hidden=true;});
+  app.canvas.addEventListener('lostpointercapture',()=>{releaseButton();if(drag||panning)cancelDrag();});
+  app.canvas.addEventListener('pointerleave',()=>{hoverPin=undefined;tooltip.hidden=true;scheduleDraw();});
+  app.canvas.addEventListener('contextmenu',e=>{if(draftPin){e.preventDefault();cancelDrag();wireActions?.cancel();}});
+  window.addEventListener('blur',()=>{cancelDrag();hoverPin=undefined;tooltip.hidden=true;wireActions?.cancel();});window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelDrag();});
 
   return {
-    update(p: Project, on: boolean, down: boolean, disabled: boolean, wireSelection?: string,values:Record<string,Record<string,number|boolean>>={},selection?:string) {
+    update(p: Project, on: boolean, down: boolean, disabled: boolean, wireSelection?: string,values:Record<string,Record<string,number|boolean|string>>={},selection?:string,drafting?:{componentId:string;pinId:string},bends:WirePoint[]=[],color='#0d9488') {
       current = structuredClone(p);
       if(drag){const c=current.components.find(c=>c.id===drag!.id);if(c)c.position={x:drag.nextX,y:drag.nextY};}
       selectedId=selection;
+      draftPin=drafting;draftBends=bends;draftColor=color;
       led = on;
       pressed = down;
       locked = disabled;
@@ -489,6 +646,8 @@ export async function createCanvas(
     },
     zoomBy:zoomAt,
     world,
+    pinScreen(id:string,pin:string){const c=current.components.find(c=>c.id===id);if(!c)return;const[x,y]=point(c,pin),r=app.canvas.getBoundingClientRect();return{x:r.left+panX+x*scene.scale.x,y:r.top+panY+y*scene.scale.y};},
+    wireScreen(id:string,t=.5){const path=wirePaths.get(id);if(!path)return;const p=path[Math.round((path.length-1)*t)],r=app.canvas.getBoundingClientRect();return{x:r.left+panX+p.x*scene.scale.x,y:r.top+panY+p.y*scene.scale.y};},
     screenPoint(id:string,localX=40,localY=40){const c=current.components.find(c=>c.id===id);if(!c)return;const a=c.rotation*Math.PI/180,r=app.canvas.getBoundingClientRect();return{x:r.left+panX+(c.position.x+localX*Math.cos(a)-localY*Math.sin(a))*scene.scale.x,y:r.top+panY+(c.position.y+localX*Math.sin(a)+localY*Math.cos(a))*scene.scale.y};},
     view(){return{zoom,panX,panY,tool,grid:showGrid,snap};},
     async exportPng(){return app.renderer.extract.base64({target:app.stage,frame:app.screen,format:'png',resolution:1});},
@@ -498,6 +657,7 @@ export async function createCanvas(
     fit(){if(!current?.components.length)return;const bounds=current.components.flatMap(c=>{const[w,h]=dimensions(c.type),a=c.rotation*Math.PI/180;return [[0,0],[w,0],[w,h],[0,h]].map(([x,y])=>[c.position.x+x*Math.cos(a)-y*Math.sin(a),c.position.y+x*Math.sin(a)+y*Math.cos(a)]);});const minX=Math.min(...bounds.map(p=>p[0]))-40,minY=Math.min(...bounds.map(p=>p[1]))-40,maxX=Math.max(...bounds.map(p=>p[0]))+40,maxY=Math.max(...bounds.map(p=>p[1]))+40;const scale=Math.min(host.clientWidth/(maxX-minX),host.clientHeight/(maxY-minY));zoom=Math.min(4,scale/Math.min(host.clientWidth/760,host.clientHeight/490));panX=-minX*scale;panY=-minY*scale;draw();viewChanged?.(zoom);},
     metrics() {
       return {
+        frontLayer:scene.children.at(-1)?.label,
         primitives: scene.children.reduce((n,c)=>n+1+(c as Container).children.length, 0),
         frameMs: frames.slice()
       };

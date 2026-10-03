@@ -1,6 +1,7 @@
 import validateShape from "./shape.generated.js";
 import profile from "../uno-profile.json" with { type: "json" };
-import {boardFor} from './boards.ts';
+import {boardFor,boards} from './boards.ts';
+import {PCB_KEY,validPcb} from './pcb.ts';
 
 export interface ValidationIssue { code: string; path: string }
 export interface ValidationResult { valid: boolean; issues: ValidationIssue[] }
@@ -51,6 +52,8 @@ export function validateProject(project: unknown): ValidationResult {
     return failure("SCHEMA_INVALID", validateShape.errors?.[0]?.instancePath ?? "");
   }
   const value = project as Project;
+  const extension=(project as {extensions?:Record<string,unknown>}).extensions?.[PCB_KEY];
+  if(extension!==undefined&&!validPcb(extension))return failure('INVALID_PCB','/extensions/'+PCB_KEY);
   if (BigInt(value.simulation.maxCycles) > BigInt(profile.maxCycles)) {
     return failure("RUN_LIMIT", "/simulation/maxCycles");
   }
@@ -61,7 +64,7 @@ export function validateProject(project: unknown): ValidationResult {
     components.set(component.id, component);
     counts.set(component.type, (counts.get(component.type) ?? 0) + 1);
   }
-  const boardCount = (counts.get("uno") ?? 0) + (counts.get("nano") ?? 0) + (counts.get("esp32") ?? 0);
+  const boardCount = Object.values(boards).reduce((n,b)=>n+(counts.get(b.component)??0),0);
   if (boardCount !== 1) {
     return failure("PROFILE_COMPONENT_COUNT", "/components");
   }
