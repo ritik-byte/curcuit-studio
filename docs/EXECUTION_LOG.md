@@ -667,3 +667,55 @@ associated screenshots. Production app is deployed locally at 127.0.0.1:8787.
   - Code-free Run, live switch toggling on canvas, motor RPM acceleration, pause/resume, coasting, and reset.
   - Battery short detection and failure diagnostic reporting.
   - All 142 Node.js unit/integration tests and workbench E2E tests passing.
+
+## 2026-10-05 — ByteLab home, brand, and guided project flow
+
+- Added original SVG ByteLab identity and the Design. Code. Test. home page, with
+  responsive project starters, six working example entry points, local recent
+  projects, getting-started guidance, troubleshooting, and shortcut hints.
+- Preserved the editor at `/#studio`, the top menus, saved-project keys, and
+  existing local build service. Home stops an active Worker and retains edits.
+- Labeled ESP32, Raspberry Pi Pico, and STM32 as layout only. AVR examples
+  explicitly require Build sketch before Run; motor and LED labs need no code.
+- Completed the missing `dcLedExample` export with a 470-ohm current-limited
+  battery/button circuit. Matched DC LED enforcement to the documented 20mA
+  ceiling and added a regression test for the example and excessive current.
+- Confirmed a failed save blocks project replacement and presents export
+  guidance. Browser history, resume, and reload preserve the workspace.
+- Verification: 144 Node tests; TypeScript and production build; Chrome 153 and
+  Edge 154 home-flow, DC circuit, and display/IDE suites. Home tested at 320,
+  390, 768, and 1440 pixels. No page errors in the recorded suites.
+- Evidence and details: `docs/BYTELAB_HOME_ACCEPTANCE.md` and
+  `docs/evidence/bytelab-e2e.json`. Deployed to the local WSL2 application.
+
+## 2026-10-05 — Compact home hero and working motor animation
+
+- Reduced hero top padding and removed illustration top padding.
+- Added an interactive motor preview using the DC circuit model, with live RPM,
+  current readings, switch control, coasting, animated current, and Pause/Play.
+- Suspended animation off-screen/when hidden and cleaned up on navigation;
+  reduced-motion visitors start paused. Workspace project state remains separate.
+- TypeScript and web build pass. Chrome/Edge animation acceptance passed with
+  no page errors, 36px desktop hero gap, and no overflow at 320–1440px widths.
+- Deployed locally. Evidence: `docs/evidence/home-animation-e2e.json`.
+
+## 2026-10-05 — Supplied green logo and unified theme
+
+- Integrated the user's ByteLab Green Circuit Logo PNG without modifying its
+  source bytes. Navigation, footer and workspace show its circuit B symbol.
+- Added a simplified SVG companion favicon, emerald/teal wordmark, and shared
+  emerald, teal, lime and light-surface theme for home and editor controls.
+- Updated selection outlines while retaining component and wire colors.
+- TypeScript and production build pass. Chrome and Edge visual checks verified
+  logo loading, responsive layouts at 320/390/768px, and white Run-button text on
+  dark emerald. Evidence: `docs/evidence/bytelab-brand-theme.json` and screenshots.
+
+## 2026-10-05 — Premium Tech logo and forest/sage theme
+
+- Replaced the active logo with the supplied Premium Tech PNG, preserved unchanged.
+- Updated header/footer marks, favicon, brand wordmark, home and workspace controls,
+  demo artwork, and selection highlights to deep forest, muted sage, and soft mint.
+- TypeScript and web build pass. Chrome/Edge checks pass for logo loading, live demo
+  interaction, workspace colors, and mobile widths 320/390/768px. White on the
+  primary forest button measures 7.81:1 contrast.
+- Deployed locally; evidence: `docs/evidence/bytelab-premium-theme.json`.

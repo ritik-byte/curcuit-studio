@@ -1,4 +1,6 @@
 import {DcCircuit,DC_MODEL_REVISION} from '../../../packages/simulation-dc/src/circuit.ts';
+import {Landing} from './landing.ts';
+import {logo,wordmark} from './brand.ts';
 import {dcMotorExample,dcLedExample} from '../../../packages/project-schema/src/dc-examples.ts';
 import {specificationFor} from '../../../packages/project-schema/src/specifications.ts';
 import {ELECTRICAL_MODEL_REVISION,temperatureTypes,temperatureRange,temperatureVoltage} from '../../../packages/project-schema/src/electrical-models.ts';
@@ -70,6 +72,8 @@ const sha=async(bytes:Uint8Array)=>Array.from(new Uint8Array(await crypto.subtle
 function download(name:string,value:unknown) {const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 function App() {
+ const [home,setHome]=createSignal(location.hash!=='#studio');
+ const [homeMessage,setHomeMessage]=createSignal('');
  const store=new ProjectStore({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
  let initial=newProject('blank'),initialError="",initialSaved=false;
  try {const latest=store.list().at(-1);if(latest){initial=latest;initialSaved=true;}} catch(e){initialError=String(e);}
@@ -80,7 +84,7 @@ function App() {
  let autosaveTimer:ReturnType<typeof setTimeout>|undefined;
  function syncHistory(){setCanUndo(history.canUndo());setCanRedo(history.canRedo());}
 
- const [project,setProject]=createSignal(initial),[saved,setSaved]=createSignal(initialSaved),[notice,setNotice]=createSignal(initialError||"Connect, code, and explore. Build the sketch to start your first simulation."),[error,setError]=createSignal(!!initialError);
+ const [project,setProject]=createSignal(initial),[saved,setSaved]=createSignal(initialSaved),[notice,setNotice]=createSignal(initialError||(isCodeFree(initial)?'Add a battery and supported DC parts, connect a complete circuit, then Run. No sketch is needed.':'Connect your circuit, edit the sketch, then Build sketch and Run.')),[error,setError]=createSignal(!!initialError);
  const [showQuickAdd,setShowQuickAdd]=createSignal(false);
  const quickAddParts=[
   {type:'breadboard',name:'Breadboard',icon:'▦'},
@@ -135,7 +139,7 @@ function App() {
  function projectForBoard(type:string){return ['mega','pico','stm32-l031'].includes(type)?newBoardProject(type as 'mega'|'pico'|'stm32-l031'):newProject(type==='uno'?'uno':type as 'nano'|'esp32');}
  function chooseBoard(type:string){
   const template=projectForBoard(type);
-  if(codeFree())change(p=>{p.board=template.board;p.firmware=template.firmware;p.components.push(template.components[0]);});
+  if(codeFree()){change(p=>{p.board=template.board;p.firmware=template.firmware;const c=template.components[0];while(p.components.some(x=>x.id===c.id))c.id+='-2';p.components.push(c);});invalidate();dirtyEditor=true;editor?.setValue(project().firmware.files[0].content);dirtyEditor=false;}
   else switchProject(template);
  }
  function addCatalogPart(part:PartDefinition){if(part.status==='planned')return;if(part.board){chooseBoard(part.type);}else add(part.type);}
@@ -168,6 +172,27 @@ function App() {
  const tell=(message:string,bad=false)=>{setNotice(message);setError(bad);};
  const report=(e:unknown)=>{const code=e instanceof Error?e.message:String(e);if(code.startsWith('MODEL_NOT_IMPLEMENTED:')){tell(code.split(':')[1]+' is available for layout editing. Remove it from this circuit to run the supported models.',true);return;}if(code.startsWith('UNSUPPORTED_SIMULATION_PIN:')){tell('This pin is available for layout editing only: '+code.split(':').slice(1).join(' ')+'. Use D2–D13 digital GPIO or analog ADC inputs.',true);return;}const [detail,id]=code.split(':');if(explain[detail]){tell((id?'Component '+id+': ':'')+explain[detail],true);return;}const io=code.match(/^UNSUPPORTED_IO_(READ|WRITE):(\d+)$/);tell(explain[code]??(io?`This sketch accesses an unsupported peripheral register (0x${Number(io[2]).toString(16)}). Supported operations are D2–D13 digital I/O, connected analog sensors, Timer0, and serial TX. PWM and other peripherals are unavailable.`:code),true);};
  function refreshLibrary(){try{setLibrary(store.list());}catch(e){report(e);}}
+ function navigateHome(show:boolean){
+   if(initializing()||building())return;
+   if(show){
+     cancelWire();setShowQuickAdd(false);
+     if(worker){destroyWorker();partial=true;setState('Stopped');setPressed(false);tell('Simulation stopped. Press Run to restart when you return to the workspace.');}
+     refreshLibrary();
+   }
+   setHome(show);setHomeMessage('');
+   if(location.hash!==(show?'#home':'#studio'))location.hash=show?'home':'studio';
+   requestAnimationFrame(()=>{if(show)document.querySelector<HTMLElement>('.bl-nav-open')?.focus({preventScroll:true});else document.querySelector<HTMLElement>('.bl-workspace-home')?.focus({preventScroll:true});});
+ }
+ function launchProject(p:Project){
+   if(locked()){setHomeMessage('Wait for the build or simulation to finish before opening another project.');return;}
+   if(project().id===p.id){navigateHome(false);return;}
+   switchProject(p);
+   if(project().id!==p.id){setHomeMessage(notice());return;}
+   setWorkspace('circuit');setPanels({parts:false,properties:false,code:false,serial:false,projects:false,output:false,help:false,info:false});
+   navigateHome(false);requestAnimationFrame(()=>fitCanvas());
+ }
+ window.addEventListener('hashchange',()=>{const show=location.hash!=='#studio';if(show===home())return;if(initializing()||building()){historyReplaceRoute();return;}navigateHome(show);});
+ function historyReplaceRoute(){window.history.replaceState(null,'',home()?'#home':'#studio');}
  function destroyWorker(){if(worker){worker.terminate();worker=undefined;workerCount--;}setInitializing(false); pendingControl=false;sent.clear();}
  function invalidate(){setError(false);setBuildState("idle");setActuators({});destroyWorker();program=undefined;setHasProgram(false);sourceHash="";firmwareHash="";setState("Created");setCycle("0");setLed(false);setPressed(false);trace.length=0;inputs.length=0;setCount(0);setSerial('');setSerialDropped(0);setLiveSensors({});setIssues([]);if(editor?.getModel())monaco.editor.setModelMarkers(editor.getModel()!,'compiler',[]);}
 
@@ -258,7 +283,7 @@ function App() {
    dirtyEditor=true;
    editor?.setValue(p.firmware.files[0].content);
    dirtyEditor=false;
-   tell(isCodeFree(p)?'Blank DC workspace: connect a battery, switch and motor, then Run. No code needed.':'Project opened. Build the sketch when you’re ready.');
+   tell(isCodeFree(p)?'DC circuit ready: press Run, then click a switch or hold a button. No code needed.':boardFor(p).runnable?'Project opened. Build the sketch, then Run.':'Layout project opened. Place and wire components; firmware execution is not available for this board.');
  }
 
  function deleteSelectedWire(){
@@ -488,6 +513,7 @@ function App() {
    }catch(e){report(e);}
 
    window.addEventListener('keydown',e=>{
+     if(home())return;
      if(e.key==='Escape'){setDraftingPin(undefined);setShowQuickAdd(false);setCanvasTool('select');document.querySelectorAll('details.menu[open]').forEach(el=>el.removeAttribute('open'));}
      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!(e.target as HTMLElement)?.closest('.monaco-editor')){e.preventDefault();void build();return;}
      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&!(e.target as HTMLElement)?.closest('.monaco-editor')){e.preventDefault();save();return;}
@@ -529,14 +555,16 @@ function App() {
  (window as any).monaco=monaco;
  (window as any).studio={get ready(){return ready;},get state(){return state();},get cycle(){return cycle();},get generation(){return generation();},get buildState(){return buildState();},get led(){return led();},get workers(){return workerCount;},get latency(){return latencies.slice();},get rendering(){return canvas?.metrics();},get view(){return canvas?.view();},get wiring(){return{source:draftingPin(),bends:structuredClone(draftBends()),selected:selectedWire()};},pinScreen(id:string,pin:string){return canvas?.pinScreen(id,pin);},wireScreen(id:string,t?:number){return canvas?.wireScreen(id,t);},get project(){return structuredClone(project());},get windows(){return windows?.geometry();},get pcb(){return pcbView?.view();},screenPoint(id:string,x?:number,y?:number){return canvas?.screenPoint(id,x,y);},padScreen(key:string){return pcbView?.padScreen(key);},get actuators(){return structuredClone(actuators());},get trace(){return structuredClone(trace);},get inputs(){return structuredClone(inputs);},get canUndo(){return canUndo();},get canRedo(){return canRedo();},setSource(c: string){editor?.setValue(c);},getSource(){return editor?.getValue()??'';}};
 
- return h('div',{class:()=>`studio-shell mode-${workspace()} ${panelClass()}`},
+ return h('div.bytelab-root',
+  ()=>home()?Landing({launch:launchProject,resume:()=>navigateHome(false),recent:library,current:project,message:()=>homeMessage()||initialError,busy:()=>initializing()||building()}):null,
+  h('div',{class:()=>`studio-shell mode-${workspace()} ${panelClass()}`,inert:home,'aria-hidden':()=>home()?'true':undefined},
   h('nav.menubar',{'aria-label':'Application menu'},
    menu('File',[['New blank circuit',()=>switchProject(newProject('blank')),locked],['New Arduino Uno project',()=>switchProject(newProject('uno')),locked],['Open project…',()=>importFile.click(),locked],['Save',()=>{save();}],['Export JSON',()=>download(project().title+'.json',project())],['Export canvas PNG',()=>{void exportCanvas();}],['Print workspace',()=>window.print()],['Export BOM CSV',()=>exportText(project().title+'.bom.csv',bomCsv(project()),'text/csv')],['Export PCB SVG',()=>{if(pcbView)exportText(project().title+'.pcb.svg',pcbView.svg(),'image/svg+xml');} ],['Projects & examples',()=>showPanel('projects')]]),
    menu('Edit',[['Undo change',undo,()=>locked()||!canUndo()],['Redo change',redo,()=>locked()||!canRedo()],['Duplicate selected',duplicatePart,locked],['Rotate selected',rotatePart,locked],['Delete selected',()=>selectedWire()?deleteSelectedWire():removePart(),locked]]),
    menu('View',[['Full canvas',()=>setPanels({parts:false,properties:false,code:false,serial:false,projects:false,output:false,help:false,info:false})],['Parts library',()=>togglePanel('parts')],['Properties panel',()=>togglePanel('properties')],['Code editor',()=>togglePanel('code')],['Sketch libraries',()=>{showPanel('code');setIdeTab('libraries');}],['Serial panel',()=>togglePanel('serial')],['Fit circuit',fitCanvas],['Zoom in',()=>zoomBy(1.2)],['Zoom out',()=>zoomBy(1/1.2)],['Toggle grid',toggleGrid],['Toggle snapping',toggleSnap],['Reset window layout',()=>windows?.reset()]]),
    menu('Circuit',[['Electrical checks',electricalCheck],['Select tool (V)',()=>setCanvasTool('select')],['Wire tool (W)',()=>setCanvasTool('wire')],['Pan tool (H)',()=>setCanvasTool('pan')],['Insert component',()=>showPanel('parts')],['Fullscreen',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void document.documentElement.requestFullscreen().catch(report);}]]),
    menu('Simulation',[['Compile sketch',()=>{void build();},()=>locked()||!canBuild()],['Start / resume',()=>{void run();},()=>!canRun()||state()==='Running'],['Pause simulation',()=>control(2),()=>state()!=='Running'],['Reset simulation',()=>control(5),()=>!worker],['Build diagnostics',()=>showPanel('output')]]),
-   menu('Help',[['Shortcuts & model limits',()=>showPanel('help')],['Photo credits',()=>{window.open('/photo-credits.html','_blank','noopener');}]])),
+   menu('Help',[['Getting started & example labs',()=>navigateHome(true),()=>initializing()||building()],['Shortcuts & model limits',()=>showPanel('help')],['Photo credits',()=>{window.open('/photo-credits.html','_blank','noopener');}]])),
    h('.tool-ribbon',h('.workspace-tabs',h('button',{'aria-pressed':()=>workspace()==='circuit',onClick:()=>setWorkspace('circuit')},'Circuit'),h('button',{'aria-pressed':()=>workspace()==='pcb',onClick:()=>{setWorkspace('pcb');setPanels(p=>({...p,parts:false,properties:false,code:false,serial:false,output:false,projects:false,help:false,info:false}));}},'PCB')),
     h('.quick-add-menu',
       h('button.btn-add-part',{onClick:()=>setShowQuickAdd(v=>!v),'aria-expanded':showQuickAdd,title:'Add component to canvas'},'+ Add Part'),
@@ -546,7 +574,7 @@ function App() {
       ):null
     ),
     h('.tool-group',...(['select','wire','pan']as const).map(value=>h('button',{class:()=>tool()===value?'active':'',onClick:()=>setCanvasTool(value),'aria-pressed':()=>tool()===value},value==='select'?'↖ Select':value==='wire'?'⌁ Wire':'✋ Pan'))),h('.tool-group',button('−',()=>zoomBy(1/1.2),()=>false,'zoom-button'),h('span.zoom-label',()=>zoomPercent()+'%'),button('+',()=>zoomBy(1.2),()=>false,'zoom-button'),button('Fit',fitCanvas)),h('.tool-group',h('label',h('input',{type:'checkbox',checked:grid,onChange:toggleGrid}),' Grid'),h('label',h('input',{type:'checkbox',checked:snap,onChange:toggleSnap}),' Snap')),h('.tool-group.panel-toggles',...(['parts','properties','code','serial','projects','output']as const).map(panel=>h('button',{'aria-pressed':()=>panels()[panel],onClick:()=>togglePanel(panel)},({parts:'Components',properties:'Properties',code:'Code',serial:'Serial',projects:'Examples',output:'Output'})[panel])))),
-  h('header',h('.brand',h('.mark','⌁'),h('div',h('strong','Circuit Studio'),h('.eyebrow','A small idea. A working circuit.'))),h('.local','Local workspace · WSL2')),
+  h('header',h('button.bl-workspace-home',{onClick:()=>navigateHome(true),disabled:()=>initializing()||building(),title:'ByteLab home — examples and user guide','aria-label':'ByteLab home'},logo(),wordmark(),h('span.bl-home-hint','/ Home')),h('.local','Design. Code. Test.')),
   h('.topbar',h('div',h('input.title',{'aria-label':'Project title',value:()=>project().title,maxLength:200,disabled:locked,onInput:(e:InputEvent)=>change(p=>p.title=(e.target as HTMLInputElement).value)}),h('.project-name',()=>saving()?'Autosaving changes…':(saved()?`Saved locally · ${(codeFree()?'No board · no code':project().board.mcu.toUpperCase())}`:'Unsaved changes · save or export to keep your work'))),
     h('.actions',button('Undo',()=>{undo();},()=>locked()||!canUndo(),'small'),button('Redo',()=>{redo();},()=>locked()||!canRedo(),'small'),button('Save project',()=>{save();},locked),button('Export project',()=>download(project().title+'.json',project())),button('Import',()=>importFile.click(),locked),button('Build sketch',()=>{void build();},()=>locked()||!canBuild(),'primary'))),
   h('main',wireToolbar,h('aside.parts-browser',h('.panel-head',h('strong','Component library'),button('Close components',()=>togglePanel('parts'),()=>false,'icon-close')),h('.part-filters',h('input',{'aria-label':'Search components',placeholder:'Search components...',value:partSearch,onInput:(e:InputEvent)=>setPartSearch((e.target as HTMLInputElement).value)}),h('select',{'aria-label':'Component category',value:partCategory,onChange:(e:Event)=>setPartCategory((e.target as HTMLSelectElement).value)},categories.map(c=>h('option',{value:c},c))),h('label',h('input',{type:'checkbox',checked:onlyRunnable,onChange:(e:Event)=>setOnlyRunnable((e.target as HTMLInputElement).checked)}),' Simulation ready only'),h('small',()=>searchParts(partSearch(),partCategory(),onlyRunnable()).length+' results')),h('.part-cards',partCards)),h('div',{class:'notice sr-only',role:'status','aria-live':'polite'},notice),
@@ -615,6 +643,6 @@ function App() {
    h('section.fidelity',button('Close help',()=>togglePanel('help'),()=>false,'small'),h('p','Keyboard: V select, W wire, H pan, F fit, R rotate, Escape cancel wiring. Mouse wheel zooms around the pointer; use Pan or middle-drag to move the canvas. Ctrl+Enter builds; Ctrl+S saves.'),h('h3','About this simulation profile'),h('p',h('strong','A bounded learning simulation. '),'Uno and Nano execute ATmega328P firmware; Mega executes ATmega2560 firmware. All run at 16 MHz. GPIO is D2–D13 on Uno/Nano or D2–D53 on Mega. ADC sensors, Timer0 and Serial0 TX are supported. The potentiometer is an ideal voltage divider. The light sensor uses a 10 kilohm divider and a declared LDR curve. PIR motion is an ideal active-HIGH input; warm-up and retrigger timing are not modeled. Buzzer activity is visual only. Runs are capped at 60 simulated seconds.'),h('p','Use the component ⓘ for specifications, wiring guidance, manufacturer links and exact model limits. Circuit → Electrical checks inspects known supply nets. LM35, TMP36 and NTC convert temperature to ADC voltages. LED current and resistor power use nominal fixed-drop and Ohm’s-law models; they do not replace general analog, thermal or power-system analysis.'),h('p','Robotics examples support a D13 servo with manual pulses, a D13 active-high relay, and an A4988 bipolar stepper with D13 STEP and D12 DIR. The driver requires verified 5 V logic, 12 V motor power, common ground and fixed mode straps. Actuator position and relay state are modeled; motor torque, inertia, current and relay load circuits are not. Servo.h and arbitrary motor libraries are not supported by this profile.'),h('p','Catalog badges distinguish simulated parts, layout-only diagrams and planned boards. ESP32, Pico, STM32, HC-SR04, DHT22 and most expanded catalog entries have no execution model yet. Repeated LEDs, series resistors, buttons, switches, PIR sensors, analog modules, buzzers, servos, relays and stepper systems have independent instance state. D0/D1 GPIO, hardware PWM, serial RX, switch bounce and general analog circuit solving are not implemented. Each LED needs its own resistor branch; analog sensor outputs need separate ADC pins. Reference photos may show a different manufacturer variant; canvas terminal diagrams are not exact physical footprints.'),h('p','Projects stay in this browser until you delete them. Builds run in the local WSL2 sandbox; scratch source is removed after each build, and in-memory firmware expires after one hour. Export a project before clearing browser storage. This is a private prototype.')),
    h('input',{type:'file',accept:'.json,application/json',hidden:true,ref:(e:HTMLInputElement)=>importFile=e,onChange:async()=>{try{const f=importFile.files?.[0];if(!f)return;if(f.size>1048576)throw new Error('PROJECT_TOO_LARGE');switchProject(parseProject(JSON.parse(await f.text())));}catch(e){report(e);}finally{importFile.value='';}}})
   )
- );
+  ));
 }
 render(()=>h(App)() as HTMLElement,document.getElementById('root')!);

@@ -1,0 +1,24 @@
+[
+  {
+    "browser": "chrome",
+    "premiumLogoLoaded": true,
+    "responsive": true,
+    "demoSwitch": true,
+    "runButton": {
+      "background": "rgb(40, 91, 75)",
+      "text": "rgb(255, 255, 255)"
+    },
+    "errors": []
+  },
+  {
+    "browser": "edge",
+    "premiumLogoLoaded": true,
+    "responsive": true,
+    "demoSwitch": true,
+    "runButton": {
+      "background": "rgb(40, 91, 75)",
+      "text": "rgb(255, 255, 255)"
+    },
+    "errors": []
+  }
+]

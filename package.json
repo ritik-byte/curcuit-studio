@@ -25,7 +25,9 @@
     "test:canvas-wiring": "node scripts/verify-canvas-wiring.mjs",
     "test:multiple-parts": "node scripts/verify-multiple-parts.mjs",
     "test:electrical-models": "node scripts/verify-electrical-models.mjs",
-    "test:displays-ide": "node scripts/verify-displays-ide.mjs"
+    "test:displays-ide": "node scripts/verify-displays-ide.mjs",
+    "test:home": "node scripts/verify-bytelab.mjs",
+    "test:dc": "node scripts/verify-dc-circuits.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0",

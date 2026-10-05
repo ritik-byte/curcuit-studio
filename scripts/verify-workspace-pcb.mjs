@@ -3,7 +3,7 @@ const results=[];
 for(const[name,executablePath]of[['Chrome','C:/Program Files/Google/Chrome/Application/chrome.exe'],['Edge','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']]){
  const browser=await chromium.launch({executablePath,headless:true});
  try{
- const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://127.0.0.1:8787');await page.waitForFunction(()=>window.studio?.ready);
+ const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://127.0.0.1:8787/#studio');await page.waitForFunction(()=>window.studio?.ready);
  const click=n=>page.getByRole('button',{name:n,exact:true}).click();const project=()=>page.evaluate(()=>window.studio.project);const pos=async id=>(await project()).components.find(c=>c.id===id).position;
  const menu=async(n,item)=>{await page.locator('.menu>summary').filter({hasText:new RegExp('^'+n+'$')}).click();await click(item);};
  assert.equal(await page.locator('.notice').evaluate(e=>getComputedStyle(e).clipPath),'inset(50%)');

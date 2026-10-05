@@ -1,0 +1,22 @@
+[
+  {
+    "browser": "chrome",
+    "logoLoaded": true,
+    "responsive": true,
+    "runButton": {
+      "background": "rgb(0, 120, 88)",
+      "text": "rgb(255, 255, 255)"
+    },
+    "errors": []
+  },
+  {
+    "browser": "edge",
+    "logoLoaded": true,
+    "responsive": true,
+    "runButton": {
+      "background": "rgb(0, 120, 88)",
+      "text": "rgb(255, 255, 255)"
+    },
+    "errors": []
+  }
+]

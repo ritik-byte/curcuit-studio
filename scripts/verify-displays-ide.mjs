@@ -2,7 +2,7 @@ import{chromium}from'playwright-core';import assert from'node:assert/strict';imp
 const results=[];
 for(const[name,executablePath]of[['Chrome','C:/Program Files/Google/Chrome/Application/chrome.exe'],['Edge','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']]){
  const browser=await chromium.launch({executablePath,headless:true});
- try{const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://127.0.0.1:8787');await page.waitForFunction(()=>window.studio?.ready);
+ try{const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://127.0.0.1:8787/#studio');await page.waitForFunction(()=>window.studio?.ready);
  const click=n=>page.getByRole('button',{name:n,exact:true}).click();
  const buildRun=async()=>{await click('Build sketch');await page.waitForFunction(()=>!['idle','queued','running'].includes(window.studio.buildState),{},{timeout:70000});assert.equal(await page.evaluate(()=>window.studio.buildState),'succeeded',await page.getByRole('status').innerText());assert.equal(await page.getByRole('button',{name:'Project status',exact:true}).innerText(),'Build ready');await click('Run');await page.waitForFunction(()=>['Running','Failed'].includes(window.studio.state));assert.equal(await page.evaluate(()=>window.studio.state),'Running',await page.getByRole('status').innerText());};
  const stop=async()=>{await click('Stop');await page.waitForFunction(()=>window.studio.state==='Stopped'&&window.studio.workers===0);};

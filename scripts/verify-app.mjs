@@ -7,7 +7,7 @@ for(const [name,executablePath] of [['Chrome','C:/Program Files/Google/Chrome/Ap
  const browser=await chromium.launch({executablePath,headless:true,chromiumSandbox:true});
  try {
   const page=await browser.newPage({viewport:{width:1440,height:1100}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-  await page.goto('http://127.0.0.1:8787');
+  await page.goto('http://127.0.0.1:8787/#studio');
   await page.waitForFunction(()=>window.studio?.ready,{},{timeout:30000});
   await prepareWorkbench(page);
   while(await page.evaluate(()=>window.studio.rendering.primitives)<100)await page.getByRole('button',{name:'Connect',exact:true}).click();

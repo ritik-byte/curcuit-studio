@@ -116,7 +116,7 @@ export class DcCircuit {
    if(b.type==='led'){
     const on=voltageV>b.forwardV!,current=on?(voltageV-b.forwardV!)/b.resistance:0;
     const currentMa=current*1000;
-    if(currentMa>30)throw new Error('LED_OVERCURRENT:'+b.id);
+    if(currentMa>20+1e-9)throw new Error('LED_OVERCURRENT:'+b.id);
     const brightness=on?Math.min(1,Math.max(0.1,currentMa/20)):0;
     return{id:b.id,voltageV,currentMa,lit:on?1:0,brightness};
    }

@@ -3,7 +3,7 @@ const results=[];
 for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/Application/chrome.exe'],['Edge','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']]){
  const browser=await chromium.launch({executablePath,headless:true});
  try{const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];let builds=0;page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/builds'))builds++;});
- await page.goto('http://127.0.0.1:8787');await page.waitForFunction(()=>window.studio?.ready);
+ await page.goto('http://127.0.0.1:8787/#studio');await page.waitForFunction(()=>window.studio?.ready);
  const click=n=>page.getByRole('button',{name:n,exact:true}).click();
  const full=async()=>{await page.locator('.menu>summary').filter({hasText:/^View$/}).click();await click('Full canvas');};
  const example=async n=>{await click('Examples');await click(n);};

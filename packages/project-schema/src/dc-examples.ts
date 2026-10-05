@@ -11,3 +11,20 @@ export function dcMotorExample():Project {
  ];
  return parseProject(p);
 }
+
+export function dcLedExample():Project {
+ const p=newProject('blank');p.title='Battery, button and LED';
+ p.components=[
+  {id:'battery',type:'battery9v',modelVersion:'1.0.0',position:{x:80,y:150},rotation:0,properties:{}},
+  {id:'button',type:'button',modelVersion:'1.0.0',position:{x:330,y:100},rotation:0,properties:{}},
+  {id:'resistor',type:'resistor',modelVersion:'1.0.0',position:{x:530,y:100},rotation:0,properties:{resistanceOhms:470,powerWatts:0.25}},
+  {id:'led',type:'led',modelVersion:'1.0.0',position:{x:730,y:150},rotation:0,properties:{color:'red'}},
+ ];
+ p.wires=[
+  {id:'positive',from:{componentId:'battery',pinId:'+'},to:{componentId:'button',pinId:'1'},color:'#dc2626'},
+  {id:'button-out',from:{componentId:'button',pinId:'2'},to:{componentId:'resistor',pinId:'1'},color:'#dc2626'},
+  {id:'resistor-out',from:{componentId:'resistor',pinId:'2'},to:{componentId:'led',pinId:'A'},color:'#0d9488'},
+  {id:'return',from:{componentId:'led',pinId:'K'},to:{componentId:'battery',pinId:'-'},color:'#334155',points:[{x:910,y:195},{x:910,y:350},{x:280,y:350},{x:280,y:185}]},
+ ];
+ return parseProject(p);
+}

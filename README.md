@@ -1,4 +1,9 @@
-# Circuit Studio
+# ByteLab — Design. Code. Test.
+
+ByteLab is a virtual engineering lab for designing circuits, writing firmware,
+and testing electronic and embedded systems in one interactive workspace.
+The home page includes project starters, complete example labs, a user guide,
+keyboard shortcuts, and projects saved in this browser.
 
 A working private electronics prototype for local WSL2. Edit an Arduino sketch,
 connect an Uno, Nano or Mega with supported digital parts, powered analog sensors and robotics parts,
@@ -23,8 +28,10 @@ background while the app runs. To stop it:
 npm.cmd stop
 ```
 
-1. Select **Build sketch**, then **Run**.
-2. Hold the button, or focus it and hold Space, to light the LED.
+1. On the home page, choose **Create a blank circuit**, an Arduino board, or an example lab.
+   A blank circuit has no board, parts, wires, or code. The Arduino starters contain just the selected board.
+2. For a first experiment, open the motor lab, select **Run**, then click the switch.
+   It runs without a sketch. Arduino examples include code: select **Build sketch**, then **Run**.
 3. Pause/resume, stop, or reset to cycle zero. Stop releases the simulation Worker;
    another Run creates a new run. Reset within a run increments its generation.
 4. Drag or rotate parts, select two pins to wire them, or use the keyboard-accessible
@@ -32,6 +39,16 @@ npm.cmd stop
 5. Save projects in this browser, or export/import JSON files. Incomplete circuits
    can be saved; invalid wiring prevents Run. Export a trace to retain exact cycles,
    input boundaries, versions, hashes, and the immutable run project.
+
+Select **ByteLab / Home** to return to examples and the guide. Returning home stops
+the running simulation and preserves the project. **Open workspace** resumes editing.
+The direct workspace address is **http://127.0.0.1:8787/#studio**.
+ESP32, Raspberry Pi Pico, and STM32 starters currently support layout only;
+their firmware cannot execute yet. Component information describes each model's limits.
+
+The supplied [ByteLab logo](apps/web/assets/bytelab-premium-logo.png), its
+[brand notes](apps/web/brand/README.md), and
+[home-page acceptance notes](docs/BYTELAB_HOME_ACCEPTANCE.md) are included in the repository.
 
 The **Examples** panel contains **New blink project** and the wired sensor and
 robotics projects. Source changes require

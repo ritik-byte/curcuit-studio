@@ -191,13 +191,13 @@ export async function createCanvas(
       if(w.id===selectedWireId)stroke(path,0x38bdf8,width+5/scale,.65);
       stroke(path,0x142833,width+2,.24,1.8);stroke(path,0x142833,width+1);stroke(path,color,width);stroke(path,0xffffff,width*.26,.32,-.5);
       for(const p of [path[0],path.at(-1)!])cableLayer.addChild(new Graphics().circle(p.x,p.y,3.3).fill(0x142833).circle(p.x,p.y,2.2).fill(color).circle(p.x-.5,p.y-.7,.7).fill(0xffffff));
-      if(w.id===selectedWireId)for(const p of w.points??[])cableLayer.addChild(new Graphics().circle(p.x,p.y,4/scale).fill(0xffffff).stroke({color:0x0284c7,width:1.5/scale}));
+      if(w.id===selectedWireId)for(const p of w.points??[])cableLayer.addChild(new Graphics().circle(p.x,p.y,4/scale).fill(0xffffff).stroke({color:0x285b4b,width:1.5/scale}));
     }
     if(draftPin){
       const c=byId.get(draftPin.componentId);if(c){const[x,y]=point(c,draftPin.pinId),target=hoverPin??mouseWorld,path=wirePath({x,y},target,draftBends),color=Number.parseInt(draftColor.slice(1),16);
         stroke(path,0x142833,Math.max(4,3/scale),.45);stroke(path,color,Math.max(2.8,2/scale),.95);
-        cableLayer.addChild(new Graphics().circle(x,y,9/scale).stroke({color:0x2563eb,width:2/scale}));
-        for(const p of draftBends)cableLayer.addChild(new Graphics().circle(p.x,p.y,3/scale).fill(0xffffff).stroke({color:0x2563eb,width:1.5/scale}));
+        cableLayer.addChild(new Graphics().circle(x,y,9/scale).stroke({color:0x285b4b,width:2/scale}));
+        for(const p of draftBends)cableLayer.addChild(new Graphics().circle(p.x,p.y,3/scale).fill(0xffffff).stroke({color:0x285b4b,width:1.5/scale}));
       }
     }
     if(hoverPin&&!locked){
@@ -221,7 +221,7 @@ export async function createCanvas(
       scene.addChild(box);
 
       const [w,h] = dimensions(c.type);
-      if(c.id===selectedId)box.addChild(new Graphics().roundRect(-5,-5,w+10,h+10,10).fill({color:0x3b82f6,alpha:.1}).stroke({color:0x2563eb,width:2}));
+      if(c.id===selectedId)box.addChild(new Graphics().roundRect(-5,-5,w+10,h+10,10).fill({color:0x739e7c,alpha:.1}).stroke({color:0x285b4b,width:2}));
 
       // Background PCB / Body
       let pcbColor = c.type === 'breadboard' ? 0xfbfbfe : legacyParts.has(c.type)?0xffffff:0x193b45;

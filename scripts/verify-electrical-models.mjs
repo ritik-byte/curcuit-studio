@@ -8,7 +8,7 @@ for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/App
  const browser=await chromium.launch({executablePath,headless:true});
  try{
   const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
-  await page.goto('http://127.0.0.1:8787');await page.waitForFunction(()=>window.studio?.ready);
+  await page.goto('http://127.0.0.1:8787/#studio');await page.waitForFunction(()=>window.studio?.ready);
   const click=n=>page.getByRole('button',{name:n,exact:true}).click();
   const full=async()=>{await page.locator('.menu>summary').filter({hasText:/^View$/}).click();await click('Full canvas');};
   const checks=async()=>{await page.locator('.menu>summary').filter({hasText:/^Circuit$/}).click();await click('Electrical checks');return page.locator('.info-content').innerText();};

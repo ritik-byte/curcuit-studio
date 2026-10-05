@@ -1,0 +1,31 @@
+{
+  "recordedAt": "2026-10-05T12:49:46.011Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "heroGap": 36,
+      "liveReadings": true,
+      "switchAndCoasting": true,
+      "pause": true,
+      "offscreenSuspension": true,
+      "reducedMotion": true,
+      "keyboard": true,
+      "cleanup": true,
+      "responsive": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "heroGap": 36,
+      "liveReadings": true,
+      "switchAndCoasting": true,
+      "pause": true,
+      "offscreenSuspension": true,
+      "reducedMotion": true,
+      "keyboard": true,
+      "cleanup": true,
+      "responsive": true,
+      "errors": []
+    }
+  ]
+}

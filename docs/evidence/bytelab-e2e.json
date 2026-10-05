@@ -1,0 +1,45 @@
+{
+  "recordedAt": "2026-10-05T12:30:41.538Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "brand": true,
+      "blankAndBoardStarters": 7,
+      "exampleLaunches": 6,
+      "motorAndLedRunWithoutCode": true,
+      "avrBuildAndRun": true,
+      "homeStopsWorker": true,
+      "localResumeAndReload": true,
+      "saveFailurePreservesWork": true,
+      "responsiveWidths": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "historyNavigation": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.53",
+      "brand": true,
+      "blankAndBoardStarters": 7,
+      "exampleLaunches": 6,
+      "motorAndLedRunWithoutCode": true,
+      "avrBuildAndRun": true,
+      "homeStopsWorker": true,
+      "localResumeAndReload": true,
+      "saveFailurePreservesWork": true,
+      "responsiveWidths": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "historyNavigation": true,
+      "errors": []
+    }
+  ]
+}

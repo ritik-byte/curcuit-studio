@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
 import {DcCircuit,MOTOR} from '../../../packages/simulation-dc/src/circuit.ts';
 import {createDcRuntime} from '../../../packages/simulation-dc/src/runtime.ts';
-import {dcMotorExample} from '../../../packages/project-schema/src/dc-examples.ts';
+import {dcMotorExample,dcLedExample} from '../../../packages/project-schema/src/dc-examples.ts';
 import {newProject,parseProject,ProjectStore} from '../../../packages/project-schema/src/storage.ts';
 const wasm=await readFile(new URL('../../../engines/simulation-rust/target/wasm32-unknown-unknown/release/circuit_sim_core.wasm',import.meta.url));
 test('Blank has no board, components, wires or source; Uno is an explicit separate template',()=>{
@@ -33,7 +33,7 @@ test('shorts, unsupported parts, extra batteries and resistor overheating are ex
  const unsupp=dcMotorExample();unsupp.components.push({id:'us',type:'ultrasonic',modelVersion:'1.0.0',rotation:0,position:{x:0,y:0},properties:{}});assert.throws(()=>new DcCircuit(unsupp),/DC_MODEL_UNAVAILABLE/);
  const hot=dcMotorExample();hot.components.find(c=>c.id==='motor')!.type='resistor';hot.components.find(c=>c.id==='motor')!.properties={resistanceOhms:100};for(const w of hot.wires)for(const e of [w.from,w.to])if(e.componentId==='motor')e.pinId=e.pinId==='+'?'1':'2';hot.components.find(c=>c.id==='switch')!.properties.closed=true;assert.throws(()=>new DcCircuit(hot).step(0),/RESISTOR_POWER/);
 });
-test('LED and buzzer simulate in DC mode without a program; switch illuminates LED',()=>{
+test('LED simulates in DC mode without a program; switch illuminates LED',()=>{
  const p=dcMotorExample();
  // Replace motor with a 330 ohm resistor and yellow LED
  p.components=p.components.filter(c=>c.id!=='motor');
@@ -57,6 +57,15 @@ test('LED and buzzer simulate in DC mode without a program; switch illuminates L
  // 9V supply, ~2.1V Vf, 330 + 15 = 345 ohms -> ~20 mA
  assert.ok(on.currentMa>15 && on.currentMa<25);
  assert.ok(on.brightness!>0.5);
+});
+test('home LED lab has safe current, momentary release, and the stated 20 mA ceiling',()=>{
+ const p=dcLedExample(),c=new DcCircuit(p);
+ assert.equal(c.step(0).find(v=>v.id==='led')!.lit,0);
+ c.contact('button',true);const on=c.step(0).find(v=>v.id==='led')!;
+ assert.equal(on.lit,1);assert.ok(Math.abs(on.currentMa-7000/485)<1e-6);
+ c.contact('button',false);assert.equal(c.step(0).find(v=>v.id==='led')!.lit,0);
+ const hot=dcLedExample();hot.components.find(v=>v.id==='resistor')!.properties.resistanceOhms=330;
+ const unsafe=new DcCircuit(hot);unsafe.contact('button',true);assert.throws(()=>unsafe.step(0),/LED_OVERCURRENT:led/);
 });
 test('code-free runtime schedules switches, pauses, resets and replays without a program',async()=>{
  const run=async(batch:bigint)=>{const r=await createDcRuntime(wasm,160000000n,dcMotorExample());r.command(1n,1);r.input(1n,160000n,true,'switch');r.input(2n,8000000n,false,'switch');const e=[];

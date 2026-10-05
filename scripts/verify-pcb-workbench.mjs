@@ -13,7 +13,7 @@ for (const [name, executablePath] of [
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
 
-    await page.goto('http://127.0.0.1:8787');
+    await page.goto('http://127.0.0.1:8787/#studio');
     await page.waitForFunction(() => window.studio?.ready, {}, {timeout: 30000});
 
     const click = n => page.getByRole('button', {name: n, exact: true}).click();

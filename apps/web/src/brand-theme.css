@@ -1,0 +1,44 @@
+/* ByteLab: forest, sage and mint from the supplied Premium Tech mark. */
+:root{--byte-ink:#102d29;--byte-forest:#285b4b;--byte-pine:#346958;--byte-mint:#acd6b5;--byte-border:#d9e5dc;--byte-muted:#576e62;--byte-wash:#f4f8f4;--byte-selected:#e3eee5}
+.bl-logo{position:relative;overflow:hidden;isolation:isolate;width:39px;height:39px;display:inline-block;vertical-align:middle;flex-shrink:0}
+.bl-logo img{position:absolute;width:209%;height:auto;max-width:none;left:-58.333%;top:-30.833%;mix-blend-mode:multiply;pointer-events:none}
+.bl-brand-name{font-weight:750;letter-spacing:-1px;color:var(--byte-ink);white-space:nowrap}.bl-brand-name>span{color:#527c63}
+.bl-home{--bl-ink:var(--byte-ink);--bl-muted:var(--byte-muted);--bl-rule:var(--byte-border);background:#f8faf7}
+.bl-nav{background:#fff;border-color:var(--byte-border)}.bl-wordmark{gap:8px;font-size:27px}.bl-content{background:transparent}
+.bl-home .bl-primary{background:linear-gradient(115deg,#285b4b,#203f36);border-color:#305f4d;box-shadow:0 4px 10px #285b4b18;color:white}
+.bl-home .bl-primary:hover:not(:disabled){background:#1e453a;border-color:#1e453a;box-shadow:0 5px 14px #285b4b25}
+.bl-home h1 span{color:#527c63}.bl-home .bl-eyebrow{color:#526b5b}.bl-home :is(button,a,summary):focus-visible{outline-color:#285b4b}
+.bl-home .bl-nav-open{color:#365f4c;border-color:#b7cebc;background:#f7faf6}.bl-home .bl-nav-open:hover{background:#e9f1e8;border-color:#7d9f86}
+.bl-home .bl-starter{background:white;border-color:var(--byte-border);box-shadow:0 2px 8px #073d2f04}.bl-home .bl-starter:hover{background:#f0f6ef;border-color:#8aaa90}
+.bl-home .bl-starter-link,.bl-home .bl-lab-next button,.bl-home .bl-text-button{color:#305f4d}.bl-starter-symbol{color:#547e64}
+.bl-board-symbol{background:#e2eddf;border-color:#62866b}.bl-board-symbol:before,.bl-board-symbol:after{border-color:#62866b}.bl-board-symbol i{background:#62866b}
+.bl-filters button[aria-pressed=true]{background:#305f4d;border-color:#305f4d;color:white}.bl-home .bl-lab-category{color:#305f4d}
+.bl-preview-title{background:#fff;border-color:#bfd2c3}.bl-live-dot{background:#739e7c;box-shadow:0 0 0 3px #739e7c18}
+.bl-demo-dashboard{background:#f0f6ee;border-color:#bfd2c3}.bl-demo-readings>div{border-color:#d3e1d2}.bl-demo-readings strong{color:#2d5140}
+.bl-demo-power[aria-pressed=true] i{background:#285b4b}.bl-demo-readings span,.bl-demo-readings small,.bl-demo-state{color:#526d5c}
+.bl-preview-footer{border-color:#bfd2c3;box-shadow:0 15px 30px -25px #285b4b70}.bl-home .bl-preview-open{color:#365f4c;background:#e5eee0}.bl-home .bl-preview-open:hover{background:#d5e3d1}
+.bl-lab-art{background:#eaf1e6}.bl-art-led,.bl-art-temperature{background:#f0f3e9}.bl-art-lcd,.bl-art-mega{background:#e7eee6}
+.bl-mini-motor{background:#d5e2d3;border-color:#8aa38b}.bl-rotor{color:#486d56}.bl-mini-label{color:#58735d}
+.bl-mini-lcd{border-color:#365e49;background:#c2d8af;color:#2d4532;box-shadow:0 3px 0 #2d5140}
+.bl-endnote{background:linear-gradient(110deg,#e9f1e5,#f1f4e9);border:1px solid #d9e4d2;position:relative}.bl-endnote:before{content:'';position:absolute;left:0;top:22px;bottom:22px;width:3px;background:linear-gradient(#acd6b5,#658d74);border-radius:3px}
+.bl-footer-brand .bl-brand-name{font-size:18px;letter-spacing:-.6px}.bl-footer-brand>.bl-tagline{margin-left:9px;font-size:11px;color:var(--byte-muted)}
+.bl-footer-brand .bl-brand-name>span{font:inherit;letter-spacing:inherit;margin:0;color:var(--byte-forest)}
+/* Editor chrome shares the brand while error/warning and component colors keep their meanings. */
+.studio-shell{--accent:var(--byte-forest);--border:var(--byte-border);color:var(--byte-ink);background:var(--byte-wash)}
+.studio-shell>header{background:#fff;border-bottom:1px solid #e3ebe1}.studio-shell .bl-workspace-home{color:var(--byte-ink)}.bl-workspace-home .bl-logo{width:24px;height:24px}.bl-workspace-home .bl-brand-name{font-size:14px;letter-spacing:-.4px}
+.studio-shell :is(.menubar,.tool-ribbon,.canvas-foot,.panel-head){background:#f5f8f3;border-color:var(--byte-border)}
+.studio-shell>.topbar{border-color:var(--byte-border)}.studio-shell :is(button,input,select){border-color:#cbdacb;color:var(--byte-ink)}
+.studio-shell button:hover:not(:disabled){background:#eaf1e5;border-color:#90ad94}.studio-shell button.primary{background:var(--byte-forest);border-color:var(--byte-forest);color:white}.studio-shell button.primary:hover:not(:disabled){background:#214536;border-color:#214536}
+.studio-shell .btn-add-part{background:#285b4b;color:white;border-color:#285b4b}.studio-shell .btn-add-part:hover:not(:disabled){background:#214536;color:white}
+.studio-shell .workspace-tabs button[aria-pressed=true]{background:#285b4b;border-color:#285b4b;color:white}
+.studio-shell .tool-group button:is(.active,[aria-pressed=true]){background:var(--byte-selected);color:#345c45;border-color:#a1bba0}
+.studio-shell .menu summary{color:#385443}.studio-shell .menu[open] summary,.studio-shell .menu summary:hover,.studio-shell .menu-dropdown button:hover:not(:disabled){background:#e5eee0;color:#345c45}
+.studio-shell :is(button,input,select,summary):focus-visible{outline:2px solid #285b4b;outline-offset:2px}.studio-shell input{accent-color:#285b4b}
+.studio-shell :is(.floating-window,.wire-toolbar){border-color:#cbdcca;box-shadow:0 8px 30px #063c2920}
+.studio-shell .badge{background:#eef4e9;border-color:#d9e5d3;color:#52705a}.studio-shell .controls{background:#f7faf5;border-color:var(--byte-border)}
+.studio-shell .state{background:#e8f0e1;color:#3f634a;border-color:#d3e0ca}.studio-shell .hold{background:#edf3e7;color:#476b4f;border-color:#b2c8ac}.studio-shell .hold[aria-pressed=true]{background:#305f4d;color:white}
+.studio-shell .status-info.error{color:#a82d1b;background:#fff0e9;border-color:#e4aa99}.studio-shell button.danger{color:#a82d1b}
+.studio-shell :is(.info-button,.actuator-reading,.photo-credit,.specification-content a){color:#305f4d}.studio-shell .info-button:hover{background:#e3eee5}
+.studio-shell .specification-content{color:#3e5745}.studio-shell .specification-content :is(th,td){border-color:#d9e5dc}.studio-shell .part-card{border-color:#e0e8da}.studio-shell .part-card-copy p,.studio-shell .part-filters small{color:#5b6e5c}
+.studio-shell .part-photo{background:#f7faf5;border-color:#e5ece0}.studio-shell .serial{background:#142e26;color:#c4dbc5}.studio-shell .editor-foot{background:#f5f8f3;border-color:#d9e5dc}.studio-shell .wire-toolbar{background:#fffffff5}
+@media(max-width:600px){.bl-wordmark{font-size:24px;gap:5px}.bl-nav .bl-logo{width:34px;height:34px}.bl-home .bl-button.bl-nav-open{font-size:11px}}

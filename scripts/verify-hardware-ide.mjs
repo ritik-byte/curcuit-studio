@@ -9,7 +9,7 @@ for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/App
  try{
   const page=await browser.newPage({viewport:{width:1440,height:1200}}),errors=[],targets=[];
   page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>{if(r.url().endsWith('/api/builds')&&r.method()==='POST')targets.push(r.postDataJSON().target);});
-  await page.goto('http://127.0.0.1:8787');await page.waitForFunction(()=>window.studio?.ready);
+  await page.goto('http://127.0.0.1:8787/#studio');await page.waitForFunction(()=>window.studio?.ready);
   await prepareWorkbench(page);
   const click=label=>/example|^New /.test(label)?openExample(page,label):page.getByRole('button',{name:label,exact:true}).click();
   const build=async()=>{await click('Build sketch');await page.waitForFunction(()=>!['idle','queued','running'].includes(window.studio.buildState),{},{timeout:70000});assert.equal(await page.evaluate(()=>window.studio.buildState),'succeeded',await page.getByRole('status').innerText());};

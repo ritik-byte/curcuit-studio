@@ -9,7 +9,7 @@ const report={recordedAt:new Date().toISOString(),results:[]};let expected;
 for(const [name,executablePath] of [['Chrome','C:/Program Files/Google/Chrome/Application/chrome.exe'],['Edge','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']]) {
  const browser=await chromium.launch({executablePath,headless:true,chromiumSandbox:true});
  try {
-  const page=await browser.newPage();await page.goto('http://127.0.0.1:8787');
+  const page=await browser.newPage();await page.goto('http://127.0.0.1:8787/#studio');
   const result=await page.evaluate(async({project,blink,button})=>{
    async function run(program,mode) {
     const w=new Worker('/simulation.js',{type:'module'});let trace=[],inputs=[],started=0,backpressureCycle,held=false,control=1;
