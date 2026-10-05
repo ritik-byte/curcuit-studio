@@ -188,9 +188,9 @@ test("Sensor expansion: ultrasonic, potentiometer, photoresistor, dht22 valid wi
   assert.equal(result.valid, true, JSON.stringify(result.issues));
 });
 
-test("Scratch project: newProject('blank') creates valid standalone Uno project", async () => {
+test("Scratch project: newProject('uno') creates valid standalone Uno project", async () => {
   const { newProject } = await import("../src/storage.ts");
-  const blank = newProject("blank");
+  const blank = newProject("uno");
   assert.equal(blank.components.length, 1);
   assert.equal(blank.components[0].type, "uno");
   assert.equal(blank.wires.length, 0);

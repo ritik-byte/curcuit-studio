@@ -1,9 +1,10 @@
+import {temperatureTypes,ledBranch,ledForwardVoltage} from '../../../packages/project-schema/src/electrical-models.ts';
 import {boardFor} from '../../../packages/project-schema/src/boards.ts';
 import {parseProject,type Project} from '../../../packages/project-schema/src/storage.ts';
-export type OutputPlan={id:string;type:'led'|'buzzer'|'servo'|'relay'|'stepper'|'rgb-led'|'seven-segment';pin:string;channel?:number;activeLow?:boolean;direction?:string;divisor?:number;enabled?:boolean};
+export type OutputPlan={id:string;type:'led'|'buzzer'|'servo'|'relay'|'stepper'|'rgb-led'|'seven-segment';pin:string;channel?:number;electrical?:{currentMa:number;resistors:{id:string;powerW:number}[]};activeLow?:boolean;direction?:string;divisor?:number;enabled?:boolean};
 export type InputPlan={id:string;pin:string;mode:number;initial:boolean};
 export type DisplayPlan={id:string;columns:number;rows:number;rs:string;enable:string;data:string[];backlight:boolean};
-export interface HardwarePlan {project:Project;displays:DisplayPlan[];outputs:OutputPlan[];inputs:InputPlan[];analog:{id:string;kind:number;channel:number;value:number;supply:number}[]}
+export interface HardwarePlan {project:Project;displays:DisplayPlan[];outputs:OutputPlan[];inputs:InputPlan[];analog:{id:string;kind:number;channel:number;value:number;supply:number;temperatureType?:string}[]}
 class Nets {
  parent=new Map<string,string>();
  find(key:string):string {let root=key;while(this.parent.has(root))root=this.parent.get(root)!;while(this.parent.has(key)){const next=this.parent.get(key)!;this.parent.set(key,root);key=next;}return root;}
@@ -14,9 +15,9 @@ class Nets {
 // This validates bounded digital/module topologies, not a general analog solver.
 export function configureHardware(raw:unknown):HardwarePlan {
  const project=parseProject(raw),board=boardFor(project);
- if(!board.runnable)throw new Error('BOARD_ENGINE_UNAVAILABLE:'+board.name);
+ if(board.engine!=='avr8js')throw new Error('BOARD_ENGINE_UNAVAILABLE:'+board.name);
  const components=new Map(project.components.map(c=>[c.id,c])),nets=new Nets(),accepted=new Nets();
- const supported=new Set(['uno','nano','mega','led','resistor','button','switch','pir','potentiometer','photoresistor','buzzer','servo','relay','a4988','stepper','supply12','text','breadboard','lcd1602','lcd2004','rgb-led','seven-segment','battery9v','button-mini','slide-pot']);
+ const supported=new Set(['uno','nano','mega','led','resistor','button','switch','pir','potentiometer','photoresistor','buzzer','servo','relay','a4988','stepper','supply12','text','breadboard','lcd1602','lcd2004','rgb-led','seven-segment','battery9v','button-mini','slide-pot',...temperatureTypes]);
  for(const c of project.components)if(!supported.has(c.type))throw new Error('MODEL_NOT_IMPLEMENTED:'+c.type);
  const mcu=project.components.find(c=>c.type===board.component)!;
  const key=(id:string,pin:string)=>id+':'+pin;
@@ -58,6 +59,13 @@ export function configureHardware(raw:unknown):HardwarePlan {
    const e=edges[0];allow(t,e.a);path.push(e);t=e.b;
   }
  }
+ function electrical(chain:{id:string}[],forwardV:number,id:string){
+  const resistance=chain.reduce((n,r)=>n+Number(components.get(r.id)!.properties.resistanceOhms),0);
+  const {currentMa}=ledBranch(resistance,forwardV);
+  if(currentMa>20+1e-9)throw new Error('LED_OVERCURRENT:'+id);
+  const resistors=chain.map(r=>{const c=components.get(r.id)!,powerW=(currentMa/1000)**2*Number(c.properties.resistanceOhms);if(powerW>Number(c.properties.powerWatts??0.25))throw new Error('RESISTOR_POWER:'+c.id);return{id:r.id,powerW};});
+  return{currentMa,resistors};
+ }
  const drivers=new Map<string,string>();
  function claim(t:string,id:string,code:string){const root=nets.find(t);if(drivers.has(root))throw new Error(code);drivers.set(root,id);}
  const usedMotors=new Set<string>(),usedSupplies=new Set<string>();
@@ -66,10 +74,11 @@ export function configureHardware(raw:unknown):HardwarePlan {
    const a=endPath(t('A')),k=endPath(t('K')),chain=[...a.path,...k.path];
    if(!chain.length)throw new Error('RESISTOR_BYPASSED');
    if(chain.some(r=>used.has(r.id)))throw new Error('UNSUPPORTED_TOPOLOGY');chain.forEach(r=>used.add(r.id));
+   const e=electrical(chain,ledForwardVoltage(String(c.properties.color??'red')),c.id);
    const ap=gpio.find(p=>a.end===key(mcu.id,p)),kp=gpio.find(p=>k.end===key(mcu.id,p));
-   if(ap&&k.end===ground)outputs.push({id:c.id,type:'led',pin:ap});
-   else if(a.end===vcc&&kp)outputs.push({id:c.id,type:'led',pin:kp,activeLow:true});
-   else if(a.end===vcc&&k.end===ground)outputs.push({id:c.id,type:'led',pin:'5V'});
+   if(ap&&k.end===ground)outputs.push({id:c.id,type:'led',pin:ap,electrical:e});
+   else if(a.end===vcc&&kp)outputs.push({id:c.id,type:'led',pin:kp,activeLow:true,electrical:e});
+   else if(a.end===vcc&&k.end===ground)outputs.push({id:c.id,type:'led',pin:'5V',electrical:e});
    else if(a.end===ground||k.end===vcc)throw new Error('REVERSED_LED');
    else throw new Error('UNSUPPORTED_TOPOLOGY');
   }else if(c.type==='battery9v'){
@@ -88,13 +97,18 @@ export function configureHardware(raw:unknown):HardwarePlan {
     const a=endPath(t(pin));if(!a.path.length)throw new Error('RESISTOR_BYPASSED');
     if(a.path.some(r=>used.has(r.id)))throw new Error('UNSUPPORTED_TOPOLOGY');a.path.forEach(r=>used.add(r.id));
     const gpioPin=gpio.find(p=>a.end===key(mcu.id,p));if(!gpioPin)throw new Error('SEGMENT_WIRING');
-    outputs.push({id:c.id,type:c.type,pin:gpioPin,channel});
+    outputs.push({id:c.id,type:c.type,pin:gpioPin,channel,electrical:electrical(a.path,c.type==='rgb-led'?ledForwardVoltage(['red','green','blue'][channel]):2,c.id)});
    }
   }else if(['button','button-mini','switch'].includes(c.type)){
    const [signal,gnd]=same(t('1'),ground)?[t('2'),t('1')]:[t('1'),t('2')];allow(gnd,ground,'FLOATING_BUTTON');const pin=digital(signal,'FLOATING_BUTTON');
    inputs.push({id:c.id,pin,mode:0,initial:c.type==='switch'&&c.properties.closed===true});
   }else if(c.type==='pir'){
    power(c.id);const pin=digital(t('OUT'),'FLOATING_BUTTON');claim(t('OUT'),c.id,'INPUT_MODEL_CONFLICT');inputs.push({id:c.id,pin,mode:1,initial:c.properties.motion===true});
+  }else if(temperatureTypes.includes(c.type as any)){
+   const supply=power(c.id,'VCC','GND',true);if(c.type==='lm35'&&supply<4000)throw new Error('SENSOR_SUPPLY_RANGE:'+c.id);
+   const channel=channels.findIndex(p=>same(t('OUT'),key(mcu.id,p)));if(channel<0)throw new Error('SENSOR_SIGNAL:'+c.id);
+   allow(t('OUT'),key(mcu.id,'A'+channel));claim(t('OUT'),c.id,'ANALOG_DRIVER_CONFLICT');
+   analog.push({id:c.id,kind:3,temperatureType:c.type,channel,supply,value:Number(c.properties.temperatureC??25)});
   }else if(c.type==='potentiometer'||c.type==='slide-pot'||c.type==='photoresistor'){
    const supply=power(c.id,'VCC','GND',true),channel=channels.findIndex(p=>same(t('SIG'),key(mcu.id,p)));if(channel<0)throw new Error('SENSOR_SIGNAL');
    allow(t('SIG'),key(mcu.id,'A'+channel));claim(t('SIG'),c.id,'ANALOG_DRIVER_CONFLICT');

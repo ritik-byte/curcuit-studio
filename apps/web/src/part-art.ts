@@ -56,7 +56,7 @@ export function drawPart(box:Container,c:Project['components'][number],value:Rec
    else if(code!==32){const ch=new Text({text:code>=32&&code<=126?String.fromCharCode(code):'?',style:{fontFamily:'monospace',fontSize:cellW*1.55,fill:ink}});ch.position.set(cx,cy-2);box.addChild(ch);}
    if(value.lcdCursorOn&&Number(value.lcdCursor)===i)g.rect(cx,cy+19,cellW-2,2).fill(ink);
   }
-  text(value.lcdOn?'4-bit parallel · running':'4-bit parallel · awaiting sketch',45,h-23,10);
+  text(value.lcdOn?'4-bit parallel · display on':'4-bit parallel · awaiting sketch',45,h-23,10);
  }else if(c.type==='rgb-led'){
   const mask=Number(value.channels??0),color=(mask&1?0xff0000:0)|(mask&2?0x00ff00:0)|(mask&4?0x0000ff:0);
   if(mask)g.circle(90,72,32).fill({color,alpha:.28});g.circle(90,72,24).fill(mask?color:0x334155).stroke({color:0xcbd5e1,width:3});text(['R','G','B'].map((c,i)=>c+((mask>>i)&1?' ON':' off')).join(' · '),35,120,10);
@@ -68,6 +68,11 @@ export function drawPart(box:Container,c:Project['components'][number],value:Rec
   g.roundRect(53,42,76,78,8).fill(0x334155).stroke({color:0x94a3b8,width:2}).rect(53,42,76,28).fill(0xeab308);g.rect(64,32,15,10).fill(0xcbd5e1).rect(104,32,13,10).fill(0x64748b);text('+',64,46,16,0x1e293b);text('−',104,46,16,0x1e293b);text('9V',73,79,24);text('VIN supply',53,128,10);
  }else if(c.type==='button-mini'){
   g.roundRect(53,42,76,58,5).fill(0x94a3b8);g.circle(91,70,22).fill(value.pressed?0x10b981:0x334155);text(value.pressed?'PRESSED':'Hold to press',51,120,11);
+ }else if(['ntc','lm35','tmp36'].includes(c.type)){
+  const temp=Number(value.temperatureC??c.properties.temperatureC??25);
+  if(c.type==='ntc'){g.roundRect(42,34,96,64,5).fill(0x1e40af);g.circle(88,61,13).fill(0xf97316);text('10k · B3380',48,82,10);}
+  else{g.roundRect(52,36,75,59,10).fill(0x1e293b);text(c.type.toUpperCase(),65,57,12);for(let i=0;i<3;i++)g.rect(68+i*15,95,3,16).fill(0x94a3b8);}
+  text(temp.toFixed(1)+' °C',59,122,14);
  }else if(c.type==='slide-pot'){
   const v=Number(value.value??c.properties.value??512);g.roundRect(42,45,96,54,5).fill(0x334155).rect(50,68,80,5).fill(0x0f172a);g.roundRect(49+v/1023*64,54,17,34,4).fill(0xcbd5e1);text('ADC '+v,58,119,12);
  }else if(c.type==='servo'){
@@ -76,6 +81,11 @@ export function drawPart(box:Container,c:Project['components'][number],value:Rec
   const angle=Number(value.angle??90),a=(angle-90)*Math.PI/180;
   g.circle(90,72,17).fill(0xdbeafe).moveTo(90,72).lineTo(90+44*Math.cos(a),72+44*Math.sin(a)).stroke({color:0xffffff,width:10});g.circle(90,72,5).fill(0x475569);
   text(angle.toFixed(1)+'°',67,119,13);
+ }else if(c.type==='dc-motor'){
+  const rpm=Number(value.rpm??0),a=Number(value.angle??0)*Math.PI/180;
+  g.roundRect(40,35,100,70,12).fill(0x94a3b8).stroke({color:0x475569,width:3});g.rect(140,60,20,14).fill(0xcbd5e1);
+  g.circle(88,70,26).fill(0x334155);for(let i=0;i<3;i++){const r=a+i*Math.PI*2/3;g.moveTo(88,70).lineTo(88+22*Math.cos(r),70+22*Math.sin(r)).stroke({color:Math.abs(rpm)>1?0x34d399:0x94a3b8,width:6});}
+  text(Math.abs(rpm)<1?'Stopped':Math.abs(rpm).toFixed(0)+' RPM '+(rpm>0?'CW':'CCW'),38,118,12);text('DC motor',55,91,10);
  }else if(c.type==='stepper'||p.visual==='motor'){
   const steps=Number(value.steps??0),angle=steps*1.8*Math.PI/180;
   g.roundRect(38,31,104,88,8).fill(0x64748b).stroke({color:0xcbd5e1,width:3});g.circle(90,75,33).fill(0x1e293b).stroke({color:0x94a3b8,width:2});g.circle(90,75,10).fill(0xe2e8f0).moveTo(90,75).lineTo(90+28*Math.cos(angle),75+28*Math.sin(angle)).stroke({color:0xfbbf24,width:4});

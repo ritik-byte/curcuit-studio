@@ -1,7 +1,7 @@
-﻿# Circuit Studio
+# Circuit Studio
 
 A working private electronics prototype for local WSL2. Edit an Arduino sketch,
-connect an Uno or Nano with supported digital parts, powered analog sensors and robotics parts,
+connect an Uno, Nano or Mega with supported digital parts, powered analog sensors and robotics parts,
 compile in the isolated Linux builder, and simulate in your browser. SolidJS, PixiJS and Monaco provide the
 editor; a Worker contains the Rust policy core and pinned avr8js adapter; Go
 owns the local build API and sandbox supervisor.
@@ -58,13 +58,25 @@ Breadboards are available under **Add Part → Breadboard** and in the library.
 Try **Examples → Breadboard blink example → Build sketch → Run**. Its ten columns
 each have separate connected a–e and f–j strips, with isolation across the center.
 
+### Code-Free DC Circuits
+
+Circuits without a microcontroller (battery, switch, button, DC motor, resistors, breadboard)
+simulate directly without any firmware or compilation step:
+1. Open **File → New blank circuit** to start with a completely empty canvas (no board, no parts, no code).
+2. Add a **9V battery**, **Slide Switch**, and **DC motor**.
+3. Wire battery `+` → switch `1`, switch `2` → motor `+`, and motor `−` → battery `−`.
+4. Press **Run** — the simulation starts immediately without requiring a sketch build.
+5. Click the switch on the canvas to close the circuit: the motor spins up in real time, showing RPM and current. Click again to open the switch: the motor coasts down under back-EMF dynamics.
+6. Reverse motor polarity to spin counter-clockwise. Direct battery shorts are detected with explicit diagnostics.
+7. Adding an Arduino board (`Uno`, `Nano`, `Mega`) switches the project to programmable MCU mode, where **Build sketch** enables C++ compilation.
+
 Use the **PCB** tab for board dimensions, footprint placement, manual same-net
 routing and top/bottom copper. **Check board** reports basic geometry/connectivity
 issues. **File → Export PCB SVG** produces a review drawing; **Export BOM CSV**
 lists parts. Concept footprints require verification and there is no fabrication
 export yet. Details: [PCB_WORKSPACE_ACCEPTANCE.md](docs/PCB_WORKSPACE_ACCEPTANCE.md).
 
-The searchable catalog contains 92 entries: 77 insertable part types and 15 planned
+The searchable catalog contains 95 entries: 83 insertable part types and 12 planned
 boards. Twenty common parts have locally stored real hardware photos, with source
 and license links under **Help → Photo credits**. Other cards display labeled
 diagrams. Simulation, layout-only and planned badges describe actual support.
@@ -117,15 +129,15 @@ schema change. It avoids runtime code generation under the browser CSP.
 
 ## Supported scope
 
-One Uno or classic Nano ATmega328P at 16 MHz. Nano uses its real compiler target
+One Uno / classic Nano ATmega328P or Mega ATmega2560 at 16 MHz. Mega supports D2–D53 GPIO, A0–A15 ADC, 8 KiB SRAM and 253,952 application bytes. Nano uses its real compiler target
 and 30 KiB application limit; Uno retains 32,256 application bytes. Digital GPIO
-D2–D13 supports independent outputs and inputs. Repeated LEDs, 220-ohm series
+D2–D13 supports independent outputs and inputs. Repeated LEDs, adjustable series
 resistors, buttons, switches, PIR sensors, analog modules, buzzers, servos, relays
 and A4988/stepper systems retain their own terminals and state. Each LED needs
 its own resistor branch; the resistor can be on either side. Contact inputs use
 `INPUT_PULLUP`; powered active-HIGH PIR inputs use `INPUT`. D0/D1 remain reserved
 for serial, and power/ground are distinct nets. This is a bounded digital/module
-model, not a current, thermal or general analog circuit solver.
+model with nominal LED branch-current and resistor-power calculations, not a thermal or general analog circuit solver.
 
 Open **Examples → Red / green LEDs example**, then **Build sketch → Run** for the
 six-part, seven-wire circuit with two independently alternating LEDs and a shared
@@ -149,10 +161,10 @@ manual pulses rather than Servo.h. Actuators model position or relay state, with
 mechanical inertia, torque, current or switched-load circuit solving. See
 [WORKBENCH_ACCEPTANCE.md](docs/WORKBENCH_ACCEPTANCE.md) for precise limits.
 
-ESP32, HC-SR04 and DHT22 remain **layout-only**, clearly labeled in the UI. They
+ESP32, STM32 Nucleo L031K6, Raspberry Pi Pico, HC-SR04 and DHT22 remain **layout-only**, clearly labeled in the UI. They
 need separate execution/protocol models before Run is supported. D0/D1 GPIO,
-PWM, SPI, I2C, EEPROM, watchdog, sleep, switch bounce, PIR warm-up timing, current
-calculation and general electrical networks remain outside this profile. The
+PWM, SPI, I2C, EEPROM, watchdog, sleep, switch bounce, PIR warm-up timing, general load-current
+calculation and arbitrary electrical networks remain outside this profile. The
 adapter checks executed opcodes, memory, stack and peripheral accesses; it is not
 exhaustive hardware equivalence or a static proof of arbitrary C++ behavior.
 
@@ -194,3 +206,34 @@ See [wiring acceptance](docs/CANVAS_WIRING_ACCEPTANCE.md) and
 [multiple-parts acceptance](docs/MULTIPLE_PARTS_ACCEPTANCE.md) for current evidence
 and model limits. Run `npm run test:canvas-wiring` and `npm run test:multiple-parts`
 against the local app to repeat the Chrome/Edge browser checks.
+
+## Electrical models and specifications (5 October 2026)
+
+Open **Examples → Temperature lab example → Build sketch → Run**. Select LM35,
+TMP36 or NTC in **Properties** and move **Temperature (°C)**. The compiled sketch
+reads real simulated ADC conversions and prints raw counts and calculated
+temperatures in **Serial**. The model uses nominal manufacturer transfer data;
+noise, thermal response and device tolerances are not modeled.
+
+Open a part’s **ⓘ** to see ratings, wiring instructions, model scope and
+manufacturer references. Unverified generic parts explicitly say that ratings
+are unavailable. **Circuit → Electrical checks** inspects direct supply nets and
+supported AVR topologies. It also shows nominal LED ON current, resistor power
+and temperature-sensor output voltage.
+
+Resistors now accept 1 Ω–10 MΩ and a configurable wattage (default 0.25 W).
+Each LED branch uses a disclosed fixed forward-drop model; GPIO load checks stop
+runs exceeding a conservative 20 mA per-pin LED budget. This is a deliberate change
+from the earlier digital-only model: overloaded repeated-part circuits must use
+appropriate resistors or separate pins. It is not a full MCU port/board power audit.
+
+Character LCDs (16×2 and 20×4), RGB LEDs, seven-segment digits, 9V batteries and
+Mega examples are available. Code → Libraries includes pinned LiquidCrystal
+1.0.7. The 9V battery remains ideal and connects to AVR VIN.
+
+ESP32, STM32 and Pico have specifications and supply-domain checks, but remain
+**layout-only**: their compiler and CPU/peripheral engines are not implemented.
+No Wi-Fi, general SPICE solver or complete physical equivalence is claimed.
+
+Details and evidence: [electrical model acceptance](docs/ELECTRICAL_MODELS_ACCEPTANCE.md).
+Run `npm run test:electrical-models` for Chrome/Edge acceptance.

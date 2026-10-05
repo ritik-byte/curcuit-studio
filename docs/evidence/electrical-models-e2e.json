@@ -1,0 +1,37 @@
+{
+  "recordedAt": "2026-10-05T06:50:25.239Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "compiledTemperatureLab": true,
+      "independentLiveSensors": true,
+      "reset": true,
+      "manufacturerLinks": true,
+      "resistorEditSaveReload": true,
+      "currentTelemetry": true,
+      "wrongSupplyFailure": true,
+      "picoElectricalCheck": true,
+      "honestBoardStatus": true,
+      "topMenus": true,
+      "mobileOverflow": false,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.53",
+      "compiledTemperatureLab": true,
+      "independentLiveSensors": true,
+      "reset": true,
+      "manufacturerLinks": true,
+      "resistorEditSaveReload": true,
+      "currentTelemetry": true,
+      "wrongSupplyFailure": true,
+      "picoElectricalCheck": true,
+      "honestBoardStatus": true,
+      "topMenus": true,
+      "mobileOverflow": false,
+      "errors": []
+    }
+  ]
+}

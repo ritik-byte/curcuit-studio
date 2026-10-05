@@ -1,3 +1,4 @@
+import {temperatureVoltage,temperatureRange} from '../../../packages/project-schema/src/electrical-models.ts';
 import {CharacterLcd,type LcdFrame} from './lcd.ts';
 import { UnoAdapter,type GpioObservation } from "./adapter.ts";
 import {boardFor} from '../../../packages/project-schema/src/boards.ts';
@@ -8,7 +9,7 @@ export interface RuntimeEvent {
   schemaVersion: 1; generation: string; cycle: string; sequence: string;
   pin?: `D${number}`; drive?: "LOW" | "HIGH" | "Z" | "PULLUP"; byte?:number;
   display?:LcdFrame&{componentId:string};
-  actuator?:{componentId:string;property:'angle'|'steps'|'energized'|'lit'|'active'|'channels';value:number|boolean};
+  actuator?:{componentId:string;property:'angle'|'steps'|'energized'|'lit'|'active'|'channels'|'currentMa'|'powerW'|'brightness'|'rpm'|'voltageV';value:number|boolean};
 }
 export interface Runtime {
   command(id: bigint, kind: number): void;
@@ -65,7 +66,7 @@ export async function createRuntime(wasm: Uint8Array, program: Uint8Array, maxCy
     for(const sensor of hardware?.analog??[])analogValues.set(sensor.id,sensor.value);
     for(const output of hardware?.outputs??[])outputState.set(outputKey(output),{value:output.type==='servo'?90:output.type==='stepper'?0:false});
   }
-  function syncAnalog(){for(const sensor of hardware?.analog??[])engine.setAnalog(sensor.channel,core.sensor_voltage(sensor.kind,analogValues.get(sensor.id)!,sensor.supply));}
+  function syncAnalog(){for(const sensor of hardware?.analog??[])engine.setAnalog(sensor.channel,sensor.temperatureType?temperatureVoltage(sensor.temperatureType,analogValues.get(sensor.id)!,sensor.supply):core.sensor_voltage(sensor.kind,analogValues.get(sensor.id)!,sensor.supply));}
   resetDevices();syncAnalog();
   if(hardware){
     const resolvers=new Map<string,(drive:number)=>number>();
@@ -106,7 +107,7 @@ export async function createRuntime(wasm: Uint8Array, program: Uint8Array, maxCy
       let property:NonNullable<RuntimeEvent['actuator']>['property'];
       if(output.channel!==undefined){
         const mask=channelMasks.get(output.id)??0,next=observation.drive==='HIGH'?mask|1<<output.channel:mask&~(1<<output.channel);channelMasks.set(output.id,next);
-        if(mask!==next)deviceEvent(output.id,'channels',next,observation.cycle,events);continue;
+        if(mask!==next){deviceEvent(output.id,'channels',next,observation.cycle,events);electricalEvent(output,drive==='HIGH',observation.cycle,events);}continue;
       }
       if(output.type==='led'||output.type==='buzzer'){property=output.type==='led'?'lit':'active';state.value=drive===(output.activeLow?'LOW':'HIGH');}
       else if(output.type==='relay'){property='energized';state.value=drive==='HIGH';}
@@ -116,12 +117,20 @@ export async function createRuntime(wasm: Uint8Array, program: Uint8Array, maxCy
       }else{
         property='steps';if(drive==='HIGH'&&output.enabled){const direction=drives.get(output.direction!);if(direction!=='HIGH'&&direction!=='LOW'){core.fail_engine();throw new Error('ACTUATOR_SIGNAL:-3');}state.value=Number(state.value)+(direction==='HIGH'?1:-1)/output.divisor!;}
       }
-      if(previous!==state.value)deviceEvent(output.id,property,state.value,observation.cycle,events);
+      if(previous!==state.value){deviceEvent(output.id,property,state.value,observation.cycle,events);if(output.type==='led')electricalEvent(output,!!state.value,observation.cycle,events);}
     }
   }
   function deviceEvent(componentId:string,property:NonNullable<RuntimeEvent['actuator']>['property'],value:number|boolean,cycle:bigint,events:RuntimeEvent[]){
     const sequence=core.next_sequence();if(!sequence)throw new Error('TRACE_LIMIT');
     events.push({schemaVersion:1,generation:formatCycle(core.generation()),cycle:formatCycle(cycle),sequence:formatCycle(sequence),actuator:{componentId,property,value}});
+  }
+  function electricalEvent(output:NonNullable<typeof hardware>['outputs'][number],on:boolean,cycle:bigint,events:RuntimeEvent[]){
+    if(!output.electrical)return;
+    const pinDrive=drives.get(output.pin),total=(outputsByPin.get(output.pin)??[]).reduce((n,o)=>n+(pinDrive===(o.activeLow?'LOW':'HIGH')?(o.electrical?.currentMa??0):0),0);
+    if(output.pin!=='5V'&&total>20+1e-9)throw new Error('GPIO_CURRENT:'+output.pin);
+    const current=on?output.electrical.currentMa:0;
+    if(output.channel===undefined){deviceEvent(output.id,'currentMa',current,cycle,events);deviceEvent(output.id,'brightness',Math.min(1,current/20),cycle,events);}
+    for(const r of output.electrical.resistors)deviceEvent(r.id,'powerW',on?r.powerW:0,cycle,events);
   }
   let initialOutputs=false;
   function applyInputs(): void {
@@ -152,7 +161,7 @@ export async function createRuntime(wasm: Uint8Array, program: Uint8Array, maxCy
     }
     check(core.commit_step(result.cycle));
     const events: RuntimeEvent[] = [];
-    try {if(!initialOutputs){initialOutputs=true;for(const o of hardware?.outputs??[])if(o.pin==='5V'){outputState.get(o.id)!.value=true;deviceEvent(o.id,'lit',true,0n,events);}}for(const observation of result.gpio)observe(observation,events);applyInputs();}
+    try {if(!initialOutputs){initialOutputs=true;for(const o of hardware?.outputs??[])if(o.pin==='5V'){outputState.get(o.id)!.value=true;deviceEvent(o.id,'lit',true,0n,events);electricalEvent(o,true,0n,events);}}for(const observation of result.gpio)observe(observation,events);applyInputs();}
     catch(error){faultEvents=events;core.fail_engine();throw error;}
     return events;
   }
@@ -181,7 +190,9 @@ export async function createRuntime(wasm: Uint8Array, program: Uint8Array, maxCy
     acceptedInputs: () => inputs.slice(),
     analog(id,at,componentId,value){
       const sensor=hardware?.analog.find(s=>s.id===componentId);
-      if(!sensor||!Number.isInteger(value)||value<0||value>(sensor.kind===1?1023:10000))throw new Error('INVALID_ANALOG_INPUT');
+      if(!sensor||!Number.isFinite(value))throw new Error('INVALID_ANALOG_INPUT');
+      if(sensor.temperatureType){const[min,max]=temperatureRange(sensor.temperatureType);if(value<min||value>max)throw new Error('INVALID_ANALOG_INPUT');}
+      else if(!Number.isInteger(value)||value<0||value>(sensor.kind===1?1023:10000))throw new Error('INVALID_ANALOG_INPUT');
       schedule(id,{at,componentId,value});
     },
     drainFaultEvents: () => {const events=faultEvents;faultEvents=[];return events;},

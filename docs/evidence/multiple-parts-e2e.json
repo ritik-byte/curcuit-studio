@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-02T17:44:25.278Z",
+  "recordedAt": "2026-10-05T06:51:38.910Z",
   "results": [
     {
       "browser": "Chrome",
@@ -14,7 +14,7 @@
     },
     {
       "browser": "Edge",
-      "version": "154.0.4258.37",
+      "version": "154.0.4258.53",
       "compiledAlternatingLeds": true,
       "sixPartsSevenWires": true,
       "independentCanvasButtons": true,

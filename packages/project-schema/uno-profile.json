@@ -930,6 +930,16 @@
       "VIN",
       "RESET",
       "AREF"
+    ],
+    "lm35": [
+      "VCC",
+      "OUT",
+      "GND"
+    ],
+    "tmp36": [
+      "VCC",
+      "OUT",
+      "GND"
     ]
   }
 }

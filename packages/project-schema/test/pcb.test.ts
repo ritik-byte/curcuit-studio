@@ -21,7 +21,7 @@ test('Airwires disappear only after a valid connection, and return after net edi
  const p=newProject(),pcb=pcbFor(p),w=p.wires[0],before=airwiresFor(p,pcb).length;addRoute(p,pcb,w.from,w.to,'top',.4);assert.equal(airwiresFor(p,pcb).length,before-1);pcb.tracks=[];assert.equal(airwiresFor(p,pcb).length,before);
 });
 test('Large layouts accept 500 parts and reject the 501st without losing prior data',()=>{
- const p=newProject('blank');for(let i=0;i<499;i++)p.components.push({id:'resistor-'+i,type:'resistor',modelVersion:'1.0.0',position:{x:i%20*130,y:Math.floor(i/20)*130},rotation:0,properties:{resistanceOhms:220}});assert.equal(validateProject(p).valid,true);p.components.push({...p.components[1],id:'overflow'});assert.equal(validateProject(p).valid,false);
+ const p=newProject('uno');for(let i=0;i<499;i++)p.components.push({id:'resistor-'+i,type:'resistor',modelVersion:'1.0.0',position:{x:i%20*130,y:Math.floor(i/20)*130},rotation:0,properties:{resistanceOhms:220}});assert.equal(validateProject(p).valid,true);p.components.push({...p.components[1],id:'overflow'});assert.equal(validateProject(p).valid,false);
 });
 test('Circuit edits expose stale PCB tracks rather than silently assigning a new net',()=>{
  const p=newProject(),pcb=pcbFor(p),w=p.wires.shift()!;p.wires.unshift(w);addRoute(p,pcb,w.from,w.to,'top',.4);p.wires.shift();assert.ok(checkPcb(p,pcb).some(i=>i.code==='NET_MISMATCH'));

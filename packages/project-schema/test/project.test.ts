@@ -57,7 +57,7 @@ test("FR-010: pins belong to their selected model", () => {
   const value = fresh(); value.wires[0].from.pinId = "INVALID_PIN"; rejected(value, "UNSUPPORTED_PIN");
 });
 
-test("FR-010: series resistor value is fixed for this profile", () => {
+test("FR-010: zero-ohm series resistor is rejected", () => {
   const value = fresh(); value.components[2].properties.resistanceOhms = 0; rejected(value, "SCHEMA_INVALID");
 });
 

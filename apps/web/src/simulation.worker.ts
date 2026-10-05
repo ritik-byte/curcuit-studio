@@ -1,3 +1,5 @@
+import {createDcRuntime} from '../../../packages/simulation-dc/src/runtime.ts';
+import {isCodeFree} from '../../../packages/project-schema/src/boards.ts';
 import {createRuntime, type Runtime, type RuntimeEvent} from "../../../integrations/avr8js/src/runtime.ts";
 let runtime:Runtime|undefined, busy=false, pending=0, batch=0, failed=false;
 let wall=0, startCycle=0n, fast=false;
@@ -39,7 +41,7 @@ self.onmessage=async(event:MessageEvent)=>{
     if(m.type==="init") {
       if(runtime||busy)throw new Error("ALREADY_INITIALIZED"); busy=true;
       const bytes=await (await fetch("/core.wasm")).arrayBuffer();
-      runtime=await createRuntime(new Uint8Array(bytes),new Uint8Array(m.program),BigInt(m.project.simulation.maxCycles),m.project);
+      runtime=isCodeFree(m.project)?await createDcRuntime(new Uint8Array(bytes),BigInt(m.project.simulation.maxCycles),m.project):await createRuntime(new Uint8Array(bytes),new Uint8Array(m.program),BigInt(m.project.simulation.maxCycles),m.project);
       busy=false; snapshot({type:"ready"}); return;
     }
     if(!runtime||busy)throw new Error("NOT_READY");

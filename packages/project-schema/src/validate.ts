@@ -65,11 +65,11 @@ export function validateProject(project: unknown): ValidationResult {
     counts.set(component.type, (counts.get(component.type) ?? 0) + 1);
   }
   const boardCount = Object.values(boards).reduce((n,b)=>n+(counts.get(b.component)??0),0);
-  if (boardCount !== 1) {
+  if (boardCount !== (value.board.profile==='dc-circuit-v1'?0:1)) {
     return failure("PROFILE_COMPONENT_COUNT", "/components");
   }
   const board=boardFor(value);
-  if(counts.get(board.component)!==1)return failure('BOARD_MISMATCH','/components');
+  if(board.component&&counts.get(board.component)!==1)return failure('BOARD_MISMATCH','/components');
   if(value.firmware.target!==board.target && !(board.component==='nano'&&value.firmware.target==='arduino:avr:nano'))return failure('TARGET_MISMATCH','/firmware/target');
   const wireIds = new Set<string>();
   for (const [index, wire] of value.wires.entries()) {

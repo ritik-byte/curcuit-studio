@@ -211,12 +211,43 @@
             "applicationBytes"
           ],
           "additionalProperties": false
+        },
+        {
+          "properties": {
+            "profile": {
+              "const": "dc-circuit-v1"
+            },
+            "mcu": {
+              "const": "none"
+            },
+            "clockHz": {
+              "const": 16000000
+            },
+            "flashBytes": {
+              "const": 0
+            },
+            "sramBytes": {
+              "const": 0
+            },
+            "applicationBytes": {
+              "const": 0
+            }
+          },
+          "required": [
+            "profile",
+            "mcu",
+            "clockHz",
+            "flashBytes",
+            "sramBytes",
+            "applicationBytes"
+          ],
+          "additionalProperties": false
         }
       ]
     },
     "components": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 500,
       "items": {
         "type": "object",
@@ -307,7 +338,9 @@
               "battery9v",
               "mega",
               "pico",
-              "stm32-l031"
+              "stm32-l031",
+              "lm35",
+              "tmp36"
             ]
           },
           "modelVersion": {
@@ -369,7 +402,14 @@
                   "type": "object",
                   "properties": {
                     "resistanceOhms": {
-                      "const": 220
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 10000000
+                    },
+                    "powerWatts": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 10
                     }
                   },
                   "required": [
@@ -767,7 +807,13 @@
               "properties": {
                 "properties": {
                   "type": "object",
-                  "properties": {},
+                  "properties": {
+                    "temperatureC": {
+                      "type": "number",
+                      "minimum": -40,
+                      "maximum": 125
+                    }
+                  },
                   "additionalProperties": false
                 }
               }
@@ -1809,6 +1855,54 @@
                 }
               }
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "lm35"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "temperatureC": {
+                      "type": "number",
+                      "minimum": 2,
+                      "maximum": 150
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "tmp36"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "temperatureC": {
+                      "type": "number",
+                      "minimum": -40,
+                      "maximum": 125
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         ]
       }
@@ -1941,7 +2035,8 @@
             "arduino:avr:nano:cpu=atmega328",
             "arduino:avr:mega",
             "rp2040:rp2040:rpipico",
-            "STMicroelectronics:stm32:Nucleo_32:pnum=NUCLEO_L031K6"
+            "STMicroelectronics:stm32:Nucleo_32:pnum=NUCLEO_L031K6",
+            "none"
           ]
         },
         "toolchainProfile": {

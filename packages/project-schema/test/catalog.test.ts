@@ -3,7 +3,7 @@ import{catalog,searchParts}from'../src/catalog.ts';import{newProject,parseProjec
 test('every insertable catalog component has validated stable pins and bounded properties',()=>{
  assert.ok(catalog.length>=80);assert.equal(new Set(catalog.map(p=>p.type)).size,catalog.length);
  for(const part of catalog.filter(p=>!p.board&&p.status!=='planned')){
-  const p=newProject('blank');p.components.push({id:'part',type:part.type,position:{x:320,y:100},rotation:0,modelVersion:'1.0.0',properties:{...part.defaults}});
+  const p=newProject('uno');p.components.push({id:'part',type:part.type,position:{x:320,y:100},rotation:0,modelVersion:'1.0.0',properties:{...part.defaults}});
   if(part.pins.length)p.wires.push({id:'wire',from:{componentId:'uno',pinId:'GND'},to:{componentId:'part',pinId:part.pins[0]}});
   assert.doesNotThrow(()=>parseProject(p),part.type);assert.equal(new Set(part.pins).size,part.pins.length,part.type);
  }

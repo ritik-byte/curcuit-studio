@@ -1,0 +1,39 @@
+{
+  "recordedAt": "2026-10-05T09:48:22.573Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "trueBlank": true,
+      "separateUno": true,
+      "manualPartsAndCanvasWiring": true,
+      "saveReload": true,
+      "codeFreeRun": true,
+      "compilerRequests": 0,
+      "liveSwitch": true,
+      "pauseResume": true,
+      "coasting": true,
+      "reset": true,
+      "shortDiagnosis": true,
+      "addBoardPreservesParts": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.53",
+      "trueBlank": true,
+      "separateUno": true,
+      "manualPartsAndCanvasWiring": true,
+      "saveReload": true,
+      "codeFreeRun": true,
+      "compilerRequests": 0,
+      "liveSwitch": true,
+      "pauseResume": true,
+      "coasting": true,
+      "reset": true,
+      "shortDiagnosis": true,
+      "addBoardPreservesParts": true,
+      "errors": []
+    }
+  ]
+}

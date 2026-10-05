@@ -70,8 +70,13 @@ export class ProjectStore {
     catch { throw new Error("STORAGE_WRITE: not saved; export a file to keep your changes"); }
   }
 }
-export function newProject(sample:"blink"|"button"|"blank"|"nano"|"esp32"="button"):Project {
-  if (sample === "blank") {
+export function newProject(sample:"blink"|"button"|"blank"|"uno"|"nano"|"esp32"="button"):Project {
+  if(sample==='blank'){
+    const p=structuredClone(fixture) as unknown as Project;p.id='project-'+crypto.randomUUID();p.title='Blank circuit';
+    p.board={profile:'dc-circuit-v1',mcu:'none',clockHz:16000000,flashBytes:0,sramBytes:0,applicationBytes:0};
+    p.components=[];p.wires=[];p.firmware.target='none';p.firmware.files[0].content='';return p;
+  }
+  if (sample === "uno") {
     const p = structuredClone(fixture) as unknown as Project;
     p.id = "project-" + crypto.randomUUID();
     p.title = "Scratch Project (Uno)";
@@ -151,6 +156,6 @@ export function newProject(sample:"blink"|"button"|"blank"|"nano"|"esp32"="butto
 }
 
 export function newBoardProject(type:'mega'|'pico'|'stm32-l031'):Project {
- const definitions={"mega":{"profile":"mega-digital-v1","mcu":"atmega2560","clockHz":16000000,"flashBytes":262144,"sramBytes":8192,"applicationBytes":253952,"target":"arduino:avr:mega","analogChannels":16,"name":"Arduino Mega 2560","runnable":true},"pico":{"profile":"pico-layout-v1","mcu":"rp2040","clockHz":133000000,"flashBytes":2097152,"sramBytes":270336,"applicationBytes":2097152,"target":"rp2040:rp2040:rpipico","analogChannels":3,"name":"Raspberry Pi Pico","runnable":false},"stm32-l031":{"profile":"stm32-l031-layout-v1","mcu":"stm32l031k6","clockHz":32000000,"flashBytes":32768,"sramBytes":8192,"applicationBytes":32768,"target":"STMicroelectronics:stm32:Nucleo_32:pnum=NUCLEO_L031K6","analogChannels":7,"name":"STM32 Nucleo L031K6","runnable":false}};const d=definitions[type],p=newProject('blank');
+ const definitions={"mega":{"profile":"mega-digital-v1","mcu":"atmega2560","clockHz":16000000,"flashBytes":262144,"sramBytes":8192,"applicationBytes":253952,"target":"arduino:avr:mega","analogChannels":16,"name":"Arduino Mega 2560","runnable":true},"pico":{"profile":"pico-layout-v1","mcu":"rp2040","clockHz":133000000,"flashBytes":2097152,"sramBytes":270336,"applicationBytes":2097152,"target":"rp2040:rp2040:rpipico","analogChannels":3,"name":"Raspberry Pi Pico","runnable":false},"stm32-l031":{"profile":"stm32-l031-layout-v1","mcu":"stm32l031k6","clockHz":32000000,"flashBytes":32768,"sramBytes":8192,"applicationBytes":32768,"target":"STMicroelectronics:stm32:Nucleo_32:pnum=NUCLEO_L031K6","analogChannels":7,"name":"STM32 Nucleo L031K6","runnable":false}};const d=definitions[type],p=newProject('uno');
  p.title=d.name+' project';p.board={profile:d.profile,mcu:d.mcu,clockHz:d.clockHz,flashBytes:d.flashBytes,sramBytes:d.sramBytes,applicationBytes:d.applicationBytes};p.firmware.target=d.target;p.components=[{id:type,type,modelVersion:'1.0.0',position:{x:60,y:100},rotation:0,properties:{}}];return parseProject(p);
 }

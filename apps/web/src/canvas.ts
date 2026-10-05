@@ -466,15 +466,17 @@ export async function createCanvas(
       } else if(c.type === "led") {
         const colorKey = (c.properties as any)?.color ?? "red";
         const palette = ledColors[colorKey] ?? ledColors.red;
+        const brightness=led?Math.max(0,Math.min(1,Number(actuatorValues[c.id]?.brightness??1))):0;
+        const bodyColor=[16,8,0].reduce((color,shift)=>color|(Math.round(((palette.unlit>>shift)&255)*(1-brightness)+((palette.lit>>shift)&255)*brightness)<<shift),0);
         if(led) {
-          box.addChild(new Graphics().circle(55,42,26).fill({color: palette.halo, alpha: 0.35}));
+          box.addChild(new Graphics().circle(55,42,26).fill({color: palette.halo, alpha: 0.35*Math.max(0,Math.min(1,Number(actuatorValues[c.id]?.brightness??1)))}));
         }
-        box.addChild(new Graphics().circle(55,42,21).fill(led ? palette.lit : palette.unlit).stroke({color: led ? 0xffffff : 0x9caaa5, width: 2}));
+        box.addChild(new Graphics().circle(55,42,21).fill(bodyColor).stroke({color: led ? 0xffffff : 0x9caaa5, width: 2}));
         box.addChild(label(led ? `LED · ON (${colorKey.toUpperCase()})` : `LED · OFF (${colorKey})`, 16, 75, 10));
       } else if(c.type === "resistor") {
         const g = new Graphics().roundRect(23,34,64,28,6).fill(0xe6cea0);
-        [0x9b3b2c,0x9b3b2c,0x8a5d25,0xc99f2d].forEach((color,i)=>g.rect(33+i*12,34,5,28).fill(color));
-        box.addChild(g, label("220 Ω",37,75,11));
+        (c.properties.resistanceOhms===220?[0x9b3b2c,0x9b3b2c,0x8a5d25,0xc99f2d]:[]).forEach((color,i)=>g.rect(33+i*12,34,5,28).fill(color));
+        box.addChild(g, label(String(c.properties.resistanceOhms??220)+" Ω",26,75,11));
       } else if(c.type === "button") {
         box.addChild(
           new Graphics().roundRect(23,16,64,56,6).fill(0x27272a).stroke({color:0x3f3f46,width:1.5}),

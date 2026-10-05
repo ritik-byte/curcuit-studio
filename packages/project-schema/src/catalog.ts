@@ -15,8 +15,8 @@ const existing:PartDefinition[]=[
  ['uno','Arduino Uno','Boards','ATmega328P; 16 MHz; D2–D13 GPIO, ADC and serial TX.'],
  ['nano','Arduino Nano','Boards','Classic ATmega328P Nano with eight ADC inputs.'],
  ['esp32','ESP32 DevKit','Boards','Layout editing; a separate Xtensa engine is required.'],
- ['led','LED','LEDs','Independent GPIO output through a 220-ohm resistor.'],
- ['resistor','Resistor 220 ohm','Power & tools','Series LED current-limiting topology; no current solver.'],
+ ['led','LED','LEDs','Independent GPIO output with a series resistor and nominal current calculation.'],
+ ['resistor','Resistor','Power & tools','Adjustable 1 Ω–10 MΩ; nominal LED branch current and resistor power calculation.'],
  ['button','Pushbutton','Inputs','Momentary contact between a D2–D13 input and GND.'],
  ['switch','Slide switch','Inputs','Ideal two-terminal contact on D2–D13.'],
  ['buzzer','Active buzzer','Motors & control','Visual GPIO activity; audio is not modeled.'],
@@ -28,17 +28,19 @@ const existing:PartDefinition[]=[
 ].map(([type,name,category,description])=>({type,name,category:category as PartCategory,description,pins:[...(profile.pins as Record<string,string[]>)[type]],visual:category==='Boards'?'board':category==='Inputs'?'input':category==='LEDs'?'led':'sensor',status:['esp32','ultrasonic','dht22'].includes(type)?'layout':'simulation',defaults:{},board:category==='Boards'}));
 const additions:PartDefinition[]=[
  ...([{"type":"mega","name":"Arduino Mega 2560","category":"Boards","pins":["D0","D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12","D13","D14","D15","D16","D17","D18","D19","D20","D21","D22","D23","D24","D25","D26","D27","D28","D29","D30","D31","D32","D33","D34","D35","D36","D37","D38","D39","D40","D41","D42","D43","D44","D45","D46","D47","D48","D49","D50","D51","D52","D53","A0","A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15","GND","GND2","5V","3.3V","VIN","RESET","AREF","IOREF"],"visual":"board","description":"ATmega2560, 16 MHz, D2–D53 digital GPIO, 16 ADC inputs and Serial TX.","status":"simulation","defaults":{},"board":true},{"type":"pico","name":"Raspberry Pi Pico","category":"Boards","pins":["GP0","GP1","GP2","GP3","GP4","GP5","GP6","GP7","GP8","GP9","GP10","GP11","GP12","GP13","GP14","GP15","GP16","GP17","GP18","GP19","GP20","GP21","GP22","GP26","GP27","GP28","GND","GND2","3V3","3V3_EN","VBUS","VSYS","ADC_VREF","AGND","RUN"],"visual":"board","description":"Layout and routing only. Compiler and execution engine are not installed for this architecture.","status":"layout","defaults":{},"board":true},{"type":"stm32-l031","name":"STM32 Nucleo L031K6","category":"Boards","pins":["D0","D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12","D13","A0","A1","A2","A3","A4","A5","A6","A7","GND","GND2","3V3","5V","VIN","RESET","AREF"],"visual":"board","description":"Layout and routing only. Compiler and execution engine are not installed for this architecture.","status":"layout","defaults":{},"board":true}] as PartDefinition[]),
- part('servo','Micro servo','Motors & control','PWM V+ GND','motor','5V servo; D13 pulses of 500–2500 microseconds command 0–180 degrees.','wokwi-servo'),
+ part('servo','Micro servo','Motors & control','PWM V+ GND','motor','5V servo; GPIO pulses of 500–2500 microseconds command 0–180 degrees.','wokwi-servo'),
  part('stepper','Bipolar stepper motor','Motors & control','A- A+ B+ B-','motor','200 full steps per revolution, driven by the A4988 example.','wokwi-stepper-motor'),
  part('a4988','A4988 stepper driver','Motors & control','ENABLE MS1 MS2 MS3 RESET SLEEP STEP DIR VDD GND 1B 1A 2A 2B VMOT GND2','driver','STEP/DIR motion with hardware enable, reset, sleep and microstep selection.','wokwi-a4988'),
- part('relay','Relay module','Motors & control','VCC GND IN NC COM NO','relay','Active-HIGH coil on D13; contact state is shown, load current is not solved.','wokwi-relay-module'),
- part('dc-motor','DC motor','Motors & control','+ -','motor','Two-terminal motor; electrical and mechanical engine pending.'),
+ part('relay','Relay module','Motors & control','VCC GND IN NC COM NO','relay','Active-HIGH module input on a GPIO; contact state is shown, load current is not solved.','wokwi-relay-module'),
+ part('dc-motor','DC motor','Motors & control','+ -','motor','Code-free DC motor: battery, switch and closed return path. Speed, current and direction respond to voltage.'),
  part('l298n','L298N dual H-bridge','Motors & control','VS GND 5V ENA IN1 IN2 IN3 IN4 ENB OUT1 OUT2 OUT3 OUT4','driver','Dual motor driver; layout and wiring only.'),
  part('uln2003','ULN2003 driver','Motors & control','IN1 IN2 IN3 IN4 VCC GND OUT1 OUT2 OUT3 OUT4 COM','driver','Darlington driver for a unipolar stepper; layout only.'),
  part('stepper-unipolar','28BYJ-48 stepper','Motors & control','COM A B C D','motor','Five-wire geared stepper; layout only.'),
  part('stepper-dual','Biaxial stepper','Motors & control','A1- A1+ B1+ B1- A2- A2+ B2+ B2-','motor','Two independent coaxial stepper shafts; layout only.','wokwi-biaxial-stepper'),
  part('relay-dpdt','DPDT relay','Motors & control','COIL1 COIL2 NC1 COM1 NO1 NC2 COM2 NO2','relay','Two mechanically linked changeover contacts; layout only.','wokwi-ks2e-m-dc5'),
- part('ntc','NTC temperature sensor','Sensors','VCC OUT GND','sensor','Analog thermistor divider; layout only.','wokwi-ntc-temperature-sensor'),
+ part('ntc','NTC temperature module','Sensors','VCC OUT GND','sensor','10k thermistor divider, B=3380 K. Live temperature drives a real ADC conversion.'),
+ part('lm35','LM35 temperature sensor','Sensors','VCC OUT GND','sensor','5V supply; nominal 10 mV/°C output, 2–150°C in the single-supply model.'),
+ part('tmp36','TMP36 temperature sensor','Sensors','VCC OUT GND','sensor','3.3V or 5V supply; 500 mV offset + 10 mV/°C, −40–125°C.'),
  part('ds18b20','DS18B20 temperature sensor','Sensors','VCC DQ GND','sensor','One-Wire thermometer; layout only.','wokwi-ds18b20'),
  part('bmp180','BMP180 pressure sensor','Sensors','VCC GND SCL SDA','sensor','I2C barometric pressure and temperature; layout only.','board-bmp180'),
  part('mpu6050','MPU6050 accelerometer / gyro','Sensors','VCC GND SCL SDA XDA XCL AD0 INT','sensor','Six-axis motion module; layout only.','wokwi-mpu6050'),
@@ -52,7 +54,7 @@ const additions:PartDefinition[]=[
  part('joystick','Analog joystick','Inputs','VCC GND VRX VRY SW','input','Two analog axes and push switch; layout only.','wokwi-analog-joystick'),
  part('slide-pot','Slide potentiometer','Inputs','VCC SIG GND','input','Powered ideal ADC slider; adjust its value during simulation.','wokwi-slide-potentiometer'),
  part('encoder','KY-040 rotary encoder','Inputs','CLK DT SW VCC GND','input','Quadrature rotary input; layout only.','wokwi-ky-040'),
- part('rgb-led','RGB LED','LEDs','R G B COM','led','Common-cathode RGB LED. Each R/G/B channel needs its own 220-ohm resistor to a GPIO; COM to GND.','wokwi-rgb-led'),
+ part('rgb-led','RGB LED','LEDs','R G B COM','led','Common-cathode RGB LED. Each R/G/B channel needs its own current-limiting resistor to a GPIO; COM to GND.','wokwi-rgb-led'),
  part('led-bar','LED bar graph','LEDs','A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 K1 K2 K3 K4 K5 K6 K7 K8 K9 K10','led','Ten independent LED segments; layout only.','wokwi-led-bar-graph'),
  part('neopixel','WS2812 LED','LEDs','VDD VSS DIN DOUT','led','Addressable RGB pixel; timing engine pending.','wokwi-neopixel'),
  part('led-ring','WS2812 ring','LEDs','VCC GND DIN DOUT','led','Addressable RGB ring; layout only.','wokwi-led-ring'),
@@ -90,7 +92,7 @@ const additions:PartDefinition[]=[
  part('breadboard','Breadboard','Power & tools',Array.from({length:10},(_,r)=>['a','b','c','d','e','f','g','h','i','j'].map(c=>c+(r+1)).join(' ')).join(' '),'tool','10-column prototyping breadboard with connected vertical tie-strips.','wokwi-breadboard-half'),
  part('text','Text annotation','Power & tools','','tool','A note for the circuit diagram.','wokwi-text'),
 ];
-for(const type of ['servo','stepper','a4988','relay','supply12','breadboard','battery9v','lcd1602','lcd2004','rgb-led','seven-segment','button-mini','slide-pot'])additions.find(p=>p.type===type)!.status='simulation';
+for(const type of ['dc-motor','ntc','lm35','tmp36','servo','stepper','a4988','relay','supply12','breadboard','battery9v','lcd1602','lcd2004','rgb-led','seven-segment','button-mini','slide-pot'])additions.find(p=>p.type===type)!.status='simulation';
 additions.find(p=>p.type==='text')!.defaults={text:'Circuit note'};
 const plannedBoards=['Arduino Mega 2560','ATtiny85','Raspberry Pi Pico','STM32 Blue Pill','STM32 Nucleo C031','STM32 Nucleo L031','ESP32-S2','ESP32-S3','ESP32-C3','ESP32-C5','ESP32-C6','ESP32-C61','ESP32-H2','ESP32-P4','ESP32-S31'].map((name,i):PartDefinition=>({type:'planned-board-'+i,name,category:'Boards',pins:[],visual:'board',status:'planned',defaults:{},board:true,description:'Separate MCU engine and compiler integration required; cannot be added yet.'}));
 export const catalog:PartDefinition[]=[...existing,...additions,...plannedBoards.filter(p=>!['Arduino Mega 2560','Raspberry Pi Pico','STM32 Nucleo L031'].includes(p.name))];
@@ -103,3 +105,5 @@ export function searchParts(query:string,category='All parts',simulationOnly=fal
  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
  return catalog.filter(p=>(category==='All parts'||p.category===category)&&(!simulationOnly||p.status==='simulation')&&terms.every(t=>(p.name+' '+p.type+' '+p.description+' '+p.pins.join(' ')).toLowerCase().includes(t)));
 }
+
+for(const type of ['ntc','lm35','tmp36'])parts[type].defaults.temperatureC=25;

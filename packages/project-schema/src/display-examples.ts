@@ -1,6 +1,6 @@
 import{newProject,newBoardProject,parseProject,type Project}from'./storage.ts';import{parts}from'./catalog.ts';
 export function displayExample(kind:'lcd1602'|'lcd2004'|'rgb-led'|'seven-segment'='lcd1602'):Project{
- const p=newProject('blank');p.title=kind==='lcd1602'?'Battery LCD dashboard':kind==='lcd2004'?'20×4 LCD dashboard':kind==='rgb-led'?'RGB color cycle':'Seven-segment counter';
+ const p=newProject('uno');p.title=kind==='lcd1602'?'Battery LCD dashboard':kind==='lcd2004'?'20×4 LCD dashboard':kind==='rgb-led'?'RGB color cycle':'Seven-segment counter';
  p.components[0].position={x:50,y:160};
  const add=(id:string,type:string,x:number,y:number)=>p.components.push({id,type,modelVersion:'1.0.0',position:{x,y},rotation:0,properties:{...parts[type].defaults}});
  const wire=(a:string,b:string)=>{const[x,xp]=a.split(':'),[y,yp]=b.split(':');p.wires.push({id:'wire-'+p.wires.length,from:{componentId:x,pinId:xp},to:{componentId:y,pinId:yp}});};

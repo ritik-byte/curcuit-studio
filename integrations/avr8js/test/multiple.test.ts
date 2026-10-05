@@ -8,25 +8,26 @@ function take(r:Awaited<ReturnType<typeof createRuntime>>,until:bigint,quantum=4
 
 test('six parts / seven wires: two LED branches alternate independently and replay after reset',async()=>{
  const p=alternatingLedsExample();assert.equal(p.components.length,6);assert.equal(p.wires.length,7);
- const run=async(quantum:number)=>{const r=await createRuntime(wasm,alternating,1000n,p);r.command(1n,1);const events=take(r,50n,quantum),devices=events.filter(e=>e.actuator);
+ const run=async(quantum:number)=>{const r=await createRuntime(wasm,alternating,1000n,p);r.command(1n,1);const events=take(r,50n,quantum),devices=events.filter(e=>e.actuator?.property==='lit');
  assert.deepEqual(devices.slice(0,3).map(e=>[e.actuator!.componentId,e.actuator!.value]),[['red',true],['green',true],['red',false]]);
  assert.ok(events.some(e=>e.pin==='D12'&&e.drive==='HIGH'));assert.ok(events.some(e=>e.pin==='D13'&&e.drive==='HIGH'));
  r.command(2n,5);r.command(3n,1);assert.deepEqual(take(r,50n,quantum).map(e=>({...e,generation:'1'})),events);return events;};assert.deepEqual(await run(1),await run(4096));
 });
 test('all twelve D2–D13 outputs can drive separate LEDs without terminal aliasing',async()=>{
- const p=newProject('blank');for(let i=2;i<=13;i++){add(p,'led'+i,'led',{color:'red'});add(p,'r'+i,'resistor',{resistanceOhms:220});wire(p,'uno:D'+i,'r'+i+':1');wire(p,'r'+i+':2','led'+i+':A');wire(p,'led'+i+':K','uno:GND');}
+ const p=newProject('uno');for(let i=2;i<=13;i++){add(p,'led'+i,'led',{color:'red'});add(p,'r'+i,'resistor',{resistanceOhms:220});wire(p,'uno:D'+i,'r'+i+':1');wire(p,'r'+i+':2','led'+i+':A');wire(p,'led'+i+':K','uno:GND');}
  const program=words(0xe30f,0xb904,0xef0c,0xb90a,0xb90b,0xe30f,0xb905,0xcfff),r=await createRuntime(wasm,program,100n,p);r.command(1n,1);
  assert.equal(new Set(take(r,30n).filter(e=>e.actuator?.value===true).map(e=>e.actuator!.componentId)).size,12);
 });
 test('LEDs on the same GPIO retain separate identities; sink branches and series resistors work',async()=>{
  const p=alternatingLedsExample();p.wires.find(w=>w.from.pinId==='D12')!.from.pinId='D13';
- const r=await createRuntime(wasm,blink,100n,p);r.command(1n,1);const changes=take(r,20n).filter(e=>e.actuator);assert.deepEqual(changes.slice(0,2).map(e=>e.actuator!.componentId),['red','green']);
+ for(const c of p.components)if(c.type==='resistor')c.properties.resistanceOhms=330; // Combined GPIO current stays below 20 mA.
+ const r=await createRuntime(wasm,blink,100n,p);r.command(1n,1);const changes=take(r,20n).filter(e=>e.actuator?.property==='lit');assert.deepEqual(changes.slice(0,2).map(e=>e.actuator!.componentId),['red','green']);
  const sink=alternatingLedsExample();sink.wires.find(w=>w.from.pinId==='D12')!.from.pinId='5V';sink.wires.find(w=>w.from.componentId==='green'&&w.from.pinId==='K')!.to={componentId:'uno',pinId:'D12'};
  add(sink,'r-extra','resistor',{resistanceOhms:220});const w=sink.wires.find(w=>w.from.componentId==='resistor-red')!;w.from={componentId:'r-extra',pinId:'2'};wire(sink,'resistor-red:2','r-extra:1');
  const sr=await createRuntime(wasm,alternating,100n,sink);sr.command(1n,1);assert.ok(take(sr,20n).some(e=>e.actuator?.componentId==='green'&&e.actuator.value===true));
 });
 test('independent buttons are scheduled by component ID; conflicting retries are rejected',async()=>{
- const p=newProject('blank');for(const [id,pin]of [['one','D2'],['two','D3']]){add(p,id,'button');wire(p,id+':1','uno:'+pin);wire(p,id+':2','uno:GND');}
+ const p=newProject('uno');for(const [id,pin]of [['one','D2'],['two','D3']]){add(p,id,'button');wire(p,id+':1','uno:'+pin);wire(p,id+':2','uno:GND');}
  const program=words(0xe00c,0xb90b,0xb119,0xcffe),r=await createRuntime(wasm,program,100n,p);r.command(1n,1);
  r.input(1n,10n,true,'one');assert.throws(()=>r.input(1n,10n,true,'two'),/CORE_3/);r.input(2n,20n,true,'two');r.input(3n,30n,false,'one');take(r,40n);
  assert.deepEqual(r.acceptedInputs().map(i=>[i.componentId,i.pressed]),[['one',true],['two',true],['one',false]]);
@@ -38,7 +39,7 @@ test('multiple analog sensors keep separate values, scheduled payloads and reset
  assert.match(output,/512\r\n/);assert.match(output,/1023\r\n/);assert.ok(!/(^|\n)0\r\n/.test(output));assert.deepEqual(r.acceptedInputs().map(i=>i.componentId),['pot2','potentiometer']);
 });
 test('multiple relay and buzzer outputs follow different pins, not global D13',async()=>{
- const p=newProject('blank');for(const[id,type,pin]of [['r1','relay','D13'],['r2','relay','D12'],['b1','buzzer','D13'],['b2','buzzer','D12']]){add(p,id,type);if(type==='relay'){wire(p,id+':VCC','uno:5V');wire(p,id+':GND','uno:GND');wire(p,id+':IN','uno:'+pin);}else{wire(p,id+':NEG','uno:GND');wire(p,id+':POS','uno:'+pin);}}
+ const p=newProject('uno');for(const[id,type,pin]of [['r1','relay','D13'],['r2','relay','D12'],['b1','buzzer','D13'],['b2','buzzer','D12']]){add(p,id,type);if(type==='relay'){wire(p,id+':VCC','uno:5V');wire(p,id+':GND','uno:GND');wire(p,id+':IN','uno:'+pin);}else{wire(p,id+':NEG','uno:GND');wire(p,id+':POS','uno:'+pin);}}
  const r=await createRuntime(wasm,alternating,100n,p);r.command(1n,1);const events=take(r,20n);assert.equal(new Set(events.filter(e=>e.actuator?.value===true).map(e=>e.actuator!.componentId)).size,4);
 });
 test('multiple servo and stepper systems preserve instance identity',async()=>{
@@ -55,11 +56,11 @@ test('bad repeated branches still reject shorts, reversed LEDs, bypasses and ADC
 });
 
 test('a large circuit runs 200 repeated LED/resistor branches with bounded independent events',async()=>{
- const p=newProject('blank');for(let i=0;i<200;i++){add(p,'led'+i,'led',{color:'red'});add(p,'r'+i,'resistor',{resistanceOhms:220});wire(p,'uno:D13','r'+i+':1');wire(p,'r'+i+':2','led'+i+':A');wire(p,'led'+i+':K','uno:GND');}
+ const p=newProject('uno');for(let i=0;i<200;i++){add(p,'led'+i,'led',{color:'red'});add(p,'r'+i,'resistor',{resistanceOhms:100000});wire(p,'uno:D13','r'+i+':1');wire(p,'r'+i+':2','led'+i+':A');wire(p,'led'+i+':K','uno:GND');}
  const r=await createRuntime(wasm,blink,100n,p);r.command(1n,1);const events=take(r,6n);assert.equal(new Set(events.filter(e=>e.actuator?.value===true).map(e=>e.actuator!.componentId)).size,200);assert.equal(events.filter(e=>e.actuator?.value===false).length,200);
 });
 test('independent PIR input levels resolve actual GPIO reads',async()=>{
- const p=newProject('blank');for(const[id,pin,motion]of [['p1','D2',true],['p2','D3',false]]as const){add(p,id,'pir',{motion});for(const[a,b]of [['VCC','5V'],['GND','GND'],['OUT',pin]])wire(p,id+':'+a,'uno:'+b);}
+ const p=newProject('uno');for(const[id,pin,motion]of [['p1','D2',true],['p2','D3',false]]as const){add(p,id,'pir',{motion});for(const[a,b]of [['VCC','5V'],['GND','GND'],['OUT',pin]])wire(p,id+':'+a,'uno:'+b);}
  // DDRB=0x30; IN PIND -> shift twice -> mask D12/D13 -> OUT PORTB.
  // Bit 2 (PIR 1) maps D12, bit 3 (PIR 2) maps D13 after a single LSL twice.
  const program=words(0xe300,0xb904,0xb119,0x0f11,0x0f11,0x7310,0xb915,0xcffa);

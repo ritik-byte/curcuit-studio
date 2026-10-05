@@ -630,3 +630,40 @@ Validation:
 Current acceptance notes: CANVAS_WIRING_ACCEPTANCE.md and
 MULTIPLE_PARTS_ACCEPTANCE.md. Evidence includes canvas-wiring-e2e.json,
 multiple-parts-e2e.json, updated regression JSON and browser screenshots.
+
+## 2026-10-05 — Datasheet specifications and bounded electrical models
+
+- Continued local WSL2 development while preserving top menus and floating panels.
+- Added LM35 and TMP36, and promoted NTC from layout to working simulation.
+  Manufacturer-based nominal voltage transfers drive actual compiled AVR ADC reads.
+- Added on-demand specifications/usage panels, manufacturer links, and explicit
+  distinctions between verified data, generic assumptions and unsupported behavior.
+- Added editable resistor resistance/wattage, nominal LED current and resistor
+  power telemetry, current-scaled LED visuals, branch and shared-GPIO overload checks.
+- Added breadboard-aware direct supply checks for AVR and layout-only ESP32/Pico/STM32.
+  Non-runnable board status now says Layout only / Execution unavailable.
+- No new CPU architecture, full analog solver or general current/thermal model was
+  claimed. See ELECTRICAL_MODELS_ACCEPTANCE.md for exact scope and source references.
+
+Validation: 137 TypeScript tests; typecheck and production build; real compiled
+temperature fixture; Chrome/Edge electrical workflow, display/IDE and repeated-part
+regressions. New evidence lives in docs/evidence/electrical-models-e2e.json and
+associated screenshots. Production app is deployed locally at 127.0.0.1:8787.
+
+## 2026-10-05 — Code-Free DC Circuit Simulation & Truly Blank Projects
+
+- Added code-free DC circuit simulation engine (`packages/simulation-dc/src/circuit.ts` and `runtime.ts`).
+- Supported components in code-free mode: 9V battery, DC motor, slide switch, pushbuttons, resistors, breadboard, text annotations.
+- Implemented back-EMF, motor inertia, winding resistance, and viscous friction dynamics (CW/CCW polarity, coasting when open-circuit).
+- Nodal analysis solver handles arbitrary networks, series/parallel branches, resistor wattage dissipation checks, and direct battery short detection.
+- Updated `newProject('blank')` to start with ZERO components, ZERO wires, and profile `'dc-circuit-v1'` without requiring any microcontroller or firmware compilation.
+- Kept explicit separate templates for `uno`, `nano`, `mega`, `esp32`, etc.
+- In code-free mode:
+  - "Build sketch" button is correctly disabled (no compiler required).
+  - "Run" button simulates the circuit directly without code.
+  - Adding a board automatically promotes the project to programmable MCU mode.
+- E2E acceptance verified in both Chrome and Edge (`scripts/verify-dc-circuits.mjs`):
+  - Manual part addition from Quick Add menu + canvas wiring + save/reload.
+  - Code-free Run, live switch toggling on canvas, motor RPM acceleration, pause/resume, coasting, and reset.
+  - Battery short detection and failure diagnostic reporting.
+  - All 142 Node.js unit/integration tests and workbench E2E tests passing.

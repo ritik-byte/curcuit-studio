@@ -39,7 +39,7 @@ void loop() {
 `,
 };
 export function roboticsExample(kind:keyof typeof roboticsSketches):Project{
- const p=newProject('blank');p.title=kind==='servo'?'Servo knob':kind==='stepper'?'Stepper direction control':'Button relay control';
+ const p=newProject('uno');p.title=kind==='servo'?'Servo knob':kind==='stepper'?'Stepper direction control':'Button relay control';
  function add(type:string,x:number,y:number){p.components.push({id:type,type,modelVersion:'1.0.0',position:{x,y},rotation:0,properties:{...parts[type].defaults}});}
  function wire(a:string,b:string){const[c,pin]=a.split(':'),[d,pin2]=b.split(':');p.wires.push({id:'wire-'+p.wires.length,from:{componentId:c,pinId:pin},to:{componentId:d,pinId:pin2}});}
  if(kind==='servo'){

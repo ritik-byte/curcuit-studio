@@ -1,5 +1,5 @@
 export interface BoardCapability {
-  id:string; component:string; name:string; target:string; engine:'avr8js'|null;
+  id:string; component:string; name:string; target:string; engine:'avr8js'|'dc'|null;
   runnable:boolean; applicationBytes:number; analogChannels:number; clockHz:number;
 }
 export const boards:Record<string,BoardCapability>={
@@ -11,5 +11,8 @@ export const boards:Record<string,BoardCapability>={
   'esp32-digital-poc-v1':{id:'esp32-digital-poc-v1',component:'esp32',name:'ESP32 DevKit',target:'esp32:esp32:esp32',engine:null,runnable:false,applicationBytes:1310720,analogChannels:0,clockHz:240000000},
 };
 export function boardFor(project:{board:{profile:string}}):BoardCapability {
+  if(project.board.profile==='dc-circuit-v1')return{id:'dc-circuit-v1',component:'',name:'Circuit without code',target:'none',engine:'dc',runnable:true,applicationBytes:0,analogChannels:0,clockHz:16000000};
   const board=boards[project.board.profile];if(!board)throw new Error('UNKNOWN_BOARD');return board;
 }
+
+export const isCodeFree=(project:{board:{profile:string}})=>project.board.profile==='dc-circuit-v1';

@@ -4,7 +4,7 @@ export function breadboardExample():Project{
  p.wires=p.wires.flatMap((w,i)=>[{id:w.id+'-in',from:w.from,to:{componentId:'breadboard',pinId:'a'+(i+1)}},{id:w.id+'-out',from:{componentId:'breadboard',pinId:'e'+(i+1)},to:w.to}]);return parseProject(p);
 }
 export function sensorExample(kind:'potentiometer'|'photoresistor'|'pir',board:'uno'|'nano'='uno'):Project {
- const p=newProject(board==='nano'?'nano':'blank');
+ const p=newProject(board==='nano'?'nano':'uno');
  p.title=(board==='nano'?'Nano':'Uno')+' · '+(kind==='potentiometer'?'Analog dial':kind==='photoresistor'?'Light meter':'Motion detector');
  p.components.push({id:kind,type:kind,modelVersion:'1.0.0',position:{x:380,y:180},rotation:0,properties:kind==='potentiometer'?{value:512}:kind==='photoresistor'?{lux:10}:{motion:false}});
  for(const [sensorPin,boardPin]of [['VCC','5V'],['GND','GND'],[kind==='pir'?'OUT':'SIG',kind==='pir'?'D2':'A0']])p.wires.push({id:'sensor-'+sensorPin,from:{componentId:kind,pinId:sensorPin},to:{componentId:board,pinId:boardPin}});
@@ -15,7 +15,7 @@ export function sensorExample(kind:'potentiometer'|'photoresistor'|'pir',board:'
 }
 
 export function alternatingLedsExample():Project {
- const p=newProject('blank');p.title='Red and green LEDs';p.components[0].position={x:40,y:160};
+ const p=newProject('uno');p.title='Red and green LEDs';p.components[0].position={x:40,y:160};
  for(const [id,type,x,y,properties]of [
   ['red','led',540,70,{color:'red'}],['green','led',540,250,{color:'green'}],
   ['resistor-red','resistor',370,70,{resistanceOhms:220}],['resistor-green','resistor',370,250,{resistanceOhms:220}],
