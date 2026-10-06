@@ -82,6 +82,7 @@ export function configureHardware(raw:unknown):HardwarePlan {
    else if(a.end===ground||k.end===vcc)throw new Error('REVERSED_LED');
    else throw new Error('UNSUPPORTED_TOPOLOGY');
   }else if(c.type==='battery9v'){
+   if(Number(c.properties.internalResistanceOhms??0)!==0||Number(c.properties.tripCurrentMa??0)!==0)throw new Error('DC_POWER_PROFILE_ONLY:'+c.id);
    allow(t('-'),ground,'BATTERY_WIRING');allow(t('+'),key(mcu.id,'VIN'),'BATTERY_WIRING');
   }else if(c.type==='lcd1602'||c.type==='lcd2004'){
    power(c.id,'VDD','VSS');allow(t('RW'),ground,'LCD_WIRING');allow(t('VO'),ground,'LCD_WIRING');

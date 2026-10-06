@@ -1,0 +1,8 @@
+# Deployment template, not a complete public deployment.
+# Set BYTELAB_PUBLIC_ORIGIN=https://lab.example.com on the ByteLab service.
+# Complete the access-control and supervisor requirements in docs/CLOUD_DEPLOYMENT.md.
+# Keep the upstream on loopback; preserve the real Host and Origin.
+lab.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8787
+}

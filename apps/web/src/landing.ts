@@ -2,15 +2,17 @@ import h from 'solid-js/h';
 import {createSignal} from 'solid-js';
 import {logo,wordmark} from './brand.ts';
 import {MotorDemo} from './motor-demo.ts';
+import {Audiences} from './audiences.ts';
 import {newProject,newBoardProject,type Project} from '../../../packages/project-schema/src/storage.ts';
 import {boardFor} from '../../../packages/project-schema/src/boards.ts';
-import {dcMotorExample,dcLedExample} from '../../../packages/project-schema/src/dc-examples.ts';
+import {dcMotorExample,dcLedExample,dcPowerExample} from '../../../packages/project-schema/src/dc-examples.ts';
 import {alternatingLedsExample} from '../../../packages/project-schema/src/examples.ts';
 import {displayExample,megaDashboardExample} from '../../../packages/project-schema/src/display-examples.ts';
 import {temperatureExample} from '../../../packages/project-schema/src/temperature-examples.ts';
 
 type Props={launch:(p:Project)=>void;resume:()=>void;recent:()=>Project[];current:()=>Project;message:()=>string;busy:()=>boolean};
 const labs=[
+ {id:'power',category:'No code',kind:'motor',name:'See what happens under load',description:'Measure battery voltage sag, motor current and mechanical load. Change the settings and compare.',parts:'3 parts · configurable models',next:'Run → open Instruments',make:dcPowerExample},
  {id:'motor',category:'No code',kind:'motor',name:'Make your first motor turn',description:'A 9V battery, a switch, and a DC motor. Close the circuit and watch it accelerate.',parts:'3 parts',next:'Run → click the switch',make:dcMotorExample},
  {id:'led',category:'No code',kind:'led',name:'Light at the push of a button',description:'Explore a complete LED circuit with a current-limiting resistor and a momentary button.',parts:'4 parts',next:'Run → hold the button',make:dcLedExample},
  {id:'blink',category:'Arduino Uno',kind:'blink',name:'Two LEDs, one rhythm',description:'Start with a wired circuit and a sketch that alternates two LEDs. Make the timing your own.',parts:'C++ sketch included',next:'Build sketch → Run',make:alternatingLedsExample},
@@ -46,7 +48,7 @@ export function Landing(props:Props){
  return h('div.bl-home',{'aria-label':'ByteLab home'},
   h('a.bl-skip',{href:'#bl-start',onClick:(e:MouseEvent)=>{e.preventDefault();document.getElementById('bl-start')?.focus();}},'Skip to project starters'),
   h('nav.bl-nav',{'aria-label':'Home navigation'},h('a.bl-wordmark',{href:'#home','aria-label':'ByteLab home'},logo(),wordmark()),
-   h('.bl-nav-links',h('button',{onClick:jump('bl-labs')},'Example labs'),h('button',{onClick:jump('bl-guide')},'Getting started')),
+   h('.bl-nav-links',h('button',{onClick:jump('bl-audiences')},'Who it’s for'),h('button',{onClick:jump('bl-labs')},'Example labs'),h('button',{onClick:jump('bl-guide')},'Getting started')),
    h('button.bl-button.bl-nav-open',{onClick:props.resume,disabled:props.busy},'Open workspace',h('span',{'aria-hidden':'true'},' ↗'))),
   ()=>props.message()?h('.bl-alert',{role:'alert'},props.message()):null,
   h('.bl-content',
@@ -55,7 +57,7 @@ export function Landing(props:Props){
      h('p.bl-hero-line','Turn your ideas into working hardware—before you ever touch a wire.'),
      h('p.bl-hero-description','Design circuits, write firmware, and test your ideas in one interactive workspace. A place to experiment, understand, and build.'),
      h('.bl-hero-actions',h('button.bl-button.bl-primary',{onClick:open(()=>newProject('blank')),disabled:props.busy},'Create a blank circuit',h('span',{'aria-hidden':'true'},' →')),h('button.bl-text-button',{onClick:jump('bl-labs')},'Explore example labs ↓')),
-     h('p.bl-small-note','Start with a circuit. Add code when you need it.')),
+     h('p.bl-small-note','Start with a circuit. Add code when you need it.'),h('button.bl-audience-link',{onClick:jump('bl-audiences')},'For students, educators, makers & engineers →')),
     h('.bl-hero-visual',h('.bl-preview-title',h('span',h('i.bl-live-dot'),'LIVE CIRCUIT DEMO'),h('span','01 / FIRST PRINCIPLES')),
      MotorDemo(circuitArt()),h('.bl-preview-footer',h('div',h('strong','A little power. A little motion.'),h('span','Open the full circuit to make it yours.')),h('button.bl-preview-open',{onClick:open(dcMotorExample),disabled:props.busy,'aria-label':'Open motor example'},'Open lab ↗')),
      h('.bl-preview-caption',h('span','Nominal motor model · motion slowed for clarity'),h('span','NO CODE')))),
@@ -65,6 +67,7 @@ export function Landing(props:Props){
      h('button.bl-starter',{onClick:open(()=>newProject('blank')),disabled:props.busy},h('span.bl-starter-symbol','＋'),h('strong','Blank circuit'),h('span','No board. No code. Just your idea.'),h('span.bl-starter-link','Create circuit →')),
      ...(['uno','nano','mega']as const).map((b,i)=>h('button.bl-starter',{onClick:open(()=>b==='mega'?newBoardProject(b):newProject(b)),disabled:props.busy},h('span.bl-board-symbol',h('i'),h('i'),h('i')),h('strong','Arduino '+['Uno','Nano','Mega'][i]),h('span',['The familiar place to start.','A compact board for your next build.','More pins for bigger experiments.'][i]),h('span.bl-starter-link','Start with board →')))),
     h('.bl-layout-row',h('span','Planning with another board?'),...(['esp32','pico','stm32-l031']as const).map((b,i)=>h('button',{onClick:open(()=>b==='esp32'?newProject(b):newBoardProject(b)),disabled:props.busy},['ESP32','Raspberry Pi Pico','STM32'][i],h('span','Layout only ↗'))),h('small','Placement and wiring available; firmware execution is not supported for these boards yet.'))),
+   Audiences(props.launch,props.busy),
    ()=>props.recent().length?h('section.bl-recent',{'aria-label':'Your local projects'},h('.bl-section-heading',h('h2','Back to your work'),h('p','Saved in this browser')),
     h('.bl-recent-list',...props.recent().slice(-3).reverse().map(p=>h('button',{onClick:()=>props.launch(p),disabled:props.busy},h('span',h('strong',p.title),h('small',boardFor(p).name+' · '+p.components.length+' parts')),h('span',{'aria-hidden':'true'},'↗'))))):null,
    h('section.bl-labs#bl-labs',{'aria-labelledby':'bl-labs-title'},h('.bl-section-heading',h('div',h('p.bl-eyebrow','BUILT TO BE TAKEN APART'),h('h2#bl-labs-title','Open a lab. Make it yours.')),h('p','Complete wiring. Editable parts. A useful first experiment.')),
@@ -86,7 +89,7 @@ export function Landing(props:Props){
      ['How do I connect wires and move around?','Click the center of a component pin to start a wire, then click a destination pin to finish. Click empty space while wiring to add a bend; Escape cancels. Use Select (V) to drag parts, Pan (H) to move the view, and the wheel to zoom. Fit (F) brings your circuit into view.'],
      ['Why is my project not running?','Needs build means the Arduino sketch must be compiled first. Build failed: open Output and select a diagnostic to find its source line. Simulation failed: select the status or warning icon for a connection or model error and the suggested fix. A blank DC circuit needs one 9V battery and a complete load circuit. Layout-only boards cannot execute firmware.'],
      ['Which simulation features are available?','Arduino Uno, Nano, and Mega execute AVR firmware with the supported GPIO, sensor, display, and actuator models. No-code DC projects support one ideal 9V source, motors, resistors, LEDs, buzzers, contacts, and breadboard connections. Parts marked Layout only can be placed and wired but have no simulation model. Component information explains model limits. Runs are limited to 60 simulated seconds.'],
-     ['Where is my work saved?','Projects autosave in this browser. Return through your local projects or Open workspace. Export project downloads a portable JSON backup with your circuit and source. Browser storage is not cloud sync; export before clearing it. Arduino builds use the local WSL2 compiler.'],
+     ['Where is my work saved?','Projects autosave in this browser. Return through your local projects or Open workspace. Export project downloads a portable JSON backup with your circuit and source. Browser storage is not cloud sync; export before clearing it. Arduino sketches compile through ByteLab’s isolated build service.'],
     ].map(([q,a],i)=>h('details',{open:i===0},h('summary',q,h('span',{'aria-hidden':'true'},'+')),h('p',a))))),
    h('.bl-endnote',h('p',h('strong','Build smarter. Test earlier. Iterate faster.'),h('span','Your next prototype starts with an experiment.')),h('button.bl-button.bl-primary',{onClick:open(()=>newProject('blank')),disabled:props.busy},'Start building →')),
    h('footer.bl-footer',h('.bl-footer-brand',logo(),wordmark(),h('span.bl-tagline','Design. Code. Test.')),h('p','A virtual engineering lab for turning concepts into working prototypes.'),h('button',{onClick:jump('bl-guide')},'User guide ↑')))

@@ -42,3 +42,5 @@
 .studio-shell .specification-content{color:#3e5745}.studio-shell .specification-content :is(th,td){border-color:#d9e5dc}.studio-shell .part-card{border-color:#e0e8da}.studio-shell .part-card-copy p,.studio-shell .part-filters small{color:#5b6e5c}
 .studio-shell .part-photo{background:#f7faf5;border-color:#e5ece0}.studio-shell .serial{background:#142e26;color:#c4dbc5}.studio-shell .editor-foot{background:#f5f8f3;border-color:#d9e5dc}.studio-shell .wire-toolbar{background:#fffffff5}
 @media(max-width:600px){.bl-wordmark{font-size:24px;gap:5px}.bl-nav .bl-logo{width:34px;height:34px}.bl-home .bl-button.bl-nav-open{font-size:11px}}
+
+.power-properties{flex-basis:100%;min-width:0;border:1px solid #cad8ce;border-radius:7px;padding:12px;margin:8px 0;background:#f4f8f4}.power-properties legend{font-size:12px;font-weight:600;color:#285b4b}.power-properties label{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px}.power-properties input{width:100px;max-width:100%;padding:7px}.power-properties small{display:block;font-size:11px;line-height:1.55;color:#506c5b}

@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-02T17:47:13.163Z",
+  "recordedAt": "2026-10-06T10:18:04.559Z",
   "results": [
     {
       "browser": "Chrome",
@@ -22,7 +22,7 @@
     },
     {
       "browser": "Edge",
-      "version": "154.0.4258.37",
+      "version": "154.0.4258.62",
       "nearestPins": true,
       "clickConnect": true,
       "dragConnect": true,

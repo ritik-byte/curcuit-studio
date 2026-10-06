@@ -699,7 +699,13 @@
               "properties": {
                 "properties": {
                   "type": "object",
-                  "properties": {},
+                  "properties": {
+                    "loadTorqueMNm": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
                   "additionalProperties": false
                 }
               }
@@ -1796,7 +1802,25 @@
               "properties": {
                 "properties": {
                   "type": "object",
-                  "properties": {},
+                  "properties": {
+                    "internalResistanceOhms": {
+                      "type": "number",
+                      "anyOf": [
+                        {
+                          "const": 0
+                        },
+                        {
+                          "minimum": 0.001,
+                          "maximum": 100
+                        }
+                      ]
+                    },
+                    "tripCurrentMa": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000
+                    }
+                  },
                   "additionalProperties": false
                 }
               }

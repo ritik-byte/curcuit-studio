@@ -13,9 +13,9 @@ for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/App
   assert.equal(await page.title(),'ByteLab | Design. Code. Test.');
   assert.equal(await page.locator('.studio-shell').evaluate(el=>el.inert),true);
   assert.equal(await page.getByRole('heading',{level:1}).count(),1);
-  assert.equal(await page.locator('.bl-lab-card').count(),6);
+  assert.equal(await page.locator('.bl-lab-card').count(),7);
   await page.screenshot({path:'docs/evidence/bytelab-home-'+name.toLowerCase()+'.png'});
-  await click('No code');assert.equal(await page.locator('.bl-lab-card').count(),2);
+  await click('No code');assert.equal(await page.locator('.bl-lab-card').count(),3);
   await click('Arduino');assert.equal(await page.locator('.bl-lab-card').count(),4);await click('All labs');
   await click('Create a blank circuit');assert.equal(await page.evaluate(()=>window.studio.project.components.length),0);
   assert.equal(await page.locator('.studio-shell').evaluate(el=>el.inert),false);

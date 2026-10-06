@@ -5,6 +5,26 @@ and testing electronic and embedded systems in one interactive workspace.
 The home page includes project starters, complete example labs, a user guide,
 keyboard shortcuts, and projects saved in this browser.
 
+**Who can use it:** students exploring electronics, educators demonstrating and
+exporting lab projects, makers testing supported circuits, and engineers exploring
+AVR firmware and sensor models. The home page has a keyboard-accessible workflow
+selector with a working example for each audience.
+
+**Planning a server?** See [cloud requirements and deployment steps](docs/CLOUD_DEPLOYMENT.md).
+Domain validation is configurable through `BYTELAB_PUBLIC_ORIGIN`; `GET /healthz`
+reports process liveness. Native Linux provisioning, public access controls and
+supervisor separation still require work before a public launch.
+
+**Measure a circuit:** open **Instruments** for DC voltage probes, supported
+branch-current readings, and an offline passive continuity test. The floating
+meter includes Hold, canvas probe placement, and model limits behind its info
+control. See [instrument usage and coverage](docs/INSTRUMENTS_ACCEPTANCE.md).
+
+**Explore real load effects:** open **See what happens under load** on the home
+page. The DC power lab demonstrates battery voltage sag, motor load/stall, supply
+current, and resistive loss. Configure parameters in Properties before Run.
+See [DC power model and validation](docs/DC_POWER_ACCEPTANCE.md).
+
 A working private electronics prototype for local WSL2. Edit an Arduino sketch,
 connect an Uno, Nano or Mega with supported digital parts, powered analog sensors and robotics parts,
 compile in the isolated Linux builder, and simulate in your browser. SolidJS, PixiJS and Monaco provide the

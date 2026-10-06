@@ -1,7 +1,9 @@
+import {createInstruments} from './instruments.ts';
+import type {ElectricalSnapshot} from '../../../packages/simulation-dc/src/circuit.ts';
 import {DcCircuit,DC_MODEL_REVISION} from '../../../packages/simulation-dc/src/circuit.ts';
 import {Landing} from './landing.ts';
 import {logo,wordmark} from './brand.ts';
-import {dcMotorExample,dcLedExample} from '../../../packages/project-schema/src/dc-examples.ts';
+import {dcMotorExample,dcLedExample,dcPowerExample} from '../../../packages/project-schema/src/dc-examples.ts';
 import {specificationFor} from '../../../packages/project-schema/src/specifications.ts';
 import {ELECTRICAL_MODEL_REVISION,temperatureTypes,temperatureRange,temperatureVoltage} from '../../../packages/project-schema/src/electrical-models.ts';
 import {checkSupplyConnections} from '../../../packages/project-schema/src/electrical-checks.ts';
@@ -32,6 +34,8 @@ import type {RuntimeEvent,AcceptedInput} from "../../../integrations/avr8js/src/
 (globalThis as any).MonacoEnvironment={getWorker:()=>new Worker('/editor.worker.js',{type:'module',name:'circuit-editor'})};
 const states=["Created","Ready","Running","Paused","Stopped","Failed"];
 const explain:Record<string,string>={
+ DC_SUPPLY_OVERCURRENT:'The source current exceeded its configured trip threshold. Reduce the load or adjust the threshold in Battery properties. This is a simulation stop, not a physical battery protection circuit.',
+ DC_POWER_PROFILE_ONLY:'Battery resistance and current-trip settings apply to code-free DC circuits only. Set them to 0 for the AVR ideal regulated-supply model.',
  DC_BATTERY_REQUIRED:'Code-free DC circuits currently need exactly one 9V battery. Connect + through a switch/button to components (+/A), then back to battery −.',
  DC_BATTERY_SHORT:'The battery terminals are directly shorted through wires or a closed switch. Place a load (resistor, motor, LED, or buzzer) in series.',
  DC_MODEL_UNAVAILABLE:'This part does not have a code-free DC model yet. Use a battery, DC motor, LED, buzzer, switch/button, resistor and breadboard, or choose an Arduino project for programmable parts.',
@@ -116,7 +120,7 @@ function App() {
  const [buildState,setBuildState]=createSignal("idle"),[diagnostics,setDiagnostics]=createSignal("No build yet. Your sketch compiles locally in the isolated WSL2 builder."),[count,setCount]=createSignal(0);
  const [hasProgram,setHasProgram]=createSignal(false);
  const [initializing,setInitializing]=createSignal(false);
- const [panels,setPanels]=createSignal({parts:true,code:false,properties:false,serial:false,projects:false,output:false,help:false,info:false});
+ const [panels,setPanels]=createSignal({parts:true,code:false,properties:false,serial:false,projects:false,output:false,help:false,info:false,instruments:false});
  const [workspace,setWorkspace]=createSignal<'circuit'|'pcb'>('circuit');
  const [specType,setSpecType]=createSignal<string|undefined>();
  const [infoTitle,setInfoTitle]=createSignal('Workspace information'),[infoText,setInfoText]=createSignal('');
@@ -126,6 +130,8 @@ function App() {
  const [tool,setTool]=createSignal<'select'|'wire'|'pan'>('select'),[grid,setGrid]=createSignal(true),[snap,setSnap]=createSignal(true);
  const [partSearch,setPartSearch]=createSignal(''),[partCategory,setPartCategory]=createSignal('All parts'),[onlyRunnable,setOnlyRunnable]=createSignal(false);
  const [actuators,setActuators]=createSignal<Record<string,Record<string,number|boolean|string>>>({});
+ const [meterSample,setMeterSample]=createSignal<ElectricalSnapshot>();
+ const meter=createInstruments({project,state,cycle,generation,sample:meterSample,actuators,visible:()=>panels().instruments&&!home()&&workspace()==='circuit',close:()=>togglePanel('instruments'),arm:()=>{cancelWire();setCanvasTool('select');}});
  const [zoomPercent,setZoomPercent]=createSignal(100);
  function togglePanel(panel:keyof ReturnType<typeof panels>){setPanels(p=>({...p,[panel]:!p[panel]}));if(panels()[panel])windows?.focus(panel);}
  function showPanel(panel:keyof ReturnType<typeof panels>){setPanels(p=>({...p,[panel]:true}));windows?.focus(panel);}
@@ -170,7 +176,7 @@ function App() {
  let pendingControl=false,initResolve:((value?:unknown)=>void)|undefined,initReject:((reason?:unknown)=>void)|undefined;
  const locked=()=>initializing()||["Running","Paused"].includes(state())||["queued","running"].includes(buildState());
  const tell=(message:string,bad=false)=>{setNotice(message);setError(bad);};
- const report=(e:unknown)=>{const code=e instanceof Error?e.message:String(e);if(code.startsWith('MODEL_NOT_IMPLEMENTED:')){tell(code.split(':')[1]+' is available for layout editing. Remove it from this circuit to run the supported models.',true);return;}if(code.startsWith('UNSUPPORTED_SIMULATION_PIN:')){tell('This pin is available for layout editing only: '+code.split(':').slice(1).join(' ')+'. Use D2–D13 digital GPIO or analog ADC inputs.',true);return;}const [detail,id]=code.split(':');if(explain[detail]){tell((id?'Component '+id+': ':'')+explain[detail],true);return;}const io=code.match(/^UNSUPPORTED_IO_(READ|WRITE):(\d+)$/);tell(explain[code]??(io?`This sketch accesses an unsupported peripheral register (0x${Number(io[2]).toString(16)}). Supported operations are D2–D13 digital I/O, connected analog sensors, Timer0, and serial TX. PWM and other peripherals are unavailable.`:code),true);};
+ const report=(e:unknown)=>{const code=e instanceof Error?e.message:String(e);if(code.startsWith('MODEL_NOT_IMPLEMENTED:')){tell(code.split(':')[1]+' is available for layout editing. Remove it from this circuit to run the supported models.',true);return;}if(code.startsWith('UNSUPPORTED_SIMULATION_PIN:')){tell('This pin is available for layout editing only: '+code.split(':').slice(1).join(' ')+'. Use D2–D13 digital GPIO or analog ADC inputs.',true);return;}const [detail,id,measured,limit]=code.split(':');if(detail==='DC_SUPPLY_OVERCURRENT'){tell('Battery '+id+': '+measured+' mA exceeds the '+limit+' mA trip threshold. Reduce the load or review Battery properties, then Run again.',true);return;}if(explain[detail]){tell((id?'Component '+id+': ':'')+explain[detail],true);return;}const io=code.match(/^UNSUPPORTED_IO_(READ|WRITE):(\d+)$/);tell(explain[code]??(io?`This sketch accesses an unsupported peripheral register (0x${Number(io[2]).toString(16)}). Supported operations are D2–D13 digital I/O, connected analog sensors, Timer0, and serial TX. PWM and other peripherals are unavailable.`:code),true);};
  function refreshLibrary(){try{setLibrary(store.list());}catch(e){report(e);}}
  function navigateHome(show:boolean){
    if(initializing()||building())return;
@@ -188,12 +194,12 @@ function App() {
    if(project().id===p.id){navigateHome(false);return;}
    switchProject(p);
    if(project().id!==p.id){setHomeMessage(notice());return;}
-   setWorkspace('circuit');setPanels({parts:false,properties:false,code:false,serial:false,projects:false,output:false,help:false,info:false});
+   setWorkspace('circuit');setPanels({parts:false,properties:false,code:false,serial:false,projects:false,output:false,help:false,info:false,instruments:false});
    navigateHome(false);requestAnimationFrame(()=>fitCanvas());
  }
  window.addEventListener('hashchange',()=>{const show=location.hash!=='#studio';if(show===home())return;if(initializing()||building()){historyReplaceRoute();return;}navigateHome(show);});
  function historyReplaceRoute(){window.history.replaceState(null,'',home()?'#home':'#studio');}
- function destroyWorker(){if(worker){worker.terminate();worker=undefined;workerCount--;}setInitializing(false); pendingControl=false;sent.clear();}
+ function destroyWorker(){setMeterSample(undefined);if(worker){worker.terminate();worker=undefined;workerCount--;}setInitializing(false); pendingControl=false;sent.clear();}
  function invalidate(){setError(false);setBuildState("idle");setActuators({});destroyWorker();program=undefined;setHasProgram(false);sourceHash="";firmwareHash="";setState("Created");setCycle("0");setLed(false);setPressed(false);trace.length=0;inputs.length=0;setCount(0);setSerial('');setSerialDropped(0);setLiveSensors({});setIssues([]);if(editor?.getModel())monaco.editor.setModelMarkers(editor.getModel()!,'compiler',[]);}
 
  function scheduleAutosave(){
@@ -212,6 +218,7 @@ function App() {
    if(locked())return;
    const p=structuredClone(project());
    fn(p);
+   setActuators({});setMeterSample(undefined);
    p.revision++;
    setProject(p);
    history.push(p);
@@ -342,7 +349,7 @@ function App() {
   }catch(e){if(['queued','running'].includes(buildState())){if(job)try{await api('builds/'+job,'DELETE');}catch{}setBuildState('failed');}else if(buildState()==='succeeded')setBuildState('failed');report(e);}
   finally{job='';}
  }
- function clearTrace(){setActuators({});trace.length=0;inputs.length=0;setCount(0);partial=false;setLed(false);setPressed(!!project().components.find(c=>c.type==='switch'?c.properties.closed:c.type==='pir'?c.properties.motion:false));setLiveSensors({});setSerial('');setSerialDropped(0);}
+ function clearTrace(){setMeterSample(undefined);setActuators({});trace.length=0;inputs.length=0;setCount(0);partial=false;setLed(false);setPressed(!!project().components.find(c=>c.type==='switch'?c.properties.closed:c.type==='pir'?c.properties.motion:false));setLiveSensors({});setSerial('');setSerialDropped(0);}
  async function initialize(){
    if(worker)return;if(!codeFree()&&!program)throw new Error("Build the current sketch before running.");
    runProject=structuredClone(project());runId=crypto.randomUUID();clearTrace();
@@ -358,6 +365,7 @@ function App() {
        if(activeSw)press(true);
        return;
      }
+     if(m.type==='measurement'){if(m.generation===generation())setMeterSample(m.measurements);return;}
      if(m.type==='error'){
        observeActuators(m.events??[]);
        appendSerial(m.events??[]);
@@ -367,6 +375,7 @@ function App() {
      if(m.type==='ack') {const start=sent.get(m.id);if(start!==undefined){latencies.push(performance.now()-start);if(latencies.length>1000)latencies.shift();sent.delete(m.id);}pendingControl=false;}
      if(m.type==='batch') {
        if(m.generation===generation()){
+         setMeterSample(m.measurements);
          observeActuators(m.events);
          appendSerial(m.events);
          trace.push(...m.events);inputs.push(...m.inputs);setCount(trace.length+inputs.length);
@@ -397,6 +406,7 @@ function App() {
    let id='';change(p=>{if(p.wires.length>=2000)throw new Error('WIRE_LIMIT');if(from()===to())throw new Error('Choose two different pins.');const [fc,fp]=from().split(':'),[tc,tp]=to().split(':');if(!p.components.some(c=>c.id===fc)||!p.components.some(c=>c.id===tc))throw new Error('Choose pins on existing components.');id='wire-'+crypto.randomUUID();p.wires.push({id,from:{componentId:fc,pinId:fp},to:{componentId:tc,pinId:tp},...(useDraft&&draftBends().length?{points:structuredClone(draftBends())}:{}),...(wireColor()!=='auto'?{color:wireColor()}: {})});});setSelectedWire(id);tell('Wire connected: '+from()+' → '+to()+'.');
  }
  function pickPin(id:string,pin:string){
+  if(meter.pick(id,pin))return;
   if(locked())return;
   const value=id+':'+pin;
   if(!draftingPin()){
@@ -454,12 +464,13 @@ function App() {
   h('h3','How to connect'),h('p',s.usage),h('p',h('strong','Terminals: '),parts[type].pins.join(', ')||'None'),
   h('h3','What is simulated'),h('p',s.model),h('h3','Model limits'),h('p',s.limits),
   h('h3','Manufacturer references'),...s.sources.map(s=>h('p',h('a',{href:s.url,target:'_blank',rel:'noopener noreferrer'},s.title+' ↗'))),
-  s.sources.length?h('small','Documentation reviewed 5 October 2026. Ratings depend on exact part, package and conditions. Absolute maximum ratings are not operating targets.'):h('p','No manufacturer rating has been verified for this generic entry.'),
+  s.sources.length?h('small','Documentation reviewed October 2026. Ratings depend on exact part, package and conditions. Absolute maximum ratings are not operating targets.'):h('p','No manufacturer rating has been verified for this generic entry.'),
   button('Check this circuit',electricalCheck));};
+ function powerProperty(label:string,key:string,max:number,step:number){return h('label',label,h('input',{type:'number',required:true,min:0,max,step,'aria-label':label,value:()=>component()?.properties[key]??0,disabled:locked,onChange:(e:Event)=>{const input=e.target as HTMLInputElement,value=input.valueAsNumber;if(!Number.isFinite(value)||value<0||value>max||(key==='internalResistanceOhms'&&value>0&&value<.001)){input.value=String(component()?.properties[key]??0);report(label+(key==='internalResistanceOhms'?' must be 0 (ideal), or between 0.001 and 100.':' must be between 0 and '+max+'.'));return;}change(p=>{p.components.find(c=>c.id===selected())!.properties[key]=value;});}}));}
  function electricalCheck(){
   const p=project(),issues=checkSupplyConnections(p),lines=issues.map(i=>i.componentId+' · '+i.code+'\n'+i.message);
   if(!issues.length)lines.push('No issues found by the available direct-supply connection checks.');
-  if(codeFree())try{new DcCircuit(p);lines.push('DC topology accepted. Open switches and disconnected motors are allowed; motor behavior updates after Run.');}catch(e){const message=e instanceof Error?e.message:String(e);lines.push(message+'\n'+(explain[message.split(':')[0]]??'Unsupported DC circuit.'));}
+  if(codeFree())try{const dc=new DcCircuit(p),initial=dc.step(0),battery=initial.find(r=>p.components.find(c=>c.id===r.id)?.type==='battery9v')!;lines.push('DC startup check: '+battery.voltageV.toFixed(3)+' V at the battery terminals; '+battery.currentMa.toFixed(2)+' mA supplied; '+((battery.lossW??0)*1000).toFixed(2)+' mW internal loss.');for(const r of initial)if(r.stalled)lines.push(r.id+': stalled at startup. The configured mechanical load holds the shaft; current still flows and heats the winding.');lines.push('Checked the saved switch positions at zero motor speed. Conditions may change while running.');}catch(e){const message=e instanceof Error?e.message:String(e);lines.push(message+'\n'+(explain[message.split(':')[0]]??'Unsupported DC circuit.'));}
   else if(runnable())try{const hw=configureHardware(p);const budgets=new Map<string,number>();for(const o of hw.outputs)if(o.electrical&&o.pin!=='5V'){const key=o.pin+(o.activeLow?' sink':' source');budgets.set(key,(budgets.get(key)??0)+o.electrical.currentMa);}for(const [pin,current]of budgets)if(current>20+1e-9)lines.push('Potential GPIO overload: '+pin+' loads total '+current.toFixed(2)+' mA if all active. Runtime stops above the 20 mA per-pin policy.');for(const o of hw.outputs)if(o.electrical)lines.push(o.id+(o.channel===undefined?'':' channel '+o.channel)+': ON estimate '+o.electrical.currentMa.toFixed(2)+' mA; '+o.electrical.resistors.map(r=>r.id+' '+(r.powerW*1000).toFixed(2)+' mW').join(', '));for(const a of hw.analog)if(a.temperatureType)lines.push(a.id+': '+temperatureVoltage(a.temperatureType,liveSensors()[a.id]??a.value,a.supply)+' mV at '+(liveSensors()[a.id]??a.value)+' °C');}catch(e){const message=e instanceof Error?e.message:String(e);lines.push('Simulation wiring check: '+message+'\n'+(explain[message.split(':')[0]]??'This topology is outside the supported models.'));}
   else lines.push(boardFor(p).name+': layout only; firmware execution is unavailable.');
   lines.push('Coverage: known direct supply nets (including breadboard strips), and supported AVR model topology. Nominal LED ON estimates use ideal 5V GPIO, fixed forward drops and I²R. These checks do not solve general analog circuits, total board current, transients, heating or unknown module ratings. A clean result is not full circuit validation.');
@@ -492,7 +503,7 @@ function App() {
    }});
    editor.onDidChangeModelContent(()=>{if(!dirtyEditor)change(p=>p.firmware.files[0].content=editor.getValue(),true);});
    try{
-     canvas=await createCanvas(canvasHost,(id,x,y)=>change(p=>{p.components.find(c=>c.id===id)!.position={x,y};}),pickPin,setSelectedWire,toggleSwitch,triggerPirMotion,id=>{setSelected(id);},zoom=>setZoomPercent(Math.round(zoom*100)),{bend:p=>{if(draftBends().length>=128){report('A wire supports up to 128 bends.');return;}setDraftBends(v=>[...v,p]);},cancel:cancelWire},(id,down)=>press(down,id),(id,value,key='value')=>{setSelected(id);adjustSensor(key,value,id);});
+     canvas=await createCanvas(canvasHost,(id,x,y)=>change(p=>{p.components.find(c=>c.id===id)!.position={x,y};}),pickPin,setSelectedWire,toggleSwitch,triggerPirMotion,id=>{setSelected(id);},zoom=>setZoomPercent(Math.round(zoom*100)),{bend:p=>{if(draftBends().length>=128){report('A wire supports up to 128 bends.');return;}setDraftBends(v=>[...v,p]);},cancel:cancelWire},(id,down)=>press(down,id),(id,value,key='value')=>{setSelected(id);adjustSensor(key,value,id);},()=>!!meter.armed());
      canvas.update(project(),led(),pressed(),locked(),selectedWire(),{},selected(),draftingPin());
      canvasHost.addEventListener('dblclick',()=>showPanel('properties'));
      canvasHost.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('application/x-circuit-part')){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
@@ -504,6 +515,7 @@ function App() {
        {id:'properties',selector:'.lower>.panel:first-child',title:'Properties',width:320,height:600},
        {id:'code',selector:'.lab>.panel:nth-child(2)',title:'Code',width:560,height:600},
        {id:'serial',selector:'.serial-panel',title:'Serial monitor',width:620,height:270},
+       {id:'instruments',selector:'.instrument-panel',title:'Instruments',width:390,height:690},
        {id:'output',selector:'.lower>.panel:nth-child(2)',title:'Build output',width:650,height:300},
        {id:'projects',selector:'.library',title:'Projects and examples',width:660,height:470,side:'center'},
        {id:'help',selector:'.fidelity',title:'Help',width:650,height:480,side:'center'},
@@ -514,7 +526,7 @@ function App() {
 
    window.addEventListener('keydown',e=>{
      if(home())return;
-     if(e.key==='Escape'){setDraftingPin(undefined);setShowQuickAdd(false);setCanvasTool('select');document.querySelectorAll('details.menu[open]').forEach(el=>el.removeAttribute('open'));}
+     if(e.key==='Escape'){meter.cancel();setDraftingPin(undefined);setShowQuickAdd(false);setCanvasTool('select');document.querySelectorAll('details.menu[open]').forEach(el=>el.removeAttribute('open'));}
      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!(e.target as HTMLElement)?.closest('.monaco-editor')){e.preventDefault();void build();return;}
      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&!(e.target as HTMLElement)?.closest('.monaco-editor')){e.preventDefault();save();return;}
      if(locked())return;
@@ -543,8 +555,9 @@ function App() {
      }
    });
  });
+ createEffect(()=>{const visible=panels().instruments&&!home()&&workspace()==='circuit';const terminals=meter.probeTerminals();state();worker?.postMessage({type:'measure',terminals:visible?terminals:null});if(!visible)setMeterSample(undefined);});
  createEffect(()=>{const draft=draftingPin();if(draft&&(locked()||!project().components.some(c=>c.id===draft.componentId)))cancelWire();const wire=selectedWire();if(wire&&!project().wires.some(w=>w.id===wire))setSelectedWire(undefined);});
- createEffect(()=>{const p=structuredClone(project()),values=liveSensors(),on=led(),down=pressed(),disabled=locked(),selW=selectedWire();for(const c of p.components)if(values[c.id]!==undefined){if(['potentiometer','slide-pot'].includes(c.type))c.properties.value=values[c.id];if(c.type==='photoresistor')c.properties.lux=values[c.id];if(temperatureTypes.includes(c.type as any))c.properties.temperatureC=values[c.id];}canvas?.update(p,on,down,disabled,selW,actuators(),selected(),draftingPin(),draftBends(),draftWireColor());pcbView?.update(p,disabled);editor?.updateOptions({readOnly:disabled});});
+ createEffect(()=>{const p=structuredClone(project()),values=liveSensors(),on=led(),down=pressed(),disabled=locked(),selW=selectedWire();for(const c of p.components)if(values[c.id]!==undefined){if(['potentiometer','slide-pot'].includes(c.type))c.properties.value=values[c.id];if(c.type==='photoresistor')c.properties.lux=values[c.id];if(temperatureTypes.includes(c.type as any))c.properties.temperatureC=values[c.id];}canvas?.update(p,on,down,disabled,selW,actuators(),selected(),draftingPin(),draftBends(),draftWireColor());canvas?.setProbes(meter.markers());pcbView?.update(p,disabled);editor?.updateOptions({readOnly:disabled});});
  window.addEventListener('blur',()=>{if(project().components.some(c=>c.type==='button'))press(false);});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state()==='Running'){if(project().components.some(c=>c.type==='button'))press(false);control(2);tell('Simulation paused because this tab is hidden. Resume when you return.');}});
  window.addEventListener('beforeunload',e=>{if(!saved()){e.preventDefault();e.returnValue='';}});
@@ -561,11 +574,11 @@ function App() {
   h('nav.menubar',{'aria-label':'Application menu'},
    menu('File',[['New blank circuit',()=>switchProject(newProject('blank')),locked],['New Arduino Uno project',()=>switchProject(newProject('uno')),locked],['Open project…',()=>importFile.click(),locked],['Save',()=>{save();}],['Export JSON',()=>download(project().title+'.json',project())],['Export canvas PNG',()=>{void exportCanvas();}],['Print workspace',()=>window.print()],['Export BOM CSV',()=>exportText(project().title+'.bom.csv',bomCsv(project()),'text/csv')],['Export PCB SVG',()=>{if(pcbView)exportText(project().title+'.pcb.svg',pcbView.svg(),'image/svg+xml');} ],['Projects & examples',()=>showPanel('projects')]]),
    menu('Edit',[['Undo change',undo,()=>locked()||!canUndo()],['Redo change',redo,()=>locked()||!canRedo()],['Duplicate selected',duplicatePart,locked],['Rotate selected',rotatePart,locked],['Delete selected',()=>selectedWire()?deleteSelectedWire():removePart(),locked]]),
-   menu('View',[['Full canvas',()=>setPanels({parts:false,properties:false,code:false,serial:false,projects:false,output:false,help:false,info:false})],['Parts library',()=>togglePanel('parts')],['Properties panel',()=>togglePanel('properties')],['Code editor',()=>togglePanel('code')],['Sketch libraries',()=>{showPanel('code');setIdeTab('libraries');}],['Serial panel',()=>togglePanel('serial')],['Fit circuit',fitCanvas],['Zoom in',()=>zoomBy(1.2)],['Zoom out',()=>zoomBy(1/1.2)],['Toggle grid',toggleGrid],['Toggle snapping',toggleSnap],['Reset window layout',()=>windows?.reset()]]),
+   menu('View',[['Full canvas',()=>setPanels({parts:false,properties:false,code:false,serial:false,projects:false,output:false,help:false,info:false,instruments:false})],['Parts library',()=>togglePanel('parts')],['Properties panel',()=>togglePanel('properties')],['Code editor',()=>togglePanel('code')],['Sketch libraries',()=>{showPanel('code');setIdeTab('libraries');}],['Serial panel',()=>togglePanel('serial')],['Measurement instruments',()=>showPanel('instruments')],['Fit circuit',fitCanvas],['Zoom in',()=>zoomBy(1.2)],['Zoom out',()=>zoomBy(1/1.2)],['Toggle grid',toggleGrid],['Toggle snapping',toggleSnap],['Reset window layout',()=>windows?.reset()]]),
    menu('Circuit',[['Electrical checks',electricalCheck],['Select tool (V)',()=>setCanvasTool('select')],['Wire tool (W)',()=>setCanvasTool('wire')],['Pan tool (H)',()=>setCanvasTool('pan')],['Insert component',()=>showPanel('parts')],['Fullscreen',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void document.documentElement.requestFullscreen().catch(report);}]]),
-   menu('Simulation',[['Compile sketch',()=>{void build();},()=>locked()||!canBuild()],['Start / resume',()=>{void run();},()=>!canRun()||state()==='Running'],['Pause simulation',()=>control(2),()=>state()!=='Running'],['Reset simulation',()=>control(5),()=>!worker],['Build diagnostics',()=>showPanel('output')]]),
+   menu('Simulation',[['Compile sketch',()=>{void build();},()=>locked()||!canBuild()],['Start / resume',()=>{void run();},()=>!canRun()||state()==='Running'],['Pause simulation',()=>control(2),()=>state()!=='Running'],['Reset simulation',()=>control(5),()=>!worker],['Measurement instruments',()=>showPanel('instruments')],['Build diagnostics',()=>showPanel('output')]]),
    menu('Help',[['Getting started & example labs',()=>navigateHome(true),()=>initializing()||building()],['Shortcuts & model limits',()=>showPanel('help')],['Photo credits',()=>{window.open('/photo-credits.html','_blank','noopener');}]])),
-   h('.tool-ribbon',h('.workspace-tabs',h('button',{'aria-pressed':()=>workspace()==='circuit',onClick:()=>setWorkspace('circuit')},'Circuit'),h('button',{'aria-pressed':()=>workspace()==='pcb',onClick:()=>{setWorkspace('pcb');setPanels(p=>({...p,parts:false,properties:false,code:false,serial:false,output:false,projects:false,help:false,info:false}));}},'PCB')),
+   h('.tool-ribbon',h('.workspace-tabs',h('button',{'aria-pressed':()=>workspace()==='circuit',onClick:()=>setWorkspace('circuit')},'Circuit'),h('button',{'aria-pressed':()=>workspace()==='pcb',onClick:()=>{setWorkspace('pcb');setPanels(p=>({...p,parts:false,properties:false,code:false,serial:false,output:false,projects:false,help:false,info:false,instruments:false}));}},'PCB')),
     h('.quick-add-menu',
       h('button.btn-add-part',{onClick:()=>setShowQuickAdd(v=>!v),'aria-expanded':showQuickAdd,title:'Add component to canvas'},'+ Add Part'),
       ()=>showQuickAdd()?h('.quick-add-dropdown',
@@ -573,7 +586,7 @@ function App() {
         h('button',{style:'grid-column: 1 / -1; background: #e2e8f0; font-weight: 600;',onClick:()=>{setShowQuickAdd(false);showPanel('parts');}},'Browse all components…')
       ):null
     ),
-    h('.tool-group',...(['select','wire','pan']as const).map(value=>h('button',{class:()=>tool()===value?'active':'',onClick:()=>setCanvasTool(value),'aria-pressed':()=>tool()===value},value==='select'?'↖ Select':value==='wire'?'⌁ Wire':'✋ Pan'))),h('.tool-group',button('−',()=>zoomBy(1/1.2),()=>false,'zoom-button'),h('span.zoom-label',()=>zoomPercent()+'%'),button('+',()=>zoomBy(1.2),()=>false,'zoom-button'),button('Fit',fitCanvas)),h('.tool-group',h('label',h('input',{type:'checkbox',checked:grid,onChange:toggleGrid}),' Grid'),h('label',h('input',{type:'checkbox',checked:snap,onChange:toggleSnap}),' Snap')),h('.tool-group.panel-toggles',...(['parts','properties','code','serial','projects','output']as const).map(panel=>h('button',{'aria-pressed':()=>panels()[panel],onClick:()=>togglePanel(panel)},({parts:'Components',properties:'Properties',code:'Code',serial:'Serial',projects:'Examples',output:'Output'})[panel])))),
+    h('.tool-group',...(['select','wire','pan']as const).map(value=>h('button',{class:()=>tool()===value?'active':'',onClick:()=>setCanvasTool(value),'aria-pressed':()=>tool()===value},value==='select'?'↖ Select':value==='wire'?'⌁ Wire':'✋ Pan'))),h('.tool-group',button('−',()=>zoomBy(1/1.2),()=>false,'zoom-button'),h('span.zoom-label',()=>zoomPercent()+'%'),button('+',()=>zoomBy(1.2),()=>false,'zoom-button'),button('Fit',fitCanvas)),h('.tool-group',h('label',h('input',{type:'checkbox',checked:grid,onChange:toggleGrid}),' Grid'),h('label',h('input',{type:'checkbox',checked:snap,onChange:toggleSnap}),' Snap')),h('.tool-group.panel-toggles',...(['parts','properties','code','serial','projects','instruments','output']as const).map(panel=>h('button',{'aria-pressed':()=>panels()[panel],onClick:()=>togglePanel(panel)},({parts:'Components',properties:'Properties',code:'Code',serial:'Serial',projects:'Examples',instruments:'Instruments',output:'Output'})[panel])))),
   h('header',h('button.bl-workspace-home',{onClick:()=>navigateHome(true),disabled:()=>initializing()||building(),title:'ByteLab home — examples and user guide','aria-label':'ByteLab home'},logo(),wordmark(),h('span.bl-home-hint','/ Home')),h('.local','Design. Code. Test.')),
   h('.topbar',h('div',h('input.title',{'aria-label':'Project title',value:()=>project().title,maxLength:200,disabled:locked,onInput:(e:InputEvent)=>change(p=>p.title=(e.target as HTMLInputElement).value)}),h('.project-name',()=>saving()?'Autosaving changes…':(saved()?`Saved locally · ${(codeFree()?'No board · no code':project().board.mcu.toUpperCase())}`:'Unsaved changes · save or export to keep your work'))),
     h('.actions',button('Undo',()=>{undo();},()=>locked()||!canUndo(),'small'),button('Redo',()=>{redo();},()=>locked()||!canRedo(),'small'),button('Save project',()=>{save();},locked),button('Export project',()=>download(project().title+'.json',project())),button('Import',()=>importFile.click(),locked),button('Build sketch',()=>{void build();},()=>locked()||!canBuild(),'primary'))),
@@ -585,11 +598,13 @@ function App() {
     h('button.hold',{disabled:()=>!['button','button-mini'].includes(inputTarget()?.type??'')||!['Running','Paused'].includes(state()),'aria-pressed':()=>inputTarget()?inputPressed(inputTarget()!.id):false,onPointerDown:(e:PointerEvent)=>{if(e.isTrusted)(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);holdInput();},onPointerUp:releaseInput,onPointerCancel:releaseInput,onKeyDown:(e:KeyboardEvent)=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();holdInput();}},onKeyUp:releaseInput,onBlur:releaseInput},'Hold button'),
     h('button',{'class':()=>error()?'status-info error':'status-info','aria-label':'Status information',title:()=>error()?'View error details':'View workspace status',onClick:()=>showInformation(error()?'Action needed':'Workspace status',notice())},()=>error()?'⚠':'ⓘ'),h('.run-info',h('span',{class:()=>led()?'led-state on':'led-state'},()=>{if(codeFree())return 'DC circuit · no code';if(!runnable())return 'Execution unavailable';const leds=project().components.filter(c=>c.type==='led');return leds.length?leds.filter(c=>actuators()[c.id]?.lit).length+'/'+leds.length+' LEDs on':led()?'D13 high':'D13 low';}),h('span.muted',()=>codeFree()?`${(Number(cycle())/16000000).toFixed(3)} s`:`${(Number(cycle())/16000000).toFixed(3)} s · ${cycle()} cycles`),h('button.state',{'aria-label':'Project status',title:()=>notice(),onClick:()=>{if(buildState()==='failed')showPanel('output');showInformation('Project status',boardFor(project()).name+'\nBuild: '+buildState()+'\nSimulation: '+state()+'\nSaved: '+(saved()?'yes':'unsaved changes')+'\n\n'+notice());}},()=>!runnable()?'Layout only':['queued','running'].includes(buildState())?'Building…':buildState()==='failed'?'Build failed':state()==='Failed'?'Simulation failed':codeFree()&&state()==='Created'?'Ready · no code':!hasProgram()&&!codeFree()?'Needs build':state()==='Created'?'Build ready':state()))),
    h('.lower',h('section.panel',h('.panel-head',h('span','Properties & connections'),button('Close properties',()=>togglePanel('properties'),()=>false,'icon-close'),h('span.badge','INTERACTIVE COMPONENTS')),h('.inside',
-    h('.selected-description',()=>{const c=component(),part=c&&parts[c.type];return part?h('div',h('strong',part.name),h('button.info-button',{'aria-label':'Selected part information',title:'Specifications and usage',onClick:()=>showSpecification(part.type)},'ⓘ'),h('span',{class:'part-status '+part.status},part.status),h('div.actuator-reading',{'aria-label':'Actuator state'},()=>Object.entries(actuators()[c!.id]??{}).filter(([key])=>!key.startsWith('lcd')||key==='lcdText').map(([key,v])=>key==='rpm'?'Speed: '+Number(v).toFixed(0)+' RPM':key==='voltageV'?'Voltage: '+Number(v).toFixed(2)+' V':key==='currentMa'?'Current: '+Number(v).toFixed(2)+' mA':key==='powerW'?'Power: '+(Number(v)*1000).toFixed(2)+' mW':key==='brightness'?'Nominal brightness: '+(Number(v)*100).toFixed(0)+'%':key+': '+(typeof v==='number'?v.toFixed(2):typeof v==='string'?v:v?'ON':'OFF')).join(' | '))):null;}),h('.component-tools',h('select',{'aria-label':'Selected component',value:selected,onChange:(e:Event)=>setSelected((e.target as HTMLSelectElement).value)},()=>project().components.map(c=>h('option',{value:c.id,selected:()=>selected()===c.id},c.id))),
+    h('.selected-description',()=>{const c=component(),part=c&&parts[c.type];return part?h('div',h('strong',part.name),h('button.info-button',{'aria-label':'Selected part information',title:'Specifications and usage',onClick:()=>showSpecification(part.type)},'ⓘ'),h('span',{class:'part-status '+part.status},part.status),h('div.actuator-reading',{'aria-label':'Actuator state'},()=>Object.entries(actuators()[c!.id]??{}).filter(([key])=>!key.startsWith('lcd')||key==='lcdText').map(([key,v])=>key==='rpm'?'Speed: '+Number(v).toFixed(0)+' RPM':key==='voltageV'?'Voltage: '+Number(v).toFixed(2)+' V':key==='currentMa'?'Current: '+Number(v).toFixed(2)+' mA':key==='powerW'?'Electrical power: '+(Number(v)*1000).toFixed(2)+' mW':key==='lossW'?'Resistive loss: '+(Number(v)*1000).toFixed(2)+' mW':key==='torqueMNm'?'Torque: '+Number(v).toFixed(2)+' mN·m':key==='stalled'?'Stall: '+(v?'YES':'no'):key==='brightness'?'Nominal brightness: '+(Number(v)*100).toFixed(0)+'%':key+': '+(typeof v==='number'?v.toFixed(2):typeof v==='string'?v:v?'ON':'OFF')).join(' | '))):null;}),h('.component-tools',h('select',{'aria-label':'Selected component',value:selected,onChange:(e:Event)=>setSelected((e.target as HTMLSelectElement).value)},()=>project().components.map(c=>h('option',{value:c.id,selected:()=>selected()===c.id},c.id))),
      button('Rotate',()=>change(p=>{const c=p.components.find(c=>c.id===selected());if(c)c.rotation=(c.rotation+90)%360;}),locked,'small'),
      button('Remove part',removePart,locked,'small'),
      ()=>component()?.type==='text'?h('input',{'aria-label':'Annotation text',value:()=>component()?.properties.text??'',maxLength:200,disabled:locked,onInput:(e:InputEvent)=>change(p=>{p.components.find(c=>c.id===selected())!.properties.text=(e.target as HTMLInputElement).value;})}):null,()=>component()?.type==='led'?h('select',{'aria-label':'LED Color',value:()=>(component()?.properties as any)?.color??'red',disabled:locked,onChange:(e:Event)=>change(p=>{const l=p.components.find(c=>c.id===selected());if(l)(l.properties as any).color=(e.target as HTMLSelectElement).value;})},['red','green','blue','yellow'].map(c=>h('option',{value:c,selected:()=>((component()?.properties as any)?.color??'red')===c},c.toUpperCase()))):null,
      ()=>component()?.type==='resistor'?h('label','Resistance (Ω) ',h('input',{type:'number',min:1,max:10000000,step:'any','aria-label':'Resistance ohms',value:()=>component()?.properties.resistanceOhms??220,disabled:locked,onChange:(e:Event)=>change(p=>{p.components.find(c=>c.id===selected())!.properties.resistanceOhms=Number((e.target as HTMLInputElement).value);})}),h('span',' Power rating (W) '),h('input',{type:'number',min:0.01,max:10,step:'any','aria-label':'Resistor power rating',value:()=>component()?.properties.powerWatts??0.25,disabled:locked,onChange:(e:Event)=>change(p=>{p.components.find(c=>c.id===selected())!.properties.powerWatts=Number((e.target as HTMLInputElement).value);})})):null,
+     ()=>codeFree()&&component()?.type==='battery9v'?h('fieldset.power-properties',h('legend','Battery model'),powerProperty('Internal resistance (Ω)','internalResistanceOhms',100,.001),powerProperty('Trip threshold (mA)','tripCurrentMa',10000,1),h('small','0 Ω keeps the ideal source. A 0 mA threshold disables the simulation trip. Values are experiment settings, not manufacturer ratings.')):null,
+     ()=>codeFree()&&component()?.type==='dc-motor'?h('fieldset.power-properties',h('legend','Mechanical load'),powerProperty('Opposing load (mN·m)','loadTorqueMNm',100,.1),h('small','Opposes either direction. Sufficient load stalls the shaft while current continues to flow. Stop before changing this setting.')):null,
      ()=>temperatureTypes.includes(component()?.type as any)?h('label','Temperature (°C) ',h('input',{type:'range',min:()=>temperatureRange(component()!.type)[0],max:()=>temperatureRange(component()!.type)[1],step:0.5,'aria-label':'Temperature Celsius',value:()=>sensorValue('temperatureC'),disabled:building,onInput:(e:Event)=>adjustSensor('temperatureC',Number((e.target as HTMLInputElement).value))}),h('output',()=>sensorValue('temperatureC')+' °C')):null,
      ()=>component()?.type==='switch'?button('Toggle switch',()=>toggleSwitch(selected()),building,'small'):null,
      ()=>component()?.type==='pir'?button(inputPressed(selected())?'Clear motion':'Trigger motion',()=>triggerPirMotion(),()=>!['Running','Paused'].includes(state()),'small'):null,
@@ -620,7 +635,8 @@ function App() {
      ()=>selectedWire()?button('Delete wire',deleteSelectedWire,locked,'small danger'):null),
     h('.wire-list',()=>project().wires.map(w=>h('.wire-row',{class:w.id===selectedWire()?'wire-row selected':'wire-row',onClick:()=>setSelectedWire(w.id===selectedWire()?undefined:w.id)},h('span',`${w.from.componentId} ${w.from.pinId} → ${w.to.componentId} ${w.to.pinId}`),h('button',{'aria-label':'Remove wire '+w.id,disabled:locked,onClick:(e:MouseEvent)=>{e.stopPropagation();change(p=>p.wires=p.wires.filter(x=>x.id!==w.id));if(selectedWire()===w.id)setSelectedWire(undefined);}},'×')))),
     h('.actions',{style:'margin-top:12px'},...['led','resistor','button','switch','buzzer','pir','ultrasonic','potentiometer','photoresistor','dht22'].map(type=>button('Add '+type+(['ultrasonic','dht22'].includes(type)?' (layout only)':''),()=>add(type),()=>locked()||project().components.length>=500,'small')),button('Clear wires',()=>change(p=>{p.wires=[];setSelectedWire(undefined);}),locked,'small')))),
-    h('section.panel',h('.panel-head',h('span','Build output & trace'),button('Close output',()=>togglePanel('output'),()=>false,'icon-close'),h('.actions',button('Cancel build',()=>{if(job)void api('builds/'+job,'DELETE').catch(report);},()=>!['queued','running'].includes(buildState()),'small'),button('Export trace',exportTrace,()=>count()===0,'small'))),h('.inside',h('.runtime-diagnostic',{class:()=>error()?'runtime-diagnostic error':'runtime-diagnostic'},()=>notice()),h('pre.diagnostics',diagnostics),h('.compiler-issues',()=>issues().map(d=>button(`${d.severity} | line ${d.line}: ${d.message}`,()=>jumpTo(d),()=>false,'diagnostic-link'))),h('.muted',()=>`${count().toLocaleString()} events · generation ${generation()} · trace limit 100,000`)))),
+    h('section.panel',h('.panel-head',h('span','Build output & trace'),button('Close output',()=>togglePanel('output'),()=>false,'icon-close'),h('.actions',button('Cancel build',()=>{if(job)void api('builds/'+job,'DELETE').catch(report);},()=>!['queued','running'].includes(buildState()),'small'),button('Open instruments',()=>showPanel('instruments'),()=>false,'small'),button('Export trace',exportTrace,()=>count()===0,'small'))),h('.inside',h('.runtime-diagnostic',{class:()=>error()?'runtime-diagnostic error':'runtime-diagnostic'},()=>notice()),h('pre.diagnostics',diagnostics),h('.compiler-issues',()=>issues().map(d=>button(`${d.severity} | line ${d.line}: ${d.message}`,()=>jumpTo(d),()=>false,'diagnostic-link'))),h('.muted',()=>`${count().toLocaleString()} events · generation ${generation()} · trace limit 100,000`)))),
+   meter.element,
    h('section.panel.serial-panel',h('.panel-head',h('span','Serial monitor | TX | 8N1'),button('Close serial',()=>togglePanel('serial'),()=>false,'icon-close'),button('Clear serial',()=>{setSerial('');setSerialDropped(0);},()=>false,'small')),h('pre.serial',{'aria-label':'Serial output'},()=>serial()||'Build and run a sketch using Serial.begin(115200) and Serial.println().'),h('.inside.muted',()=>serialDropped()?`${serialDropped()} earlier display bytes omitted. Full accepted bytes remain in the trace.`:'Latest 16 KiB | receive only | timestamps retained in exported trace')),
    h('.library',h('.panel-head',h('strong','Projects & examples'),button('Close examples',()=>togglePanel('projects'),()=>false,'icon-close')),h('select',{'aria-label':'Saved projects',onChange:(e:Event)=>{const p=library().find(p=>p.id===(e.target as HTMLSelectElement).value);if(p)switchProject(p);},disabled:locked},h('option',{value:''},'Open a saved project…'),()=>library().map(p=>h('option',{value:p.id},p.title))),
      button('Breadboard blink example',()=>switchProject(breadboardExample()),locked,'small'),button('Servo knob example',()=>switchProject(roboticsExample('servo')),locked,'small'),button('Stepper example',()=>switchProject(roboticsExample('stepper')),locked,'small'),button('Relay example',()=>switchProject(roboticsExample('relay')),locked,'small'),button('New blank project',()=>switchProject(newProject('blank')),locked,'small'),
@@ -633,6 +649,7 @@ function App() {
      button('Motion detector example',()=>switchProject(sensorExample('pir')),locked,'small'),
      button('Mega LCD example',()=>switchProject(megaDashboardExample()),locked,'small'),...(['mega','pico','stm32-l031']as const).map(type=>button('New '+parts[type].name+(parts[type].status==='layout'?' (layout only)':''),()=>switchProject(newBoardProject(type)),locked,'small')),
      button('New Arduino Uno project',()=>switchProject(newProject('uno')),locked,'small'),
+     button('Battery sag and motor load lab',()=>switchProject(dcPowerExample()),locked,'small'),
      button('Battery and motor example',()=>switchProject(dcMotorExample()),locked,'small'),
      button('Battery, button & LED example',()=>switchProject(dcLedExample()),locked,'small'),
      button('New Nano project',()=>switchProject(newProject('nano')),locked,'small'),

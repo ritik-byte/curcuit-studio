@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-10-06T11:39:23.377Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "landingLab": true,
+      "startupPreflight": true,
+      "voltageSag": true,
+      "supplyCurrentInMeter": true,
+      "loadAndStall": true,
+      "resistiveLoss": true,
+      "invalidSettingRejected": true,
+      "saveReload": true,
+      "overcurrentDiagnostic": true,
+      "recoveryAndReset": true,
+      "responsive": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "landingLab": true,
+      "startupPreflight": true,
+      "voltageSag": true,
+      "supplyCurrentInMeter": true,
+      "loadAndStall": true,
+      "resistiveLoss": true,
+      "invalidSettingRejected": true,
+      "saveReload": true,
+      "overcurrentDiagnostic": true,
+      "recoveryAndReset": true,
+      "responsive": true,
+      "errors": []
+    }
+  ]
+}

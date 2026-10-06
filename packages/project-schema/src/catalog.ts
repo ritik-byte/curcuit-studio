@@ -87,7 +87,7 @@ const additions:PartDefinition[]=[
  part('flipflop-dsr','D/S/R flip-flop','Logic','D CLK SET RESET Q QN','chip','Clocked storage with set/reset; layout only.'),
  part('clock','Clock generator','Power & tools','CLK GND','tool','Digital clock source; layout only.','wokwi-clock-generator'),
  part('analyzer','Logic analyzer','Power & tools','D0 D1 D2 D3 D4 D5 D6 D7 GND','tool','Eight-channel probe; acquisition engine pending.','wokwi-logic-analyzer'),
- part('battery9v','9V battery','Power & tools','+ -','tool','Ideal 9V battery: + to board VIN, - to GND. The board regulator supplies 5V. No discharge or current model.'),
+ part('battery9v','9V battery','Power & tools','+ -','tool','9V source with optional internal resistance and current-trip threshold in code-free DC circuits. AVR VIN remains an ideal regulated supply.'),
  part('supply12','12V motor supply','Power & tools','+ -','tool','Ideal 12V source for the A4988 example. No load current model.'),
  part('breadboard','Breadboard','Power & tools',Array.from({length:10},(_,r)=>['a','b','c','d','e','f','g','h','i','j'].map(c=>c+(r+1)).join(' ')).join(' '),'tool','10-column prototyping breadboard with connected vertical tie-strips.','wokwi-breadboard-half'),
  part('text','Text annotation','Power & tools','','tool','A note for the circuit diagram.','wokwi-text'),

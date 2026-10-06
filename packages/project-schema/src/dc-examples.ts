@@ -1,4 +1,11 @@
 import {newProject,parseProject,type Project} from './storage.ts';
+export function dcPowerExample():Project{
+ const p=dcMotorExample();p.title='Battery sag and motor load';
+ p.components.find(c=>c.type==='battery9v')!.properties={internalResistanceOhms:2,tripCurrentMa:600};
+ p.components.find(c=>c.type==='dc-motor')!.properties={loadTorqueMNm:4};
+ p.components.find(c=>c.type==='switch')!.properties.closed=true;
+ return parseProject(p);
+}
 export function dcMotorExample():Project {
  const p=newProject('blank');p.title='Battery, switch and DC motor';
  for(const [id,type,x,y,properties]of [

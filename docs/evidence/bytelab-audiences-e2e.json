@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-10-06T07:29:05.700Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "audiences": 4,
+      "exampleLaunches": 4,
+      "keyboardTabs": true,
+      "responsiveWidths": [
+        320,
+        390,
+        768,
+        900,
+        1440
+      ],
+      "localHealth": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "audiences": 4,
+      "exampleLaunches": 4,
+      "keyboardTabs": true,
+      "responsiveWidths": [
+        320,
+        390,
+        768,
+        900,
+        1440
+      ],
+      "localHealth": true,
+      "errors": []
+    }
+  ]
+}

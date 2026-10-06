@@ -1,4 +1,4 @@
-// Package api is the loopback-only, session-scoped control plane for the private POC.
+// Package api is the session-scoped control plane, served behind a trusted gateway.
 package api
 
 import (
@@ -37,6 +37,8 @@ type Job struct {
 	cancel       context.CancelFunc
 }
 type Server struct {
+	publicOrigin    string
+	publicHost      string
 	mu              sync.Mutex
 	static          string
 	build           func(context.Context, []byte, string) worker.Result
@@ -61,8 +63,22 @@ func New(static string, build func(context.Context, []byte) worker.Result) *Serv
 	return NewTargets(static, func(ctx context.Context, source []byte, _ string) worker.Result { return build(ctx, source) })
 }
 func NewTargets(static string, build func(context.Context, []byte, string) worker.Result) *Server {
+	s, err := NewTargetsForOrigin(static, build, "")
+	if err != nil {
+		panic(err) // the built-in loopback default must always be valid
+	}
+	return s
+}
+
+// NewTargetsForOrigin rejects invalid configuration before starting workers.
+// This changes request validation only; the listener stays bound to loopback.
+func NewTargetsForOrigin(static string, build func(context.Context, []byte, string) worker.Result, configuredOrigin string) (*Server, error) {
+	allowedOrigin, allowedHost, err := publicOrigin(configuredOrigin)
+	if err != nil {
+		return nil, err
+	}
 	ctx, cancel := context.WithCancel(context.Background())
-	s := &Server{static: static, build: build, sessions: map[string]time.Time{}, jobs: map[string]*Job{}, queue: make(chan *Job, 3), ctx: ctx, cancel: cancel, done: make(chan struct{}), maintenanceDone: make(chan struct{})}
+	s := &Server{publicOrigin: allowedOrigin, publicHost: allowedHost, static: static, build: build, sessions: map[string]time.Time{}, jobs: map[string]*Job{}, queue: make(chan *Job, 3), ctx: ctx, cancel: cancel, done: make(chan struct{}), maintenanceDone: make(chan struct{})}
 	go s.work()
 	go func() {
 		defer close(s.maintenanceDone)
@@ -79,7 +95,7 @@ func NewTargets(static string, build func(context.Context, []byte, string) worke
 			}
 		}
 	}()
-	return s
+	return s, nil
 }
 func (s *Server) Close() {
 	s.cancel()
@@ -169,15 +185,24 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
-	if r.Host != "127.0.0.1:8787" {
+	if r.Host != s.publicHost {
 		reject(w, 403, "HOST_REJECTED")
+		return
+	}
+	if r.URL.Path == "/healthz" {
+		if r.Method != http.MethodGet {
+			w.Header().Set("Allow", "GET")
+			reject(w, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED")
+			return
+		}
+		reply(w, http.StatusOK, map[string]string{"status": "ok", "service": "bytelab"})
 		return
 	}
 	if !strings.HasPrefix(r.URL.Path, "/api/") {
 		s.asset(w, r)
 		return
 	}
-	if r.Header.Get("X-Circuit-Client") != "1" || (r.Header.Get("Origin") != origin && !(r.Header.Get("Origin") == "" && r.Header.Get("Sec-Fetch-Site") == "same-origin")) {
+	if r.Header.Get("X-Circuit-Client") != "1" || (r.Header.Get("Origin") != s.publicOrigin && !(r.Header.Get("Origin") == "" && r.Header.Get("Sec-Fetch-Site") == "same-origin")) {
 		reject(w, 403, "ORIGIN_REJECTED")
 		return
 	}

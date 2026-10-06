@@ -719,3 +719,41 @@ associated screenshots. Production app is deployed locally at 127.0.0.1:8787.
   interaction, workspace colors, and mobile widths 320/390/768px. White on the
   primary forest button measures 7.81:1 contrast.
 - Deployed locally; evidence: `docs/evidence/bytelab-premium-theme.json`.
+
+## 2026-10-06 — Audience workflows and cloud foundation
+
+- Added four landing-page audience workflows with one-click examples, accessible
+  keyboard tabs, and responsive layouts using the existing premium theme.
+- Added strict configurable public-origin validation and a process-liveness
+  endpoint while retaining the local listener and default origin.
+- Documented actual cloud architecture, sizing estimates, deployment steps,
+  example configuration, and remaining public-release requirements.
+- TypeScript, production build, Go API race tests and Go vet passed. Chrome and
+  Edge passed audience workflows and existing home/build/save regression checks.
+- Deployed locally and verified built/deployed asset hashes. No cloud deployment.
+  Details: `docs/AUDIENCES_CLOUD_FOUNDATION_ACCEPTANCE.md`.
+
+## 2026-10-06 — Virtual multimeter and continuity tester
+
+- Added a movable/resizable Instruments output panel with voltage, branch current,
+  offline continuity, Hold, optional continuity sound, and keyboard-accessible
+  controls matching the ByteLab theme.
+- Added non-editing red/black canvas probes, worker DC node telemetry, floating
+  reference detection, passive equivalent resistance, and explicit model limits.
+- Telemetry is enabled only while the panel is open and restricted to selected
+  terminals. Failed/stopped/reset simulations do not present old readings as live.
+- 150 Node tests passed, followed by 13 targeted DC/instrument checks after the
+  telemetry optimization. TypeScript and production build passed.
+- Browser evidence and coverage: `docs/INSTRUMENTS_ACCEPTANCE.md`.
+
+## 2026-10-06 — DC power and motor-load phase
+
+- Added configurable source resistance, terminal sag, battery current/output power
+  and internal loss. Added optional simulation overcurrent trip with measured values.
+- Added opposing mechanical load, static stall, torque and winding loss to the
+  generic DC motor. Existing ideal/no-load project defaults remain compatible.
+- Added startup electrical checks, a landing/example power lab, saved settings,
+  parameter validation and explicit rejection of DC-only power settings in AVR runs.
+- 156 Node tests passed; 19 targeted tests passed after the final parameter-boundary
+  adjustment. TypeScript, web build, Chrome/Edge power and home suites passed.
+- Installed locally. Scope, sources, equations and evidence: `docs/DC_POWER_ACCEPTANCE.md`.

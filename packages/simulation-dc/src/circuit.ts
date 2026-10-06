@@ -1,18 +1,28 @@
 import {parseProject,type Project} from '../../project-schema/src/storage.ts';
 import {isCodeFree} from '../../project-schema/src/boards.ts';
 import {ledForwardVoltage} from '../../project-schema/src/electrical-models.ts';
+import profile from '../../project-schema/uno-profile.json' with {type:'json'};
 
-export const DC_MODEL_REVISION='dc-circuit-v2';
+export const DC_MODEL_REVISION='dc-circuit-v3';
 // Generic demonstration motor, not vendor ratings. SI units; inductance omitted.
 export const MOTOR={resistance:18,constant:0.02,inertia:0.00002,damping:0.00001};
-type Branch={id:string;type:'dc-motor'|'resistor'|'led'|'buzzer';a:string;b:string;resistance:number;rating:number;forwardV?:number};
-export type Reading={id:string;voltageV:number;currentMa:number;powerW?:number;rpm?:number;angle?:number;lit?:number;active?:number;brightness?:number};
+type Branch={id:string;type:'dc-motor'|'resistor'|'led'|'buzzer'|'source-resistance';a:string;b:string;resistance:number;rating:number;forwardV?:number;loadTorque?:number};
+export type Reading={id:string;voltageV:number;currentMa:number;powerW?:number;lossW?:number;torqueMNm?:number;stalled?:number;rpm?:number;angle?:number;lit?:number;active?:number;brightness?:number};
+export type ElectricalSnapshot={terminals:Record<string,{voltageV:number;reference:string}>;branches:Reading[]};
 
 export class DcCircuit {
  readonly project:Project;
  readonly contacts=new Map<string,boolean>();
  private speed=new Map<string,number>();private angle=new Map<string,number>();
  private branches:Branch[]=[];private fixed=new Map<string,number>();private nodes:string[]=[];
+ private terminalNodes=new Map<string,string>();private references=new Map<string,string>();
+ private latest:{voltages:Map<string,number>;branches:Reading[]}|undefined;
+ private supply!:{id:string;plus:string;minus:string;internal:string;resistance:number;tripMa:number};
+ measurements(pins?:string[]):ElectricalSnapshot|undefined{
+  const last=this.latest;if(!last)return;
+  const nodes=pins?pins.filter(pin=>this.terminalNodes.has(pin)).map(pin=>[pin,this.terminalNodes.get(pin)!]as const):[...this.terminalNodes];
+  return{terminals:Object.fromEntries(nodes.map(([pin,node])=>[pin,{voltageV:last.voltages.get(node)??0,reference:this.references.get(node)??'floating:'+node}])),branches:last.branches};
+ }
  constructor(raw:unknown){
   this.project=parseProject(raw);if(!isCodeFree(this.project))throw new Error('DC_PROJECT_REQUIRED');
   const supported=new Set(['battery9v','dc-motor','switch','button','button-mini','resistor','breadboard','text','led','buzzer']);
@@ -28,6 +38,7 @@ export class DcCircuit {
  }
  contact(id:string,closed:boolean){if(!this.contacts.has(id)||typeof closed!=='boolean')throw new Error('INVALID_INPUT');this.contacts.set(id,closed);this.rebuild();}
  private rebuild(){
+  this.latest=undefined;this.references.clear();this.terminalNodes.clear();
   const parent=new Map<string,string>(),components=new Map(this.project.components.map(c=>[c.id,c]));
   const root=(k:string):string=>{let r=k;while(parent.has(r))r=parent.get(r)!;while(parent.has(k)){const next=parent.get(k)!;parent.set(k,r);k=next;}return r;};
   const join=(a:string,b:string)=>{a=root(a);b=root(b);if(a!==b)parent.set(a,b);};
@@ -36,10 +47,14 @@ export class DcCircuit {
   for(const [id,closed]of this.contacts)if(closed)join(id+':1',id+':2');
   const battery=this.project.components.find(c=>c.type==='battery9v')!,plus=root(battery.id+':+'),minus=root(battery.id+':-');
   if(plus===minus)throw new Error('DC_BATTERY_SHORT:'+battery.id);
-  this.fixed=new Map([[minus,0],[plus,9]]);this.branches=[];
+  const resistance=Number(battery.properties.internalResistanceOhms??0),internal=resistance>0?'@battery-source':plus;
+  this.supply={id:battery.id,plus,minus,internal,resistance,tripMa:Number(battery.properties.tripCurrentMa??0)};
+  this.fixed=new Map([[minus,0],[internal,9]]);this.branches=[];
+  for(const c of this.project.components)for(const pin of (profile.pins as Record<string,string[]>)[c.type]??[])this.terminalNodes.set(c.id+':'+pin,root(terminal(c.id,pin)));
+  this.references.set(minus,'supply');this.references.set(plus,'supply');
   for(const c of this.project.components){
    if(c.type==='dc-motor'){
-    this.branches.push({id:c.id,type:'dc-motor',a:root(c.id+':+'),b:root(c.id+':-'),resistance:MOTOR.resistance,rating:0});
+    this.branches.push({id:c.id,type:'dc-motor',a:root(c.id+':+'),b:root(c.id+':-'),resistance:MOTOR.resistance,rating:0,loadTorque:Number(c.properties.loadTorqueMNm??0)/1000});
    }else if(c.type==='resistor'){
     this.branches.push({id:c.id,type:'resistor',a:root(c.id+':1'),b:root(c.id+':2'),resistance:Number(c.properties.resistanceOhms),rating:Number(c.properties.powerWatts??0.25)});
    }else if(c.type==='led'){
@@ -49,11 +64,12 @@ export class DcCircuit {
     this.branches.push({id:c.id,type:'buzzer',a:root(c.id+':POS'),b:root(c.id+':NEG'),resistance:100,rating:0.25});
    }
   }
+  if(resistance>0)this.branches.push({id:battery.id,type:'source-resistance',a:internal,b:plus,resistance,rating:0});
   const adjacency=new Map<string,Set<string>>();
   for(const {a,b}of this.branches){if(!adjacency.has(a))adjacency.set(a,new Set());if(!adjacency.has(b))adjacency.set(b,new Set());adjacency.get(a)!.add(b);adjacency.get(b)!.add(a);}
   const seen=new Set<string>();
   // Give each floating island an arbitrary reference; no source is invented.
-  for(const start of adjacency.keys())if(!seen.has(start)){const pending=[start],island:string[]=[];while(pending.length){const n=pending.pop()!;if(seen.has(n))continue;seen.add(n);island.push(n);for(const next of adjacency.get(n)??[])pending.push(next);}if(!island.some(n=>this.fixed.has(n)))this.fixed.set(start,0);}
+  for(const start of adjacency.keys())if(!seen.has(start)){const pending=[start],island:string[]=[];while(pending.length){const n=pending.pop()!;if(seen.has(n))continue;seen.add(n);island.push(n);for(const next of adjacency.get(n)??[])pending.push(next);}const powered=island.some(n=>this.fixed.has(n));if(!powered)this.fixed.set(start,0);for(const n of island)this.references.set(n,powered?'supply':'floating:'+start);}
   this.nodes=[...adjacency.keys()].filter(n=>!this.fixed.has(n));
  }
  step(dt:number):Reading[]{
@@ -65,7 +81,7 @@ export class DcCircuit {
    for(const b of this.branches){
     let g=0,emf=0;
     if(b.type==='dc-motor'){g=1/b.resistance;emf=MOTOR.constant*this.speed.get(b.id)!;}
-    else if(b.type==='resistor'||b.type==='buzzer'){g=1/b.resistance;}
+    else if(b.type==='resistor'||b.type==='buzzer'||b.type==='source-resistance'){g=1/b.resistance;}
     else if(b.type==='led'){
      if(conductanceLeds.has(b.id)){g=1/b.resistance;emf=b.forwardV!;}
      else{g=1e-9;emf=0;}
@@ -99,7 +115,10 @@ export class DcCircuit {
    if(!changed)break;
    voltages=solve(activeLeds);
   }
-  return this.branches.map(b=>{
+  const currents=new Map(this.branches.map(b=>{const v=voltages.get(b.a)!-voltages.get(b.b)!;return[b.id,b.type==='dc-motor'?(v-MOTOR.constant*this.speed.get(b.id)!)/b.resistance:b.type==='led'?Math.max(0,(v-b.forwardV!)/b.resistance):v/b.resistance];}));
+  const supplyCurrent=this.supply.resistance>0?currents.get(this.supply.id)!:this.branches.reduce((sum,b)=>sum+(b.a===this.supply.plus?currents.get(b.id)!:0)-(b.b===this.supply.plus?currents.get(b.id)!:0),0);
+  if(this.supply.tripMa>0&&Math.abs(supplyCurrent)*1000>this.supply.tripMa+1e-6)throw new Error('DC_SUPPLY_OVERCURRENT:'+this.supply.id+':'+(Math.abs(supplyCurrent)*1000).toFixed(2)+':'+this.supply.tripMa);
+  const readings:Reading[]=this.branches.filter(b=>b.type!=='source-resistance').map(b=>{
    const voltageV=voltages.get(b.a)!-voltages.get(b.b)!;
    if(b.type==='resistor'){
     const current=voltageV/b.resistance,powerW=current*current*b.resistance;
@@ -108,10 +127,14 @@ export class DcCircuit {
    }
    if(b.type==='dc-motor'){
     const omega=this.speed.get(b.id)??0,current=(voltageV-MOTOR.constant*omega)/b.resistance;
-    const speed=omega+dt*(MOTOR.constant*current-MOTOR.damping*omega)/MOTOR.inertia;
+    const torque=MOTOR.constant*current-MOTOR.damping*omega,load=b.loadTorque??0;
+    // Opposing constant load with static holding at zero, never energy injection.
+    const net=Math.abs(omega)<1e-12?Math.sign(torque)*Math.max(0,Math.abs(torque)-load):torque-Math.sign(omega)*load;
+    let speed=omega+dt*net/MOTOR.inertia;
+    if(omega!==0&&Math.sign(speed)!==Math.sign(omega)&&Math.abs(torque)<=load)speed=0;
     const angle=((this.angle.get(b.id)!+speed*dt*180/Math.PI)%360+360)%360;
     this.speed.set(b.id,speed);this.angle.set(b.id,angle);
-    return{id:b.id,voltageV,currentMa:current*1000,rpm:speed*60/(2*Math.PI),angle};
+    return{id:b.id,voltageV,currentMa:current*1000,rpm:speed*60/(2*Math.PI),angle,powerW:voltageV*current,lossW:current*current*b.resistance,torqueMNm:MOTOR.constant*current*1000,stalled:Math.abs(speed)<1e-9&&Math.abs(current)>1e-6&&load>=Math.abs(MOTOR.constant*current)?1:0};
    }
    if(b.type==='led'){
     const on=voltageV>b.forwardV!,current=on?(voltageV-b.forwardV!)/b.resistance:0;
@@ -120,8 +143,12 @@ export class DcCircuit {
     const brightness=on?Math.min(1,Math.max(0.1,currentMa/20)):0;
     return{id:b.id,voltageV,currentMa,lit:on?1:0,brightness};
    }
-   const current=Math.max(0,voltageV/b.resistance);
+   const current=voltageV/b.resistance;
    return{id:b.id,voltageV,currentMa:current*1000,active:voltageV>3?1:0};
   });
+  const terminalVoltage=voltages.get(this.supply.plus)!-voltages.get(this.supply.minus)!;
+  readings.push({id:this.supply.id,voltageV:terminalVoltage,currentMa:supplyCurrent*1000,powerW:terminalVoltage*supplyCurrent,lossW:supplyCurrent*supplyCurrent*this.supply.resistance});
+  this.latest={voltages,branches:readings};
+  return readings;
  }
 }

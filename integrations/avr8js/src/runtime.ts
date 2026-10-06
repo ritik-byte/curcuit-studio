@@ -9,9 +9,10 @@ export interface RuntimeEvent {
   schemaVersion: 1; generation: string; cycle: string; sequence: string;
   pin?: `D${number}`; drive?: "LOW" | "HIGH" | "Z" | "PULLUP"; byte?:number;
   display?:LcdFrame&{componentId:string};
-  actuator?:{componentId:string;property:'angle'|'steps'|'energized'|'lit'|'active'|'channels'|'currentMa'|'powerW'|'brightness'|'rpm'|'voltageV';value:number|boolean};
+  actuator?:{componentId:string;property:'angle'|'steps'|'energized'|'lit'|'active'|'channels'|'currentMa'|'powerW'|'lossW'|'torqueMNm'|'stalled'|'brightness'|'rpm'|'voltageV';value:number|boolean};
 }
 export interface Runtime {
+  measurements?(pins?:string[]): import('../../../packages/simulation-dc/src/circuit.ts').ElectricalSnapshot|undefined;
   command(id: bigint, kind: number): void;
   step(): RuntimeEvent[];
   advance(until: bigint, instructions?: number): RuntimeEvent[];

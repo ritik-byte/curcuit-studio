@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-05T12:30:41.538Z",
+  "recordedAt": "2026-10-06T11:39:38.409Z",
   "results": [
     {
       "browser": "Chrome",
@@ -23,7 +23,7 @@
     },
     {
       "browser": "Edge",
-      "version": "154.0.4258.53",
+      "version": "154.0.4258.62",
       "brand": true,
       "blankAndBoardStarters": 7,
       "exampleLaunches": 6,

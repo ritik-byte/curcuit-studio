@@ -100,7 +100,8 @@ export async function createCanvas(
   viewChanged?: (zoom:number)=>void,
   wireActions?:{bend:(point:WirePoint)=>void;cancel:()=>void},
   pressButton?:(id:string,down:boolean)=>void,
-  adjustSensor?:(id:string,value:number,key?:'value'|'lux')=>void
+  adjustSensor?:(id:string,value:number,key?:'value'|'lux')=>void,
+  probing?:()=>boolean
 ) {
   const app = new Application();
   await app.init({resizeTo:host, background:0xf2f5f4, antialias:true, resolution:Math.min(devicePixelRatio,2), autoDensity:true, preference:"webgl"});
@@ -120,6 +121,7 @@ export async function createCanvas(
   let heldButton:string|undefined;
   function releaseButton(){if(heldButton){const id=heldButton;heldButton=undefined;pressButton?.(id,false);}}
   let wirePaths=new Map<string,WirePoint[]>();
+  let probes={red:'',black:''};
   let actuatorValues:Record<string,Record<string,number|boolean|string>>={};
   let zoom=1,panX=10,panY=10,showGrid=true,snap=true,tool:'select'|'wire'|'pan'='select';
   let panning:{x:number;y:number;px:number;py:number}|undefined;
@@ -192,6 +194,12 @@ export async function createCanvas(
       stroke(path,0x142833,width+2,.24,1.8);stroke(path,0x142833,width+1);stroke(path,color,width);stroke(path,0xffffff,width*.26,.32,-.5);
       for(const p of [path[0],path.at(-1)!])cableLayer.addChild(new Graphics().circle(p.x,p.y,3.3).fill(0x142833).circle(p.x,p.y,2.2).fill(color).circle(p.x-.5,p.y-.7,.7).fill(0xffffff));
       if(w.id===selectedWireId)for(const p of w.points??[])cableLayer.addChild(new Graphics().circle(p.x,p.y,4/scale).fill(0xffffff).stroke({color:0x285b4b,width:1.5/scale}));
+    }
+    for(const [name,value]of Object.entries(probes)){
+      const [id,pinId]=value.split(':'),c=byId.get(id);if(!c||!pinId)continue;
+      const[x,y]=point(c,pinId),color=name==='red'?0xb52f35:0x24322e,offset=name==='red'?-24:24;
+      cableLayer.addChild(new Graphics().circle(x,y,7/scale).fill(0xffffff).stroke({color,width:2.5/scale}).moveTo(x,y).lineTo(x+18/scale,y+offset/scale).stroke({color,width:2/scale}));
+      const badge=label(name==='red'?'V+':'COM',x+20/scale,y+offset/scale-5/scale,11/scale,color);cableLayer.addChild(badge);
     }
     if(draftPin){
       const c=byId.get(draftPin.componentId);if(c){const[x,y]=point(c,draftPin.pinId),target=hoverPin??mouseWorld,path=wirePath({x,y},target,draftBends),color=Number.parseInt(draftColor.slice(1),16);
@@ -595,8 +603,8 @@ export async function createCanvas(
     }}return nearestPin(candidates,p,radiusPx/scene.scale.x);
   }
   function updateHover(e:PointerEvent){
-    mouseWorld=world(e.clientX,e.clientY);hoverPin=!locked&&tool!=='pan'&&!panning&&!drag?findPin(mouseWorld,e.pointerType==='touch'?21:13):undefined;
-    tooltip.hidden=!hoverPin;if(hoverPin){tooltip.textContent=hoverPin.componentId+' · '+hoverPin.pinId+(draftPin?' — click to connect':' — click or drag to wire');const r=host.getBoundingClientRect();tooltip.style.left=Math.max(6,Math.min(host.clientWidth-270,e.clientX-r.left+15))+'px';tooltip.style.top=Math.max(6,Math.min(host.clientHeight-45,e.clientY-r.top+18))+'px';}
+    mouseWorld=world(e.clientX,e.clientY);hoverPin=(!locked||probing?.())&&tool!=='pan'&&!panning&&!drag?findPin(mouseWorld,e.pointerType==='touch'?21:13):undefined;
+    tooltip.hidden=!hoverPin;if(hoverPin){tooltip.textContent=hoverPin.componentId+' · '+hoverPin.pinId+(probing?.()?' — click to place probe':draftPin?' — click to connect':' — click or drag to wire');const r=host.getBoundingClientRect();tooltip.style.left=Math.max(6,Math.min(host.clientWidth-270,e.clientX-r.left+15))+'px';tooltip.style.top=Math.max(6,Math.min(host.clientHeight-45,e.clientY-r.top+18))+'px';}
     app.canvas.style.cursor=panning?'grabbing':tool==='pan'?'grab':hoverPin||draftPin||tool==='wire'?'crosshair':hitPart(mouseWorld.x,mouseWorld.y)&&!locked?'move':'default';
   }
   function cancelDrag(){releaseButton();if(drag){const c=current.components.find(c=>c.id===drag!.id);if(c)c.position={x:drag.x,y:drag.y};drag=undefined;scheduleDraw();}pinGesture=undefined;panning=undefined;}
@@ -614,7 +622,8 @@ export async function createCanvas(
     if(e.button!==0&&e.button!==1)return;e.preventDefault();app.canvas.focus({preventScroll:true});app.canvas.setPointerCapture(e.pointerId);
     if(tool==='pan'||e.button===1){panning={x:e.clientX,y:e.clientY,px:panX,py:panY};tooltip.hidden=true;return;}
     updateHover(e);const p=mouseWorld;
-    if(hoverPin){if(!draftPin)pinGesture={source:hoverPin,startX:e.clientX,startY:e.clientY};pin(hoverPin.componentId,hoverPin.pinId);scheduleDraw();return;}
+    if(hoverPin){if(!draftPin&&!probing?.())pinGesture={source:hoverPin,startX:e.clientX,startY:e.clientY};pin(hoverPin.componentId,hoverPin.pinId);scheduleDraw();return;}
+    if(probing?.())return;
     if(draftPin&&!locked){wireActions?.bend({x:Math.max(-100000,Math.min(100000,snap?Math.round(p.x/10)*10:Math.round(p.x))),y:Math.max(-100000,Math.min(100000,snap?Math.round(p.y/10)*10:Math.round(p.y)))});return;}
     const wire=[...wirePaths].reverse().find(([,path])=>wireDistance(p,path)<=7/scene.scale.x);if(wire){selectWire?.(wire[0]);return;}
     const c=hitPart(p.x,p.y);if(c){if(!locked&&tool==='select')drag={id:c.id,startX:e.clientX,startY:e.clientY,x:c.position.x,y:c.position.y,nextX:c.position.x,nextY:c.position.y,scale:scene.scale.x};selectPart?.(c.id);selectWire?.(undefined);if(locked&&['button','button-mini'].includes(c.type)){heldButton=c.id;pressButton?.(c.id,true);}if(locked&&c.type==='switch')toggleSwitch?.(c.id);if(locked&&c.type==='pir')triggerPir?.(c.id);return;}
@@ -634,6 +643,7 @@ export async function createCanvas(
   window.addEventListener('blur',()=>{cancelDrag();hoverPin=undefined;tooltip.hidden=true;wireActions?.cancel();});window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelDrag();});
 
   return {
+    setProbes(value:{red:string;black:string}){if(value.red!==probes.red||value.black!==probes.black){probes=value;scheduleDraw();}},
     update(p: Project, on: boolean, down: boolean, disabled: boolean, wireSelection?: string,values:Record<string,Record<string,number|boolean|string>>={},selection?:string,drafting?:{componentId:string;pinId:string},bends:WirePoint[]=[],color='#0d9488') {
       current = structuredClone(p);
       if(drag){const c=current.components.find(c=>c.id===drag!.id);if(c)c.position={x:drag.nextX,y:drag.nextY};}
