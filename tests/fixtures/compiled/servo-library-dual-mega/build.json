@@ -1,0 +1,8 @@
+{
+  "name": "dual-mega",
+  "target": "arduino:avr:mega",
+  "state": "succeeded",
+  "sourceHash": "75f45fef4dcb522a1402f6f8cb2e6a91a3192dd8906d3ecdb7560b3ac99ed477",
+  "firmwareHash": "81a21efce2a3cfe444a1d6627e7baad9fd83f1ba3ab65ec7a79a4691273924d1",
+  "library": "Servo 1.3.0"
+}

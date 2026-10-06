@@ -1,0 +1,8 @@
+{
+  "name": "many-mega",
+  "target": "arduino:avr:mega",
+  "state": "succeeded",
+  "sourceHash": "e367ecd326710820e4328fc068a5522fa2a7caa4d4ab13193bad9874935f898a",
+  "firmwareHash": "a046efaeed1f565b725965c60f9e75a14b15c3f2b25c4d4a3946537ec0542688",
+  "library": "Servo 1.3.0"
+}

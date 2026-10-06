@@ -1,0 +1,37 @@
+{
+  "recordedAt": "2026-10-06T13:35:24.894Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "153.0.8010.54",
+      "libraryBadge": true,
+      "example": true,
+      "saveReload": true,
+      "boards": [
+        "uno",
+        "mega"
+      ],
+      "oppositeKnobMotion": true,
+      "pause": true,
+      "reset": true,
+      "faultMessage": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "version": "154.0.4258.62",
+      "libraryBadge": true,
+      "example": true,
+      "saveReload": true,
+      "boards": [
+        "uno",
+        "mega"
+      ],
+      "oppositeKnobMotion": true,
+      "pause": true,
+      "reset": true,
+      "faultMessage": true,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,2160 @@
+{
+  "schemaVersion": 1,
+  "id": "project-d54857ba-5b6a-4030-af6f-a68c7579cbbd",
+  "revision": 1,
+  "title": "Arduino Mega 2560 project",
+  "board": {
+    "profile": "mega-digital-v1",
+    "mcu": "atmega2560",
+    "clockHz": 16000000,
+    "flashBytes": 262144,
+    "sramBytes": 8192,
+    "applicationBytes": 253952
+  },
+  "components": [
+    {
+      "id": "mega",
+      "type": "mega",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 60,
+        "y": 100
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-0",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 350,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-1",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 500,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-2",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-3",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 800,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-4",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 950,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-5",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 1100,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-6",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 350,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-7",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 500,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-8",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-9",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 800,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-10",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 950,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-11",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 1100,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-12",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 350,
+        "y": 300
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-13",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 500,
+        "y": 300
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-14",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 300
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-15",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 800,
+        "y": 300
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-16",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 950,
+        "y": 300
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-17",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 1100,
+        "y": 300
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-18",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 350,
+        "y": 450
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-19",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 500,
+        "y": 450
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-20",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 450
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-21",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 800,
+        "y": 450
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-22",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 950,
+        "y": 450
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-23",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 1100,
+        "y": 450
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-24",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 350,
+        "y": 600
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-25",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 500,
+        "y": 600
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-26",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 600
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-27",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 800,
+        "y": 600
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-28",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 950,
+        "y": 600
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-29",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 1100,
+        "y": 600
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-30",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 350,
+        "y": 750
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-31",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 500,
+        "y": 750
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-32",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 750
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-33",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 800,
+        "y": 750
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-34",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 950,
+        "y": 750
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-35",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 1100,
+        "y": 750
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-36",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 350,
+        "y": 900
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-37",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 500,
+        "y": 900
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-38",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 900
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-39",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 800,
+        "y": 900
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-40",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 950,
+        "y": 900
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-41",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 1100,
+        "y": 900
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-42",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 350,
+        "y": 1050
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-43",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 500,
+        "y": 1050
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-44",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 1050
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-45",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 800,
+        "y": 1050
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-46",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 950,
+        "y": 1050
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-47",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 1100,
+        "y": 1050
+      },
+      "rotation": 0,
+      "properties": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "wire-0",
+      "from": {
+        "componentId": "servo-0",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-1",
+      "from": {
+        "componentId": "servo-0",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-2",
+      "from": {
+        "componentId": "servo-0",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D2"
+      }
+    },
+    {
+      "id": "wire-3",
+      "from": {
+        "componentId": "servo-1",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-4",
+      "from": {
+        "componentId": "servo-1",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-5",
+      "from": {
+        "componentId": "servo-1",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D3"
+      }
+    },
+    {
+      "id": "wire-6",
+      "from": {
+        "componentId": "servo-2",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-7",
+      "from": {
+        "componentId": "servo-2",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-8",
+      "from": {
+        "componentId": "servo-2",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D4"
+      }
+    },
+    {
+      "id": "wire-9",
+      "from": {
+        "componentId": "servo-3",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-10",
+      "from": {
+        "componentId": "servo-3",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-11",
+      "from": {
+        "componentId": "servo-3",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D5"
+      }
+    },
+    {
+      "id": "wire-12",
+      "from": {
+        "componentId": "servo-4",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-13",
+      "from": {
+        "componentId": "servo-4",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-14",
+      "from": {
+        "componentId": "servo-4",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D6"
+      }
+    },
+    {
+      "id": "wire-15",
+      "from": {
+        "componentId": "servo-5",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-16",
+      "from": {
+        "componentId": "servo-5",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-17",
+      "from": {
+        "componentId": "servo-5",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D7"
+      }
+    },
+    {
+      "id": "wire-18",
+      "from": {
+        "componentId": "servo-6",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-19",
+      "from": {
+        "componentId": "servo-6",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-20",
+      "from": {
+        "componentId": "servo-6",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D8"
+      }
+    },
+    {
+      "id": "wire-21",
+      "from": {
+        "componentId": "servo-7",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-22",
+      "from": {
+        "componentId": "servo-7",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-23",
+      "from": {
+        "componentId": "servo-7",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D9"
+      }
+    },
+    {
+      "id": "wire-24",
+      "from": {
+        "componentId": "servo-8",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-25",
+      "from": {
+        "componentId": "servo-8",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-26",
+      "from": {
+        "componentId": "servo-8",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D10"
+      }
+    },
+    {
+      "id": "wire-27",
+      "from": {
+        "componentId": "servo-9",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-28",
+      "from": {
+        "componentId": "servo-9",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-29",
+      "from": {
+        "componentId": "servo-9",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D11"
+      }
+    },
+    {
+      "id": "wire-30",
+      "from": {
+        "componentId": "servo-10",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-31",
+      "from": {
+        "componentId": "servo-10",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-32",
+      "from": {
+        "componentId": "servo-10",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D12"
+      }
+    },
+    {
+      "id": "wire-33",
+      "from": {
+        "componentId": "servo-11",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-34",
+      "from": {
+        "componentId": "servo-11",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-35",
+      "from": {
+        "componentId": "servo-11",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D13"
+      }
+    },
+    {
+      "id": "wire-36",
+      "from": {
+        "componentId": "servo-12",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-37",
+      "from": {
+        "componentId": "servo-12",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-38",
+      "from": {
+        "componentId": "servo-12",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D14"
+      }
+    },
+    {
+      "id": "wire-39",
+      "from": {
+        "componentId": "servo-13",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-40",
+      "from": {
+        "componentId": "servo-13",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-41",
+      "from": {
+        "componentId": "servo-13",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D15"
+      }
+    },
+    {
+      "id": "wire-42",
+      "from": {
+        "componentId": "servo-14",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-43",
+      "from": {
+        "componentId": "servo-14",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-44",
+      "from": {
+        "componentId": "servo-14",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D16"
+      }
+    },
+    {
+      "id": "wire-45",
+      "from": {
+        "componentId": "servo-15",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-46",
+      "from": {
+        "componentId": "servo-15",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-47",
+      "from": {
+        "componentId": "servo-15",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D17"
+      }
+    },
+    {
+      "id": "wire-48",
+      "from": {
+        "componentId": "servo-16",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-49",
+      "from": {
+        "componentId": "servo-16",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-50",
+      "from": {
+        "componentId": "servo-16",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D18"
+      }
+    },
+    {
+      "id": "wire-51",
+      "from": {
+        "componentId": "servo-17",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-52",
+      "from": {
+        "componentId": "servo-17",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-53",
+      "from": {
+        "componentId": "servo-17",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D19"
+      }
+    },
+    {
+      "id": "wire-54",
+      "from": {
+        "componentId": "servo-18",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-55",
+      "from": {
+        "componentId": "servo-18",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-56",
+      "from": {
+        "componentId": "servo-18",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D20"
+      }
+    },
+    {
+      "id": "wire-57",
+      "from": {
+        "componentId": "servo-19",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-58",
+      "from": {
+        "componentId": "servo-19",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-59",
+      "from": {
+        "componentId": "servo-19",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D21"
+      }
+    },
+    {
+      "id": "wire-60",
+      "from": {
+        "componentId": "servo-20",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-61",
+      "from": {
+        "componentId": "servo-20",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-62",
+      "from": {
+        "componentId": "servo-20",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D22"
+      }
+    },
+    {
+      "id": "wire-63",
+      "from": {
+        "componentId": "servo-21",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-64",
+      "from": {
+        "componentId": "servo-21",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-65",
+      "from": {
+        "componentId": "servo-21",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D23"
+      }
+    },
+    {
+      "id": "wire-66",
+      "from": {
+        "componentId": "servo-22",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-67",
+      "from": {
+        "componentId": "servo-22",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-68",
+      "from": {
+        "componentId": "servo-22",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D24"
+      }
+    },
+    {
+      "id": "wire-69",
+      "from": {
+        "componentId": "servo-23",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-70",
+      "from": {
+        "componentId": "servo-23",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-71",
+      "from": {
+        "componentId": "servo-23",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D25"
+      }
+    },
+    {
+      "id": "wire-72",
+      "from": {
+        "componentId": "servo-24",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-73",
+      "from": {
+        "componentId": "servo-24",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-74",
+      "from": {
+        "componentId": "servo-24",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D26"
+      }
+    },
+    {
+      "id": "wire-75",
+      "from": {
+        "componentId": "servo-25",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-76",
+      "from": {
+        "componentId": "servo-25",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-77",
+      "from": {
+        "componentId": "servo-25",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D27"
+      }
+    },
+    {
+      "id": "wire-78",
+      "from": {
+        "componentId": "servo-26",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-79",
+      "from": {
+        "componentId": "servo-26",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-80",
+      "from": {
+        "componentId": "servo-26",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D28"
+      }
+    },
+    {
+      "id": "wire-81",
+      "from": {
+        "componentId": "servo-27",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-82",
+      "from": {
+        "componentId": "servo-27",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-83",
+      "from": {
+        "componentId": "servo-27",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D29"
+      }
+    },
+    {
+      "id": "wire-84",
+      "from": {
+        "componentId": "servo-28",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-85",
+      "from": {
+        "componentId": "servo-28",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-86",
+      "from": {
+        "componentId": "servo-28",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D30"
+      }
+    },
+    {
+      "id": "wire-87",
+      "from": {
+        "componentId": "servo-29",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-88",
+      "from": {
+        "componentId": "servo-29",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-89",
+      "from": {
+        "componentId": "servo-29",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D31"
+      }
+    },
+    {
+      "id": "wire-90",
+      "from": {
+        "componentId": "servo-30",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-91",
+      "from": {
+        "componentId": "servo-30",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-92",
+      "from": {
+        "componentId": "servo-30",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D32"
+      }
+    },
+    {
+      "id": "wire-93",
+      "from": {
+        "componentId": "servo-31",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-94",
+      "from": {
+        "componentId": "servo-31",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-95",
+      "from": {
+        "componentId": "servo-31",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D33"
+      }
+    },
+    {
+      "id": "wire-96",
+      "from": {
+        "componentId": "servo-32",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-97",
+      "from": {
+        "componentId": "servo-32",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-98",
+      "from": {
+        "componentId": "servo-32",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D34"
+      }
+    },
+    {
+      "id": "wire-99",
+      "from": {
+        "componentId": "servo-33",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-100",
+      "from": {
+        "componentId": "servo-33",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-101",
+      "from": {
+        "componentId": "servo-33",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D35"
+      }
+    },
+    {
+      "id": "wire-102",
+      "from": {
+        "componentId": "servo-34",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-103",
+      "from": {
+        "componentId": "servo-34",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-104",
+      "from": {
+        "componentId": "servo-34",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D36"
+      }
+    },
+    {
+      "id": "wire-105",
+      "from": {
+        "componentId": "servo-35",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-106",
+      "from": {
+        "componentId": "servo-35",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-107",
+      "from": {
+        "componentId": "servo-35",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D37"
+      }
+    },
+    {
+      "id": "wire-108",
+      "from": {
+        "componentId": "servo-36",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-109",
+      "from": {
+        "componentId": "servo-36",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-110",
+      "from": {
+        "componentId": "servo-36",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D38"
+      }
+    },
+    {
+      "id": "wire-111",
+      "from": {
+        "componentId": "servo-37",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-112",
+      "from": {
+        "componentId": "servo-37",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-113",
+      "from": {
+        "componentId": "servo-37",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D39"
+      }
+    },
+    {
+      "id": "wire-114",
+      "from": {
+        "componentId": "servo-38",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-115",
+      "from": {
+        "componentId": "servo-38",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-116",
+      "from": {
+        "componentId": "servo-38",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D40"
+      }
+    },
+    {
+      "id": "wire-117",
+      "from": {
+        "componentId": "servo-39",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-118",
+      "from": {
+        "componentId": "servo-39",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-119",
+      "from": {
+        "componentId": "servo-39",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D41"
+      }
+    },
+    {
+      "id": "wire-120",
+      "from": {
+        "componentId": "servo-40",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-121",
+      "from": {
+        "componentId": "servo-40",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-122",
+      "from": {
+        "componentId": "servo-40",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D42"
+      }
+    },
+    {
+      "id": "wire-123",
+      "from": {
+        "componentId": "servo-41",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-124",
+      "from": {
+        "componentId": "servo-41",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-125",
+      "from": {
+        "componentId": "servo-41",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D43"
+      }
+    },
+    {
+      "id": "wire-126",
+      "from": {
+        "componentId": "servo-42",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-127",
+      "from": {
+        "componentId": "servo-42",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-128",
+      "from": {
+        "componentId": "servo-42",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D44"
+      }
+    },
+    {
+      "id": "wire-129",
+      "from": {
+        "componentId": "servo-43",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-130",
+      "from": {
+        "componentId": "servo-43",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-131",
+      "from": {
+        "componentId": "servo-43",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D45"
+      }
+    },
+    {
+      "id": "wire-132",
+      "from": {
+        "componentId": "servo-44",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-133",
+      "from": {
+        "componentId": "servo-44",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-134",
+      "from": {
+        "componentId": "servo-44",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D46"
+      }
+    },
+    {
+      "id": "wire-135",
+      "from": {
+        "componentId": "servo-45",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-136",
+      "from": {
+        "componentId": "servo-45",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-137",
+      "from": {
+        "componentId": "servo-45",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D47"
+      }
+    },
+    {
+      "id": "wire-138",
+      "from": {
+        "componentId": "servo-46",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-139",
+      "from": {
+        "componentId": "servo-46",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-140",
+      "from": {
+        "componentId": "servo-46",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D48"
+      }
+    },
+    {
+      "id": "wire-141",
+      "from": {
+        "componentId": "servo-47",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-142",
+      "from": {
+        "componentId": "servo-47",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-143",
+      "from": {
+        "componentId": "servo-47",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "mega",
+        "pinId": "D49"
+      }
+    }
+  ],
+  "firmware": {
+    "entrypoint": "sketch.ino",
+    "files": [
+      {
+        "path": "sketch.ino",
+        "content": "#include <Servo.h>\nServo motors[48];\nvoid setup(){for(int i=0;i<48;i++){motors[i].attach(i+2,500,2500);motors[i].writeMicroseconds(750+i*30);}}\nvoid loop(){delay(20);}\n"
+      }
+    ],
+    "target": "arduino:avr:mega",
+    "toolchainProfile": "arduino-cli-1.5.1_avr-1.8.8"
+  },
+  "simulation": {
+    "maxCycles": "960000000"
+  },
+  "extensions": {
+    "studio.example:lesson": {
+      "name": "LED button"
+    }
+  }
+}

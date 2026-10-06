@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 1,
+  "id": "project-e51c3d1d-6e66-463b-9f52-34a417ed41c5",
+  "revision": 1,
+  "title": "Scratch Project (Uno)",
+  "board": {
+    "profile": "uno-digital-poc-v1",
+    "mcu": "atmega328p",
+    "clockHz": 16000000,
+    "flashBytes": 32768,
+    "sramBytes": 2048,
+    "applicationBytes": 32256
+  },
+  "components": [
+    {
+      "id": "uno",
+      "type": "uno",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 80,
+        "y": 100
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-0",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 350,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-1",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 500,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-2",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-3",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 800,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-4",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 950,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-5",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 1100,
+        "y": 0
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-6",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 350,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-7",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 500,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-8",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 650,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-9",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 800,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-10",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 950,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo-11",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 1100,
+        "y": 150
+      },
+      "rotation": 0,
+      "properties": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "wire-0",
+      "from": {
+        "componentId": "servo-0",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-1",
+      "from": {
+        "componentId": "servo-0",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-2",
+      "from": {
+        "componentId": "servo-0",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D2"
+      }
+    },
+    {
+      "id": "wire-3",
+      "from": {
+        "componentId": "servo-1",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-4",
+      "from": {
+        "componentId": "servo-1",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-5",
+      "from": {
+        "componentId": "servo-1",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D3"
+      }
+    },
+    {
+      "id": "wire-6",
+      "from": {
+        "componentId": "servo-2",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-7",
+      "from": {
+        "componentId": "servo-2",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-8",
+      "from": {
+        "componentId": "servo-2",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D4"
+      }
+    },
+    {
+      "id": "wire-9",
+      "from": {
+        "componentId": "servo-3",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-10",
+      "from": {
+        "componentId": "servo-3",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-11",
+      "from": {
+        "componentId": "servo-3",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D5"
+      }
+    },
+    {
+      "id": "wire-12",
+      "from": {
+        "componentId": "servo-4",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-13",
+      "from": {
+        "componentId": "servo-4",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-14",
+      "from": {
+        "componentId": "servo-4",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D6"
+      }
+    },
+    {
+      "id": "wire-15",
+      "from": {
+        "componentId": "servo-5",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-16",
+      "from": {
+        "componentId": "servo-5",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-17",
+      "from": {
+        "componentId": "servo-5",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D7"
+      }
+    },
+    {
+      "id": "wire-18",
+      "from": {
+        "componentId": "servo-6",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-19",
+      "from": {
+        "componentId": "servo-6",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-20",
+      "from": {
+        "componentId": "servo-6",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D8"
+      }
+    },
+    {
+      "id": "wire-21",
+      "from": {
+        "componentId": "servo-7",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-22",
+      "from": {
+        "componentId": "servo-7",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-23",
+      "from": {
+        "componentId": "servo-7",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D9"
+      }
+    },
+    {
+      "id": "wire-24",
+      "from": {
+        "componentId": "servo-8",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-25",
+      "from": {
+        "componentId": "servo-8",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-26",
+      "from": {
+        "componentId": "servo-8",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D10"
+      }
+    },
+    {
+      "id": "wire-27",
+      "from": {
+        "componentId": "servo-9",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-28",
+      "from": {
+        "componentId": "servo-9",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-29",
+      "from": {
+        "componentId": "servo-9",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D11"
+      }
+    },
+    {
+      "id": "wire-30",
+      "from": {
+        "componentId": "servo-10",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-31",
+      "from": {
+        "componentId": "servo-10",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-32",
+      "from": {
+        "componentId": "servo-10",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D12"
+      }
+    },
+    {
+      "id": "wire-33",
+      "from": {
+        "componentId": "servo-11",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-34",
+      "from": {
+        "componentId": "servo-11",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-35",
+      "from": {
+        "componentId": "servo-11",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D13"
+      }
+    }
+  ],
+  "firmware": {
+    "entrypoint": "sketch.ino",
+    "files": [
+      {
+        "path": "sketch.ino",
+        "content": "#include <Servo.h>\nServo motors[12];\nvoid setup(){for(int i=0;i<12;i++){motors[i].attach(i+2,500,2500);motors[i].writeMicroseconds(750+i*30);}}\nvoid loop(){delay(20);}\n"
+      }
+    ],
+    "target": "arduino:avr:uno",
+    "toolchainProfile": "arduino-cli-1.5.1_avr-1.8.8"
+  },
+  "simulation": {
+    "maxCycles": "960000000"
+  },
+  "extensions": {
+    "studio.example:lesson": {
+      "name": "LED button"
+    }
+  }
+}

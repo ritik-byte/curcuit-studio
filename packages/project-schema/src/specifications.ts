@@ -9,7 +9,7 @@ export interface PartSpecification {
 }
 const source=(title:string,url:string)=>({title,url});
 const temperatureLimits='Nominal steady-state output, rounded to 1 mV. No noise, tolerance, self-heating, response delay or output loading. Real accuracy depends on the ordered device and conditions.';
-const avrModel='Compiled AVR execution, digital GPIO (D2–D13, or D2–D53 on Mega), 10-bit ADC at fixed 5V reference, Timer0 and Serial0 TX. One MCU per project.';
+const avrModel='Compiled AVR execution, digital GPIO (D2–D13, or D2–D53 on Mega), 10-bit ADC at fixed 5V reference, Timer0, Servo.h compare interrupts when a servo is connected, and Serial0 TX. One MCU per project.';
 const avrLimits='Not all peripherals are implemented: no general PWM, I2C, SPI or power-consumption model. GPIO output resistance and regulator heating are not solved.';
 const layoutModel='Layout and direct-net electrical checks only. This board cannot compile or execute firmware in Circuit Studio yet.';
 const specs:Record<string,PartSpecification>={
@@ -48,9 +48,9 @@ generic(['pir'],[['Modeled supply','5V'],['Output','Ideal active-HIGH logic'],['
  'Motion state drives the selected digital input independently for each sensor.',
  'No warm-up, retrigger timing, detection cone or ambient-temperature response. Generic module, not a verified HC-SR501 specification.');
 generic(['servo'],[['Modeled supply','5V'],['Command','500–2500 µs pulses → 0–180°'],['Stall current / torque','Unspecified; not modeled']],
- 'V+ to 5V, GND to ground, PWM to GPIO. Use the manual-pulse Servo example. Real servos need a suitably rated supply and shared ground.',
+ 'V+ to 5V, GND to ground, PWM to GPIO. Use Code → Libraries → Open Servo example. Servo.h attach(pin, 500, 2500) matches this model; default attach uses 544–2400 µs and therefore covers a smaller angle range. Real servos need a suitably rated supply and shared ground.',
  'Pulse widths of 400–2600 µs are accepted and clipped to the nominal 500–2500 µs position range. Each servo has independent position state.',
- 'No torque, inertia, acceleration, feedback, stall current or gear limits. Servo.h timer peripherals are not implemented.');
+ 'No torque, inertia, acceleration, feedback, stall current or gear limits. Servo.h supports 12 channels on Uno/Nano and 48 on Mega. Detach stops pulses and the displayed position holds. No general timer PWM or physical holding behavior is simulated.');
 generic(['relay'],[['Modeled module supply','5V'],['Control','Active-HIGH input'],['Contacts / coil current','Unspecified; not calculated']],
  'VCC to 5V, GND to ground, IN to GPIO. This represents a driven module, not a bare coil; leave NC/COM/NO unwired in the supported model.',
  'The control GPIO updates the displayed energized/contact state.',

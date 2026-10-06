@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "id": "project-6a24a5e2-a61b-479e-9bd2-7cd6331562af",
+  "revision": 1,
+  "title": "Servo library · dual control",
+  "board": {
+    "profile": "uno-digital-poc-v1",
+    "mcu": "atmega328p",
+    "clockHz": 16000000,
+    "flashBytes": 32768,
+    "sramBytes": 2048,
+    "applicationBytes": 32256
+  },
+  "components": [
+    {
+      "id": "uno",
+      "type": "uno",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 80,
+        "y": 100
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "servo",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 440,
+        "y": 40
+      },
+      "rotation": 0,
+      "properties": {}
+    },
+    {
+      "id": "potentiometer",
+      "type": "potentiometer",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 400,
+        "y": 290
+      },
+      "rotation": 0,
+      "properties": {
+        "value": 512
+      }
+    },
+    {
+      "id": "servo-secondary",
+      "type": "servo",
+      "modelVersion": "1.0.0",
+      "position": {
+        "x": 620,
+        "y": 170
+      },
+      "rotation": 0,
+      "properties": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "wire-0",
+      "from": {
+        "componentId": "servo",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-1",
+      "from": {
+        "componentId": "servo",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-2",
+      "from": {
+        "componentId": "servo",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D13"
+      }
+    },
+    {
+      "id": "wire-3",
+      "from": {
+        "componentId": "potentiometer",
+        "pinId": "VCC"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "wire-4",
+      "from": {
+        "componentId": "potentiometer",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "wire-5",
+      "from": {
+        "componentId": "potentiometer",
+        "pinId": "SIG"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "A0"
+      }
+    },
+    {
+      "id": "secondary-Vpower",
+      "from": {
+        "componentId": "servo-secondary",
+        "pinId": "V+"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "5V"
+      }
+    },
+    {
+      "id": "secondary-GND",
+      "from": {
+        "componentId": "servo-secondary",
+        "pinId": "GND"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "GND"
+      }
+    },
+    {
+      "id": "secondary-PWM",
+      "from": {
+        "componentId": "servo-secondary",
+        "pinId": "PWM"
+      },
+      "to": {
+        "componentId": "uno",
+        "pinId": "D12"
+      }
+    }
+  ],
+  "firmware": {
+    "entrypoint": "sketch.ino",
+    "files": [
+      {
+        "path": "sketch.ino",
+        "content": "#include <Servo.h>\nServo a,b;\nvoid setup(){\n a.attach(13,500,2500); b.attach(12,500,2500);\n a.writeMicroseconds(750); b.writeMicroseconds(2250);\n delay(80); a.detach();\n delay(80); b.writeMicroseconds(1500); a.attach(13,500,2500); a.writeMicroseconds(1250);\n}\nvoid loop(){delay(20);}\n"
+      }
+    ],
+    "target": "arduino:avr:uno",
+    "toolchainProfile": "arduino-cli-1.5.1_avr-1.8.8"
+  },
+  "simulation": {
+    "maxCycles": "960000000"
+  },
+  "extensions": {
+    "studio.example:lesson": {
+      "name": "LED button"
+    }
+  }
+}

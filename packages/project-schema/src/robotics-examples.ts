@@ -1,5 +1,32 @@
 import{newProject,parseProject,type Project}from'./storage.ts';
 import{parts}from'./catalog.ts';
+export function servoLibraryExample():Project{
+ const p=roboticsExample('servo');p.title='Servo library · dual control';
+ p.components.find(c=>c.id==='servo')!.position={x:440,y:40};
+ p.components.push({id:'servo-secondary',type:'servo',modelVersion:'1.0.0',position:{x:620,y:170},rotation:0,properties:{}});
+ for(const [pin,boardPin]of [['V+','5V'],['GND','GND'],['PWM','D12']])p.wires.push({id:'secondary-'+pin.replace('+','power'),from:{componentId:'servo-secondary',pinId:pin},to:{componentId:'uno',pinId:boardPin}});
+ p.firmware.files[0].content=`#include <Servo.h>
+
+// Two independent servos: signals D13 and D12; shared 5V and GND.
+// Knob: A0, 5V, GND. Match ByteLab's 500..2500 us servo calibration.
+// Real servo supplies must be sized for their load; current is not modeled here.
+Servo leftServo;
+Servo rightServo;
+void setup() {
+  Serial.begin(115200);
+  leftServo.attach(13, 500, 2500);
+  rightServo.attach(12, 500, 2500);
+  Serial.println("Servo control ready");
+}
+void loop() {
+  int angle = map(analogRead(A0), 0, 1023, 0, 180);
+  leftServo.write(angle);
+  rightServo.write(180 - angle);
+  delay(20);
+}
+`;
+ return parseProject(p);
+}
 export const roboticsSketches={
  servo:`// Servo control pulses: 500..2500 us over a 20 ms frame.
 // The potentiometer controls the commanded position.

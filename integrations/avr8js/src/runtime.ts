@@ -53,7 +53,7 @@ export async function createRuntime(wasm: Uint8Array, program: Uint8Array, maxCy
   const core = instance.exports as unknown as Core;
   const hardware=project===undefined?undefined:configureHardware(project);
   check(core.configure(maxCycles));
-  const engine = new UnoAdapter(program,hardware?{applicationBytes:boardFor(hardware.project).applicationBytes,serial:true,analogChannels:hardware.analog.map(s=>s.channel),digitalPins:true,mega:hardware.project.board.mcu==='atmega2560'}:{});
+  const engine = new UnoAdapter(program,hardware?{applicationBytes:boardFor(hardware.project).applicationBytes,serial:true,analogChannels:hardware.analog.map(s=>s.channel),digitalPins:true,mega:hardware.project.board.mcu==='atmega2560',servoTimers:hardware.outputs.some(o=>o.type==='servo')}:{});
   const digitalValues=new Map<string,boolean>(),analogValues=new Map<string,number>();
   const drives=new Map<string,string>();
   const outputState=new Map<string,{value:number|boolean;rise?:bigint}>();

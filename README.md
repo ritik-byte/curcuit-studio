@@ -1,5 +1,11 @@
 # ByteLab — Design. Code. Test.
 
+**Arduino libraries:** **Code → Libraries** now lists 14 installed/bundled
+libraries with search, filters, documentation, dependencies and one-click includes.
+LiquidCrystal, Bounce2, ArduinoJson and Servo have supported simulation profiles and
+examples; the remaining entries are labeled compile only. See
+[library versions and validation](docs/ARDUINO_LIBRARIES_ACCEPTANCE.md).
+
 ByteLab is a virtual engineering lab for designing circuits, writing firmware,
 and testing electronic and embedded systems in one interactive workspace.
 The home page includes project starters, complete example labs, a user guide,
@@ -193,8 +199,10 @@ completion. No serial input or electrical waveform is simulated.
 
 Servo and relay inputs can use D2–D13. A4988 STEP and DIR use separate digital
 GPIO, verified logic/motor power and static microstep straps. The examples use
-D13 for servo/relay/STEP and D12 for DIR. Servo examples use
-manual pulses rather than Servo.h. Actuators model position or relay state, without
+D13 for servo/relay/STEP and D12 for DIR. The original knob example uses manual pulses. Code → Libraries → Open Servo example
+uses the real Servo.h library with two servos. Uno/Nano support 12 channels and
+Mega supports 48 across Timer5/1/3/4. Match the generic servo model with
+`attach(pin, 500, 2500)`. See [SERVO_LIBRARY_ACCEPTANCE.md](docs/SERVO_LIBRARY_ACCEPTANCE.md). Actuators model position or relay state, without
 mechanical inertia, torque, current or switched-load circuit solving. See
 [WORKBENCH_ACCEPTANCE.md](docs/WORKBENCH_ACCEPTANCE.md) for precise limits.
 

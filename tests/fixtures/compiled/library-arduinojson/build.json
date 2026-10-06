@@ -1,0 +1,8 @@
+{
+  "library": "ArduinoJson",
+  "version": "7.4.3",
+  "target": "arduino:avr:uno",
+  "state": "succeeded",
+  "firmwareHash": "f6ecf8ad0328fc9fde377e00ebe9cf3a4a8bc796826adb3855f4f378a907a156",
+  "sourceHash": "3aa420b54fb0dd1e8e22a6cc87a2fb9fe8f3106a9a33ad98222831d63598210a"
+}

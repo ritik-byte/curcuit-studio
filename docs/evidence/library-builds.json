@@ -1,0 +1,344 @@
+{
+  "recordedAt": "2026-10-06T12:37:35.817Z",
+  "lockSha256": "fe29dc3008331d0fc79826f2560991f55dadf23c96370449fc3b3bd69ef78338",
+  "results": [
+    {
+      "library": "Adafruit BusIO",
+      "version": "1.17.4",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "4b8992413aec2cc8707ffcb85d39d4b0657be2944100434007f59dee7ec4abd1",
+      "sourceHash": "365a897e48a5d9a84fc42abd55e00ae477ee6136913286954a18e61acfb042fe"
+    },
+    {
+      "library": "Adafruit GFX Library",
+      "version": "1.12.6",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "83c89a68fec473c93fbacf8ab261ce759902b3321a63ed81def05393788847a2",
+      "sourceHash": "46528652643ba0e44e371af7a17a9f2a889ce910a0583ae9f1e12fe54e5ed1ba"
+    },
+    {
+      "library": "Adafruit SSD1306",
+      "version": "2.5.17",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "22dea25188de335e1a7f730ff1ae4c498eb33fa08f916d3f05ba52ecbe9ad08d",
+      "sourceHash": "b987d145f916d1c128c337e2981d2900858cc5f77644d191377e280ca607cda2"
+    },
+    {
+      "library": "Adafruit Unified Sensor",
+      "version": "1.1.15",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "9394244461d0bf2f77da4756d0d8bd1bfde5fc12189474eef68bd7df9545008d",
+      "sourceHash": "e989630c4cfb931a41a7464bc6babe634d770ad310385dfd630aec3e38c858d4"
+    },
+    {
+      "library": "ArduinoJson",
+      "version": "7.4.3",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "f6ecf8ad0328fc9fde377e00ebe9cf3a4a8bc796826adb3855f4f378a907a156",
+      "sourceHash": "3aa420b54fb0dd1e8e22a6cc87a2fb9fe8f3106a9a33ad98222831d63598210a"
+    },
+    {
+      "library": "Bounce2",
+      "version": "2.71.0",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "b028427d8eee1d605a66e5f36d0cff9798d779db7cbe4e4b297e88e7262a4f3b",
+      "sourceHash": "6004016522141811cda5de113ffcb8b7327cebdcdfb76ad8873967a7cd225389"
+    },
+    {
+      "library": "DHT sensor library",
+      "version": "1.4.7",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "e26e4ee47c3f2457b269b7738d9ddf778ee5c28a828a2e64ea5a663ecfd62192",
+      "sourceHash": "f16202e69591e6f4e01b4922e63a7c64282cb7fd405e42d9cc71f52c293de3a7"
+    },
+    {
+      "library": "EEPROM",
+      "version": "2.0",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "4b526671acf9638f2e81eb294460dd03b6ba62fa20aba3ec02ebd443e5177688",
+      "sourceHash": "81fac072220d74430b92952d283454e96cd778cad750a7c0c453499370575063"
+    },
+    {
+      "library": "LiquidCrystal",
+      "version": "1.0.7",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "2c34eed71f56f69bca79688e5c98e42da1ab021397632808a37938c30041fe9f",
+      "sourceHash": "94b97c19d68678e2b49b8dd8ae3631ccfcd609c024b14ba5d3eebff522a6b93f"
+    },
+    {
+      "library": "Servo",
+      "version": "1.3.0",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "0110e8c20c72e58b4ecedea32a2dc5acb91a60cb76085680807717ff407dc2ad",
+      "sourceHash": "b97487fa1c1300d2e33b39d0068ca8b80788a5b707aec135aea6d80aa4f28eed"
+    },
+    {
+      "library": "SoftwareSerial",
+      "version": "1.0",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "b1f6a89eb26cb5caffe208a99a64ba3c89994ff90c011f526fe58098cbdbb3cc",
+      "sourceHash": "b4a66f47d64f35b0ceaaa14ab4fc34264c61a321ee6579d8614d421b632d5dfa"
+    },
+    {
+      "library": "SPI",
+      "version": "1.0",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "ead3136c57f388a9d5aa127adc4d01a0ef60379899cbca54ba5e925d40b52429",
+      "sourceHash": "d8127799a259b6fa0206fa4bfe8d4e6f4fed7b1372389b6daaf1430492a5ffe1"
+    },
+    {
+      "library": "Stepper",
+      "version": "1.1.3",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "5e724c39f5955d1fcfd9cee2749f14505ceac27c0e571e5fed52af1e147a64d0",
+      "sourceHash": "5a44fdc67606462c01b87b326d1b6771cc592a8efa74f753d1df9df73a4303a5"
+    },
+    {
+      "library": "Wire",
+      "version": "1.0",
+      "target": "arduino:avr:uno",
+      "state": "succeeded",
+      "firmwareHash": "e78ec418e40392747379915e3d859038906f56c3e479d738e331b9b406bcc65c",
+      "sourceHash": "c08f1dde52f49307f2bcbaa5ab5c6644a38228279882b9a54b4f990d27423704"
+    },
+    {
+      "library": "Adafruit BusIO",
+      "version": "1.17.4",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "4b8992413aec2cc8707ffcb85d39d4b0657be2944100434007f59dee7ec4abd1",
+      "sourceHash": "365a897e48a5d9a84fc42abd55e00ae477ee6136913286954a18e61acfb042fe"
+    },
+    {
+      "library": "Adafruit GFX Library",
+      "version": "1.12.6",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "83c89a68fec473c93fbacf8ab261ce759902b3321a63ed81def05393788847a2",
+      "sourceHash": "46528652643ba0e44e371af7a17a9f2a889ce910a0583ae9f1e12fe54e5ed1ba"
+    },
+    {
+      "library": "Adafruit SSD1306",
+      "version": "2.5.17",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "22dea25188de335e1a7f730ff1ae4c498eb33fa08f916d3f05ba52ecbe9ad08d",
+      "sourceHash": "b987d145f916d1c128c337e2981d2900858cc5f77644d191377e280ca607cda2"
+    },
+    {
+      "library": "Adafruit Unified Sensor",
+      "version": "1.1.15",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "9394244461d0bf2f77da4756d0d8bd1bfde5fc12189474eef68bd7df9545008d",
+      "sourceHash": "e989630c4cfb931a41a7464bc6babe634d770ad310385dfd630aec3e38c858d4"
+    },
+    {
+      "library": "ArduinoJson",
+      "version": "7.4.3",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "f6ecf8ad0328fc9fde377e00ebe9cf3a4a8bc796826adb3855f4f378a907a156",
+      "sourceHash": "3aa420b54fb0dd1e8e22a6cc87a2fb9fe8f3106a9a33ad98222831d63598210a"
+    },
+    {
+      "library": "Bounce2",
+      "version": "2.71.0",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "b028427d8eee1d605a66e5f36d0cff9798d779db7cbe4e4b297e88e7262a4f3b",
+      "sourceHash": "6004016522141811cda5de113ffcb8b7327cebdcdfb76ad8873967a7cd225389"
+    },
+    {
+      "library": "DHT sensor library",
+      "version": "1.4.7",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "e26e4ee47c3f2457b269b7738d9ddf778ee5c28a828a2e64ea5a663ecfd62192",
+      "sourceHash": "f16202e69591e6f4e01b4922e63a7c64282cb7fd405e42d9cc71f52c293de3a7"
+    },
+    {
+      "library": "EEPROM",
+      "version": "2.0",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "4b526671acf9638f2e81eb294460dd03b6ba62fa20aba3ec02ebd443e5177688",
+      "sourceHash": "81fac072220d74430b92952d283454e96cd778cad750a7c0c453499370575063"
+    },
+    {
+      "library": "LiquidCrystal",
+      "version": "1.0.7",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "2c34eed71f56f69bca79688e5c98e42da1ab021397632808a37938c30041fe9f",
+      "sourceHash": "94b97c19d68678e2b49b8dd8ae3631ccfcd609c024b14ba5d3eebff522a6b93f"
+    },
+    {
+      "library": "Servo",
+      "version": "1.3.0",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "0110e8c20c72e58b4ecedea32a2dc5acb91a60cb76085680807717ff407dc2ad",
+      "sourceHash": "b97487fa1c1300d2e33b39d0068ca8b80788a5b707aec135aea6d80aa4f28eed"
+    },
+    {
+      "library": "SoftwareSerial",
+      "version": "1.0",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "b1f6a89eb26cb5caffe208a99a64ba3c89994ff90c011f526fe58098cbdbb3cc",
+      "sourceHash": "b4a66f47d64f35b0ceaaa14ab4fc34264c61a321ee6579d8614d421b632d5dfa"
+    },
+    {
+      "library": "SPI",
+      "version": "1.0",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "ead3136c57f388a9d5aa127adc4d01a0ef60379899cbca54ba5e925d40b52429",
+      "sourceHash": "d8127799a259b6fa0206fa4bfe8d4e6f4fed7b1372389b6daaf1430492a5ffe1"
+    },
+    {
+      "library": "Stepper",
+      "version": "1.1.3",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "5e724c39f5955d1fcfd9cee2749f14505ceac27c0e571e5fed52af1e147a64d0",
+      "sourceHash": "5a44fdc67606462c01b87b326d1b6771cc592a8efa74f753d1df9df73a4303a5"
+    },
+    {
+      "library": "Wire",
+      "version": "1.0",
+      "target": "arduino:avr:nano:cpu=atmega328",
+      "state": "succeeded",
+      "firmwareHash": "e78ec418e40392747379915e3d859038906f56c3e479d738e331b9b406bcc65c",
+      "sourceHash": "c08f1dde52f49307f2bcbaa5ab5c6644a38228279882b9a54b4f990d27423704"
+    },
+    {
+      "library": "Adafruit BusIO",
+      "version": "1.17.4",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "7e02575aec9f55cc9a1e48bb62fa1cc480664ff818f71fee22f88f49cb10df7e",
+      "sourceHash": "365a897e48a5d9a84fc42abd55e00ae477ee6136913286954a18e61acfb042fe"
+    },
+    {
+      "library": "Adafruit GFX Library",
+      "version": "1.12.6",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "aeb7b88dff82d2ce5ea7d7505eafdebc6877acdcbf90c2b8038513f57436fe95",
+      "sourceHash": "46528652643ba0e44e371af7a17a9f2a889ce910a0583ae9f1e12fe54e5ed1ba"
+    },
+    {
+      "library": "Adafruit SSD1306",
+      "version": "2.5.17",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "4be53cbaa83541252210711cc8572a87f378f083751e7f233ef55f6f83d689e6",
+      "sourceHash": "b987d145f916d1c128c337e2981d2900858cc5f77644d191377e280ca607cda2"
+    },
+    {
+      "library": "Adafruit Unified Sensor",
+      "version": "1.1.15",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "a29148e3d0c7d9ed7829983f1a5093628933548843daf337cda1a4849031f0b1",
+      "sourceHash": "e989630c4cfb931a41a7464bc6babe634d770ad310385dfd630aec3e38c858d4"
+    },
+    {
+      "library": "ArduinoJson",
+      "version": "7.4.3",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "3cee9804e3523aaef4b91ce7e2a8309428f9c9b42836cfa40588de1e1853dbf2",
+      "sourceHash": "3aa420b54fb0dd1e8e22a6cc87a2fb9fe8f3106a9a33ad98222831d63598210a"
+    },
+    {
+      "library": "Bounce2",
+      "version": "2.71.0",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "70dae34d15317f480dd762d8b757387bfc75d96af01832f20cb5cbd7758abe98",
+      "sourceHash": "6004016522141811cda5de113ffcb8b7327cebdcdfb76ad8873967a7cd225389"
+    },
+    {
+      "library": "DHT sensor library",
+      "version": "1.4.7",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "8f440556d8eba8a8908897443c7c248e0b4f298f56ee96d8e9da90a54bd031a3",
+      "sourceHash": "f16202e69591e6f4e01b4922e63a7c64282cb7fd405e42d9cc71f52c293de3a7"
+    },
+    {
+      "library": "EEPROM",
+      "version": "2.0",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "2828afdf2c0f0386c2a8e897d47fc84e24d5ffbca08f9ae6148bc4cd2b7b35c2",
+      "sourceHash": "81fac072220d74430b92952d283454e96cd778cad750a7c0c453499370575063"
+    },
+    {
+      "library": "LiquidCrystal",
+      "version": "1.0.7",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "b138192463bcd7b08644a057ac1adc86761610be1c35a354b4c23cddcfc4ca1f",
+      "sourceHash": "94b97c19d68678e2b49b8dd8ae3631ccfcd609c024b14ba5d3eebff522a6b93f"
+    },
+    {
+      "library": "Servo",
+      "version": "1.3.0",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "909c3cb462bbd01faa717b7a4e09c25cbfba209fdaddd6d6c9fb0003d43415ce",
+      "sourceHash": "b97487fa1c1300d2e33b39d0068ca8b80788a5b707aec135aea6d80aa4f28eed"
+    },
+    {
+      "library": "SoftwareSerial",
+      "version": "1.0",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "ed5e41fe6914431fb8534dc6baa7e1b4738ae4668aeb0dd1147d121cbb3f7417",
+      "sourceHash": "b4a66f47d64f35b0ceaaa14ab4fc34264c61a321ee6579d8614d421b632d5dfa"
+    },
+    {
+      "library": "SPI",
+      "version": "1.0",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "0247ab473c3a672b26773d56a7dd432a19e0136e2eef147c903f0a8f56396240",
+      "sourceHash": "d8127799a259b6fa0206fa4bfe8d4e6f4fed7b1372389b6daaf1430492a5ffe1"
+    },
+    {
+      "library": "Stepper",
+      "version": "1.1.3",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "c235abe42c4c536a558c660c43315b5edcb565bb835194412511a7eda2a2b10d",
+      "sourceHash": "5a44fdc67606462c01b87b326d1b6771cc592a8efa74f753d1df9df73a4303a5"
+    },
+    {
+      "library": "Wire",
+      "version": "1.0",
+      "target": "arduino:avr:mega",
+      "state": "succeeded",
+      "firmwareHash": "f536751312b8e244af60d0849aa19f7c3e09f869bb2baf580efc6dd30c71c253",
+      "sourceHash": "c08f1dde52f49307f2bcbaa5ab5c6644a38228279882b9a54b4f990d27423704"
+    }
+  ],
+  "initialLockSha256": "a2ed867f47dfd98a27d25268413fef31e6e3470e28af5954df30557f3050f3a4",
+  "metadataOnlyCorrection": "License labels corrected after builds: LiquidCrystal LGPL-2.1-or-later and Adafruit GFX BSD-2-Clause. Verified compiler package versions, archive URLs/checksums, headers and dependencies unchanged."
+}

@@ -1,0 +1,8 @@
+{
+  "name": "lifecycle-uno",
+  "target": "arduino:avr:uno",
+  "state": "succeeded",
+  "sourceHash": "afcc72efa6096a10eb8ccdf71739d8dcb0ed00e1c8049a393918255c5ce768b9",
+  "firmwareHash": "2859a8865cf605e243bccb2929c34d4d2536c66f263e74872b015def83594104",
+  "library": "Servo 1.3.0"
+}

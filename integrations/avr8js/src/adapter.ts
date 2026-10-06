@@ -3,11 +3,12 @@ import { CPU, AVRIOPort, AVRTimer, avrInstruction, portBConfig, portCConfig, por
   timer0Config,AVRADC,adcConfig,ADCMuxInputType,AVRUSART,usart0Config } from "avr8js";
 import profile from "../../../packages/project-schema/uno-profile.json" with { type: "json" };
 import { opcodeFlags } from "./opcodes.ts";
+import {servoTimers} from './servo-timers.ts';
 
 export interface GpioObservation {
   cycle: bigint; pin?: `D${number}`; drive?: "LOW" | "HIGH" | "Z" | "PULLUP"; byte?:number;
 }
-export interface AdapterOptions {applicationBytes?:number;serial?:boolean;analogChannels?:number[];stepper?:boolean;digitalPins?:boolean;mega?:boolean}
+export interface AdapterOptions {applicationBytes?:number;serial?:boolean;analogChannels?:number[];stepper?:boolean;digitalPins?:boolean;mega?:boolean;servoTimers?:boolean}
 export interface EngineSnapshot {
   flashBytes: number; sramBytes: number; cycle: bigint; pc: number; data: Uint8Array;
 }
@@ -61,9 +62,9 @@ export class UnoAdapter {
     this.failed = false;
     this.stackUnsafe = false;
     new AVRTimer(this.cpu, this.options.mega?{...timer0Config,compAInterrupt:0x2a,compBInterrupt:0x2c,ovfInterrupt:0x2e}:timer0Config);
-    // Timer1/2 counters, interrupts and compare outputs are outside this profile.
-    // Their harmless Arduino init register values are retained below, but no
-    // unobservable timer callbacks are scheduled.
+    const servoConfigs=this.options.servoTimers?servoTimers(!!this.options.mega):[];
+    for(const config of servoConfigs)new AVRTimer(this.cpu,config);
+    // Timer2 and hardware PWM remain outside the execution profile.
     this.adc=undefined;this.inputLevels.clear();this.pinPorts.clear();
     const configs:Record<string,AVRPortConfig>=this.options.mega?{A:portAConfig,B:portBConfig,C:portCConfig,D:portDConfig,E:portEConfig,F:portFConfig,G:portGConfig,H:portHConfig,J:portJConfig,K:portKConfig,L:portLConfig}:{B:portBConfig,C:portCConfig,D:portDConfig};
     const ports=Object.fromEntries(Object.entries(configs).map(([name,config])=>[name,new AVRIOPort(this.cpu,this.options.mega?{...config,pinChange:undefined,externalInterrupts:[]}:config)]));this.portB=ports.B;this.portD=ports.D;
@@ -97,6 +98,11 @@ export class UnoAdapter {
     if(this.options.mega)for(const [address,values]of [[0x90,[0,1]],[0x91,[0,2,3]],[0xa0,[0,1]],[0xa1,[0,2,3]],[0x120,[0,1]],[0x121,[0,2,3]],[0x5b,[0,1,2,3]],[0x5c,[0,1]]] as const)modes.set(address,values);
     const supportedIo = new Set([0x23, 0x24, 0x25, 0x29, 0x2a, 0x2b, 0x5d, 0x5e, 0x5f,
       0x35, 0x46, ...modes.keys(),...gpioMasks.keys()]);
+    for(const t of servoConfigs){
+      for(const address of [t.TCNT,t.TCNT+1,t.OCRA,t.OCRA+1,t.TIFR,t.TIMSK])supportedIo.add(address);
+      modes.set(t.TIMSK,[0,2]); // Compare A only; no overflow, capture or B/C ISR.
+      modes.set(t.TIFR,Array.from({length:this.options.mega?16:8},(_,i)=>i));
+    }
     if(this.adc){
       modes.delete(0x7a);for(const address of [0x78,0x79,0x7a,0x7b,0x7c,0x7e])supportedIo.add(address);
       modes.set(0x7b,this.options.mega?[0,8]:[0]); // no auto-trigger/free-running conversion in this profile
@@ -133,6 +139,12 @@ export class UnoAdapter {
       return read(address);
     };
     this.cpu.writeData = (address, value, mask) => {
+      for(const t of servoConfigs){
+        // Permit Arduino startup, but active Servo interrupts require normal
+        // counting and prescale 8. Never silently admit unsupported PWM modes.
+        if((address===t.TIMSK&&value===2&&(this.cpu.data[t.TCCRA]!==0||this.cpu.data[t.TCCRB]!==2))||
+          (this.cpu.data[t.TIMSK]&2)&&((address===t.TCCRA&&value!==0)||(address===t.TCCRB&&value!==2)))throw new Error('SERVO_TIMER_MODE');
+      }
       // Physical headers may be drawn without a supported execution model.
       // Reject effects on unmodeled GPIO instead of silently dropping them.
       const gpioMask=gpioMasks.get(address);

@@ -9,6 +9,7 @@ await Promise.all([
  copyFile('apps/web/src/landing.css','.tools/web/landing.css'),
  copyFile('apps/web/src/brand-theme.css','.tools/web/brand-theme.css'),
  copyFile('apps/web/src/instruments.css','.tools/web/instruments.css'),
+ copyFile('apps/web/src/sketch-libraries.css','.tools/web/sketch-libraries.css'),
  copyFile('apps/web/src/audiences.css','.tools/web/audiences.css'),
  copyFile('engines/simulation-rust/target/wasm32-unknown-unknown/release/circuit_sim_core.wasm','.tools/web/core.wasm')
 ]);

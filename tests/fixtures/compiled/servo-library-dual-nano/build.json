@@ -1,0 +1,8 @@
+{
+  "name": "dual-nano",
+  "target": "arduino:avr:nano:cpu=atmega328",
+  "state": "succeeded",
+  "sourceHash": "75f45fef4dcb522a1402f6f8cb2e6a91a3192dd8906d3ecdb7560b3ac99ed477",
+  "firmwareHash": "d589b84f94a25896b33989c972d37496fce531a1a35dda16e3d4ae1f241e75bd",
+  "library": "Servo 1.3.0"
+}

@@ -1,10 +1,241 @@
 {
+  "registry": "https://downloads.arduino.cc/libraries/library_index.json.gz",
+  "reviewedAt": "2026-10-06",
   "libraries": [
     {
       "name": "LiquidCrystal",
       "version": "1.0.7",
       "url": "https://downloads.arduino.cc/libraries/github.com/arduino-libraries/LiquidCrystal-1.0.7.zip",
-      "sha256": "f7b14c42afbbdcfbe66073e6ef1e4cbaa03f5d11f52f9ab91c916b6ccac38434"
+      "sha256": "f7b14c42afbbdcfbe66073e6ef1e4cbaa03f5d11f52f9ab91c916b6ccac38434",
+      "archiveRoot": "LiquidCrystal-1.0.7",
+      "headers": [
+        "LiquidCrystal.h"
+      ],
+      "category": "Displays",
+      "capability": "simulation",
+      "note": "Parallel LCD1602 and LCD2004 in the supported write-only 4-bit profile.",
+      "author": "Arduino / Adafruit",
+      "license": "LGPL-2.1-or-later",
+      "documentation": "https://github.com/arduino-libraries/LiquidCrystal/tree/1.0.7",
+      "dependencies": []
+    },
+    {
+      "name": "Servo",
+      "version": "1.3.0",
+      "url": "https://downloads.arduino.cc/libraries/github.com/arduino-libraries/Servo-1.3.0.zip",
+      "sha256": "d25b0d77f10a810d24876c570410f32cc3129f9cc3d0370c861a278b969b4b38",
+      "archiveRoot": "Servo-1.3.0",
+      "headers": [
+        "Servo.h"
+      ],
+      "category": "Motors",
+      "capability": "simulation",
+      "note": "Servo.h runs with a wired servo on Uno/Nano (12 channels) and Mega (48). Use attach(pin, 500, 2500) to match the model. Position only; torque and current are not modeled.",
+      "author": "Arduino",
+      "license": "LGPL-2.1",
+      "documentation": "https://github.com/arduino-libraries/Servo",
+      "dependencies": []
+    },
+    {
+      "name": "Stepper",
+      "version": "1.1.3",
+      "url": "https://downloads.arduino.cc/libraries/github.com/arduino-libraries/Stepper-1.1.3.zip",
+      "sha256": "85e91305a7c2a853ce9201d8261f150241be8c840d05a9adaff78412dcf66f7e",
+      "archiveRoot": "Stepper-1.1.3",
+      "headers": [
+        "Stepper.h"
+      ],
+      "category": "Motors",
+      "capability": "compile",
+      "note": "The simulator supports A4988 STEP/DIR; this library drives motor coils directly, which is not modeled.",
+      "author": "Arduino",
+      "license": "LGPL-2.1-or-later",
+      "documentation": "https://github.com/arduino-libraries/Stepper",
+      "dependencies": []
+    },
+    {
+      "name": "Bounce2",
+      "version": "2.71.0",
+      "url": "https://downloads.arduino.cc/libraries/github.com/thomasfredericks/Bounce2-2.71.0.zip",
+      "sha256": "fe3bd7694722ec5f57fcee8d6fcc1580e878da72e0b40d39bacc22c3f866a9a1",
+      "archiveRoot": "Bounce2-2.71.0",
+      "headers": [
+        "Bounce2.h"
+      ],
+      "category": "Input",
+      "capability": "simulation",
+      "note": "Supported digital inputs and millis(). The example uses an ideal D2 button; physical contact bounce is not generated.",
+      "author": "Thomas Ouellet Fredericks",
+      "license": "MIT",
+      "documentation": "https://github.com/thomasfredericks/Bounce2",
+      "dependencies": [],
+      "sourceVersion": "2.71"
+    },
+    {
+      "name": "ArduinoJson",
+      "version": "7.4.3",
+      "url": "https://downloads.arduino.cc/libraries/github.com/bblanchon/ArduinoJson-7.4.3.zip",
+      "sha256": "cd8d2f7e4f06eb7e215beecb0de5326a82d047a994e84246572ad73ddc52746f",
+      "archiveRoot": "ArduinoJson-7.4.3",
+      "headers": [
+        "ArduinoJson.h"
+      ],
+      "category": "Data",
+      "capability": "simulation",
+      "note": "JSON parsing and serialization in AVR memory. The serial example is verified; large documents can exhaust board SRAM.",
+      "author": "Benoit Blanchon",
+      "license": "MIT",
+      "documentation": "https://arduinojson.org/v7/",
+      "dependencies": []
+    },
+    {
+      "name": "DHT sensor library",
+      "version": "1.4.7",
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/DHT_sensor_library-1.4.7.zip",
+      "sha256": "5c5d3881b49840c7be98cc0848a48930bbac364fadc7edb7965fe98f9bb1463f",
+      "archiveRoot": "DHT_sensor_library-1.4.7",
+      "headers": [
+        "DHT.h"
+      ],
+      "category": "Sensors",
+      "capability": "compile",
+      "note": "DHT11/DHT22 timing and sensor responses are not modeled.",
+      "author": "Adafruit",
+      "license": "MIT",
+      "documentation": "https://github.com/adafruit/DHT-sensor-library",
+      "dependencies": [
+        "Adafruit Unified Sensor"
+      ]
+    },
+    {
+      "name": "Adafruit Unified Sensor",
+      "version": "1.1.15",
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_Unified_Sensor-1.1.15.zip",
+      "sha256": "d64cdec0b817535f568fc3b8b8d44e7e097749f5ab8040aea573f412a3cbaec6",
+      "archiveRoot": "Adafruit_Unified_Sensor-1.1.15",
+      "headers": [
+        "Adafruit_Sensor.h"
+      ],
+      "category": "Sensors",
+      "capability": "compile",
+      "note": "Sensor event/interface definitions. Installing this dependency does not provide a sensor simulation.",
+      "author": "Adafruit",
+      "license": "Apache-2.0",
+      "documentation": "https://github.com/adafruit/Adafruit_Sensor",
+      "dependencies": []
+    },
+    {
+      "name": "Adafruit BusIO",
+      "version": "1.17.4",
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_BusIO-1.17.4.zip",
+      "sha256": "c7bab1b6c6eee64b50964c8e149b795719a01f1d9dfcdcef170b35daa696349b",
+      "archiveRoot": "Adafruit_BusIO-1.17.4",
+      "headers": [
+        "Adafruit_I2CDevice.h"
+      ],
+      "category": "Communication",
+      "capability": "compile",
+      "note": "I2C and SPI transactions are not implemented in the execution profile.",
+      "author": "Adafruit",
+      "license": "MIT",
+      "documentation": "https://github.com/adafruit/Adafruit_BusIO",
+      "dependencies": []
+    },
+    {
+      "name": "Adafruit GFX Library",
+      "version": "1.12.6",
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_GFX_Library-1.12.6.zip",
+      "sha256": "7d4dc7a7522716d2c88a3b1b9b13521d33cfeeae9ebffa42c2dba0559696a997",
+      "archiveRoot": "Adafruit_GFX_Library-1.12.6",
+      "headers": [
+        "Adafruit_GFX.h"
+      ],
+      "category": "Displays",
+      "capability": "compile",
+      "note": "Graphics primitives compile; external display-driver protocols remain unmodeled.",
+      "author": "Adafruit",
+      "license": "BSD-2-Clause",
+      "documentation": "https://github.com/adafruit/Adafruit-GFX-Library",
+      "dependencies": [
+        "Adafruit BusIO"
+      ]
+    },
+    {
+      "name": "Adafruit SSD1306",
+      "version": "2.5.17",
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_SSD1306-2.5.17.zip",
+      "sha256": "9b8a9c29a16576d66bce16ed9f6a731632fecbb477171f38a6bc033fda15dd06",
+      "archiveRoot": "Adafruit_SSD1306-2.5.17",
+      "headers": [
+        "Adafruit_SSD1306.h"
+      ],
+      "category": "Displays",
+      "capability": "compile",
+      "note": "SSD1306 OLED and its I2C/SPI bus are layout-only in this simulator.",
+      "author": "Adafruit",
+      "license": "BSD-3-Clause",
+      "documentation": "https://github.com/adafruit/Adafruit_SSD1306",
+      "dependencies": [
+        "Adafruit GFX Library"
+      ]
+    }
+  ],
+  "coreLibraries": [
+    {
+      "name": "Wire",
+      "version": "1.0",
+      "headers": [
+        "Wire.h"
+      ],
+      "category": "Communication",
+      "capability": "compile",
+      "note": "I2C/TWI hardware and attached devices are not simulated.",
+      "author": "Arduino",
+      "license": "Arduino AVR core notices",
+      "documentation": "https://github.com/arduino/ArduinoCore-avr/tree/1.8.8/libraries/Wire",
+      "dependencies": []
+    },
+    {
+      "name": "SPI",
+      "version": "1.0",
+      "headers": [
+        "SPI.h"
+      ],
+      "category": "Communication",
+      "capability": "compile",
+      "note": "SPI peripheral transfers are not simulated.",
+      "author": "Arduino",
+      "license": "Arduino AVR core notices",
+      "documentation": "https://github.com/arduino/ArduinoCore-avr/tree/1.8.8/libraries/SPI",
+      "dependencies": []
+    },
+    {
+      "name": "EEPROM",
+      "version": "2.0",
+      "headers": [
+        "EEPROM.h"
+      ],
+      "category": "Data",
+      "capability": "compile",
+      "note": "EEPROM controller reads/writes and persistence are not simulated.",
+      "author": "Arduino",
+      "license": "Arduino AVR core notices",
+      "documentation": "https://github.com/arduino/ArduinoCore-avr/tree/1.8.8/libraries/EEPROM",
+      "dependencies": []
+    },
+    {
+      "name": "SoftwareSerial",
+      "version": "1.0",
+      "headers": [
+        "SoftwareSerial.h"
+      ],
+      "category": "Communication",
+      "capability": "compile",
+      "note": "Software UART timing and pin-change interrupts are not simulated; use Serial TX for supported output.",
+      "author": "Arduino",
+      "license": "Arduino AVR core notices",
+      "documentation": "https://github.com/arduino/ArduinoCore-avr/tree/1.8.8/libraries/SoftwareSerial",
+      "dependencies": []
     }
   ]
 }

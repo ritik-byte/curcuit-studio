@@ -1,0 +1,37 @@
+{
+  "recordedAt": "2026-10-06T12:40:31.004Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "libraries": 14,
+      "simulationProfiles": 3,
+      "filters": true,
+      "dependencies": true,
+      "compileOnlyLabels": true,
+      "noCodeGuard": true,
+      "includePreservesSource": true,
+      "noDuplicateIncludes": true,
+      "saveReload": true,
+      "jsonBuildAndSerial": true,
+      "bounceBuildAndButton": true,
+      "responsive": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "libraries": 14,
+      "simulationProfiles": 3,
+      "filters": true,
+      "dependencies": true,
+      "compileOnlyLabels": true,
+      "noCodeGuard": true,
+      "includePreservesSource": true,
+      "noDuplicateIncludes": true,
+      "saveReload": true,
+      "jsonBuildAndSerial": true,
+      "bounceBuildAndButton": true,
+      "responsive": true,
+      "errors": []
+    }
+  ]
+}

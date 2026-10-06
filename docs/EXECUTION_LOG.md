@@ -757,3 +757,19 @@ associated screenshots. Production app is deployed locally at 127.0.0.1:8787.
 - 156 Node tests passed; 19 targeted tests passed after the final parameter-boundary
   adjustment. TypeScript, web build, Chrome/Edge power and home suites passed.
 - Installed locally. Scope, sources, equations and evidence: `docs/DC_POWER_ACCEPTANCE.md`.
+
+## 2026-10-06 — Arduino library manager expansion
+
+- Installed nine additional checksum-pinned registry libraries and surfaced four bundled AVR libraries, for 14 entries total.
+- Added searchable/filterable library management, dependencies, scope labels, non-destructive include insertion and complete Bounce2/ArduinoJson examples.
+- Verified all 14 libraries on Uno, Nano and Mega (42 isolated builds), two compiled simulation examples, 161 Node tests, four Linux installer tests, TypeScript and web build.
+- Chrome and Edge library workflows passed, including mobile layouts and save/reload. Installed locally.
+- Scope, versions, sources and evidence: `docs/ARDUINO_LIBRARIES_ACCEPTANCE.md`.
+
+## 2026-10-06 — Timer-driven Servo library phase
+
+- Added guarded Timer1 execution for wired servos on Uno/Nano and Timer5/1/3/4 on Mega. Real Servo 1.3.0 firmware drives independently observed pulse-derived positions.
+- Added a dual-servo knob example in Libraries and Examples, calibration guidance, updated capability labels and readable timer-conflict errors. Existing manual-pulse examples remain compatible.
+- Verified seven isolated firmware builds, 12-channel Uno and 48-channel Mega, reset/replay, detach/reattach and rejected unsupported timer modes.
+- All 169 Node tests, TypeScript, production build and Chrome/Edge servo browser checks passed. Frontend installed locally.
+- Scope, sources, limitations and evidence: `docs/SERVO_LIBRARY_ACCEPTANCE.md`.

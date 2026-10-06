@@ -2218,3 +2218,10 @@ SOFTWARE.
 
 ```
 
+
+## Arduino sketch libraries
+
+The pinned compiler library set and verbatim upstream license files are documented in
+[Arduino library notices](docs/licenses/arduino-libraries/README.md).
+Package sources, versions and SHA-256 checksums are recorded in
+[the library lock](config/arduino-libraries.lock.json).

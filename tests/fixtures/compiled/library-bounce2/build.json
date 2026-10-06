@@ -1,0 +1,8 @@
+{
+  "library": "Bounce2",
+  "version": "2.71.0",
+  "target": "arduino:avr:uno",
+  "state": "succeeded",
+  "firmwareHash": "b028427d8eee1d605a66e5f36d0cff9798d779db7cbe4e4b297e88e7262a4f3b",
+  "sourceHash": "6004016522141811cda5de113ffcb8b7327cebdcdfb76ad8873967a7cd225389"
+}
