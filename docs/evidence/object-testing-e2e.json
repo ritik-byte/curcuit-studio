@@ -1,0 +1,43 @@
+{
+  "recordedAt": "2026-10-15T07:22:06.447Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "155.0.8059.79",
+      "landingLaunch": true,
+      "sceneSaveReload": true,
+      "mouseDrag": true,
+      "keyboardMovement": true,
+      "zoomIndependent": true,
+      "serialAndLcdFromFirmware": true,
+      "nearestTarget": true,
+      "outOfConeNoEcho": true,
+      "pauseResume": true,
+      "resetRestoresScene": true,
+      "circuitUnchanged": true,
+      "oneBuild": true,
+      "acceptedDistanceInputs": true,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "browser": "Edge",
+      "version": "155.0.4283.45",
+      "landingLaunch": true,
+      "sceneSaveReload": true,
+      "mouseDrag": true,
+      "keyboardMovement": true,
+      "zoomIndependent": true,
+      "serialAndLcdFromFirmware": true,
+      "nearestTarget": true,
+      "outOfConeNoEcho": true,
+      "pauseResume": true,
+      "resetRestoresScene": true,
+      "circuitUnchanged": true,
+      "oneBuild": true,
+      "acceptedDistanceInputs": true,
+      "errors": [],
+      "passed": true
+    }
+  ]
+}

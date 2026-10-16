@@ -4,7 +4,7 @@ import {sketchLibraries,searchSketchLibraries,includeLibrary,includedHeaders,ske
 test('catalog has a pinned dependency closure and honest simulation coverage',()=>{
  assert.equal(sketchLibraries.length,14);const names=new Set(sketchLibraries.map(l=>l.name));assert.equal(names.size,14);
  for(const l of sketchLibraries){for(const dependency of l.dependencies)assert.ok(names.has(dependency));assert.ok(l.documentation.startsWith('https://'));}
- assert.deepEqual(searchSketchLibraries('','All categories','simulation').map(l=>l.name),['ArduinoJson','Bounce2','LiquidCrystal','Servo']);
+ assert.deepEqual(searchSketchLibraries('','All categories','simulation').map(l=>l.name),['ArduinoJson','Bounce2','DHT sensor library','LiquidCrystal','Servo']);
  assert.equal(searchSketchLibraries('adafruit ssd').length,1);assert.equal(searchSketchLibraries('Stepper')[0].capability,'compile');assert.equal(searchSketchLibraries('not-a-library').length,0);
 });
 test('include preserves source, handles quotes/comments/BOM/CRLF and does not duplicate',()=>{

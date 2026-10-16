@@ -2,7 +2,7 @@
 
 **Arduino libraries:** **Code → Libraries** now lists 14 installed/bundled
 libraries with search, filters, documentation, dependencies and one-click includes.
-LiquidCrystal, Bounce2, ArduinoJson and Servo have supported simulation profiles and
+LiquidCrystal, Bounce2, ArduinoJson, Servo and DHT (DHT22) have supported simulation profiles and
 examples; the remaining entries are labeled compile only. See
 [library versions and validation](docs/ARDUINO_LIBRARIES_ACCEPTANCE.md).
 
@@ -53,6 +53,67 @@ background while the app runs. To stop it:
 ```powershell
 npm.cmd stop
 ```
+
+### Ultrasonic distance sensor
+
+For an interactive test environment, open **Ultrasonic object testing** from the
+landing page or workspace Examples. Build sketch, Run, then use Select (V) to
+drag the yellow target box toward or away from the sensor. The sketch measures
+Echo timing and sends the result to both Serial and the wired LCD. Move the box
+out of the sensing cone to test No echo. In Properties, add/remove targets or
+change their names and sizes; arrow keys move the selected target. Reset restores
+the saved scene. Existing ultrasonic circuits can enable **Use movable objects**
+in Properties before running. See [object testing](docs/OBJECT_TESTING_ACCEPTANCE.md).
+
+Open **Examples → Ultrasonic distance example**, choose **Build sketch**, then
+**Run**. In **Properties**, select `ultrasonic` and move **Distance** (2–400 cm).
+The compiled Arduino sketch measures the Echo pulse and prints the distance in
+**Serial**. Select **No echo** to test the sketch's 30 ms timeout. Reset restores
+the distance saved in the project.
+
+The example connects VCC → 5V, GND → GND, TRIG → D9 and ECHO → D10.
+The nominal model requires a trigger HIGH for at least 10 µs, then produces an
+Echo pulse of 58 µs per cm after an assumed 200 µs burst delay. Each instance has
+its own timing and distance. It does not model acoustic scenes, noise or beam
+angles. The example uses `pulseInLong` so Timer0 interrupts do not shorten its
+measurement as they can with loop-counting `pulseIn`.
+
+Run `npm.cmd run test:ultrasonic` for the Chrome/Edge acceptance test.
+See [ultrasonic test coverage](docs/ULTRASONIC_ACCEPTANCE.md).
+
+### Temperature, humidity and gas examples
+
+For movable-source testing, open one of these landing-page or workspace labs:
+
+- **Light and shadow testing**: move a lamp or shadow box; switch the lamp on/off.
+- **PIR motion testing**: move a person into the marked zone; motion holds for
+  two simulated seconds and retriggers on movement.
+- **Temperature source testing**: move a heater near LM35, TMP36 and NTC sensors.
+- **DHT22 climate testing**: move a heater and humidifier independently.
+- **MQ-2 gas leak testing**: move a gas source and test the alarm threshold.
+
+Each includes a wired LCD and Arduino sketch that also prints to Serial. Build,
+Run, then drag using Select (V). Properties controls source type, power, strength,
+dimensions and ambient conditions. Reset restores the saved scene. The fields
+are ideal educational models, not calibrated physical propagation or chemistry.
+See [interactive sensor models and validation](docs/INTERACTIVE_SENSOR_SCENES.md).
+
+For a circuit built from scratch, add and wire a sensor through **Components**,
+then click the toolbar's **Test objects** button. Search the library, click Add,
+or drag a card onto the canvas: **Target box**, **Lamp**,
+**Heater**, **Humidifier**, **Gas source** or **Person**. These testing objects need
+no wires; placing the first one automatically enables the environment. Build and
+run your own sketch to read the sensor and show results in Serial or a wired LCD.
+
+The landing page and workspace Examples list include **DHT22 temperature and
+humidity example** and **MQ-2 gas alarm example**. Build sketch, Run, then select
+the sensor in Properties. DHT22 exposes live temperature and humidity; its
+included DHT.h sketch reads every 2.1 simulated seconds. MQ-2 exposes a simulated
+ADC level and adjustable active-LOW alarm threshold. MQ-2 levels are not calibrated
+ppm and do not model gas chemistry or heater behavior.
+
+Run `npm.cmd run test:environment-sensors` for Chrome/Edge checks. See
+[models and validation](docs/ENVIRONMENT_SENSORS_ACCEPTANCE.md).
 
 1. On the home page, choose **Create a blank circuit**, an Arduino board, or an example lab.
    A blank circuit has no board, parts, wires, or code. The Arduino starters contain just the selected board.
@@ -206,8 +267,8 @@ Mega supports 48 across Timer5/1/3/4. Match the generic servo model with
 mechanical inertia, torque, current or switched-load circuit solving. See
 [WORKBENCH_ACCEPTANCE.md](docs/WORKBENCH_ACCEPTANCE.md) for precise limits.
 
-ESP32, STM32 Nucleo L031K6, Raspberry Pi Pico, HC-SR04 and DHT22 remain **layout-only**, clearly labeled in the UI. They
-need separate execution/protocol models before Run is supported. D0/D1 GPIO,
+ESP32, STM32 Nucleo L031K6 and Raspberry Pi Pico remain **layout-only**, clearly labeled in the UI. They
+need separate execution models before Run is supported. HC-SR04 and DHT22 have timed sensor models and interactive examples. D0/D1 GPIO,
 PWM, SPI, I2C, EEPROM, watchdog, sleep, switch bounce, PIR warm-up timing, general load-current
 calculation and arbitrary electrical networks remain outside this profile. The
 adapter checks executed opcodes, memory, stack and peripheral accesses; it is not
@@ -282,3 +343,33 @@ No Wi-Fi, general SPICE solver or complete physical equivalence is claimed.
 
 Details and evidence: [electrical model acceptance](docs/ELECTRICAL_MODELS_ACCEPTANCE.md).
 Run `npm run test:electrical-models` for Chrome/Edge acceptance.
+
+### Circuit wiring and guided tour
+
+Example circuits use automatic right-angle wire routes with separate lanes around
+component bodies. Routes update when a part moves; Fit includes the wire paths.
+Supply, ground and signal colours identify the connections. Custom bend points
+are joined with right-angle turns; electrical endpoints stay the same.
+
+For a blank circuit or fresh board, select **Start wiring tour** in the workspace
+tip. You can reopen it with **Wiring tour** beside the bottom simulation controls
+or through Help. The five steps explain adding parts, selecting the first pin,
+placing bends, completing a connection and checking colours and crossings.
+The tour advances as you add parts, select pins and finish your wire; Previous
+and Next let you review the instructions. Close it at any time to keep working.
+
+Run `npm run test:wiring-tour` for the browser walkthrough and
+`node scripts/capture-example-previews.mjs` to regenerate landing previews from
+the running application after changing an example circuit.
+
+### Download a wiring diagram and connection guide
+
+Click **Download wiring** beside Export project, or choose **File > Download
+wiring diagram + explanation**. The ZIP contains a full-circuit, high-resolution
+`wiring-diagram.png` and a UTF-8 `wiring-explanation.txt` with component settings,
+every actual pin connection, wire colours, movable test objects and run steps.
+Export fits the whole circuit and restores your zoom, pan and selection afterward.
+The text lists saved component settings; the image may include current live
+readings. Export project separately when you also need the editable JSON/sketch.
+
+Verify browser downloads with `npm run test:wiring-download`.

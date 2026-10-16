@@ -98,8 +98,8 @@
         "DHT.h"
       ],
       "category": "Sensors",
-      "capability": "compile",
-      "note": "DHT11/DHT22 timing and sensor responses are not modeled.",
+      "capability": "simulation",
+      "note": "DHT22 timing, checksum, signed temperature and humidity are simulated. DHT11 remains unsupported.",
       "author": "Adafruit",
       "license": "MIT",
       "documentation": "https://github.com/adafruit/DHT-sensor-library",

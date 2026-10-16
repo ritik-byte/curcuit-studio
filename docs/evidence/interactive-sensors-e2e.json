@@ -1,0 +1,153 @@
+{
+  "recordedAt": "2026-10-15T07:19:02.053Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "155.0.8059.79",
+      "labs": [
+        {
+          "kind": "light",
+          "realBuild": true,
+          "mouseInteraction": true,
+          "serialAndLcd": true,
+          "powerOrMotionHold": true,
+          "reset": true,
+          "inputsRecorded": true,
+          "circuitUnchanged": true,
+          "heapBytes": 22738244,
+          "graphicsContexts": 174,
+          "passed": true
+        },
+        {
+          "kind": "motion",
+          "realBuild": true,
+          "mouseInteraction": true,
+          "serialAndLcd": true,
+          "powerOrMotionHold": true,
+          "reset": true,
+          "inputsRecorded": true,
+          "circuitUnchanged": true,
+          "heapBytes": 25681544,
+          "graphicsContexts": 176,
+          "passed": true
+        },
+        {
+          "kind": "temperature",
+          "realBuild": true,
+          "mouseInteraction": true,
+          "serialAndLcd": true,
+          "powerOrMotionHold": true,
+          "reset": true,
+          "inputsRecorded": true,
+          "circuitUnchanged": true,
+          "heapBytes": 25415196,
+          "graphicsContexts": 215,
+          "passed": true
+        },
+        {
+          "kind": "climate",
+          "realBuild": true,
+          "mouseInteraction": true,
+          "serialAndLcd": true,
+          "powerOrMotionHold": true,
+          "reset": true,
+          "inputsRecorded": true,
+          "circuitUnchanged": true,
+          "heapBytes": 25586264,
+          "graphicsContexts": 172,
+          "passed": true
+        },
+        {
+          "kind": "gas",
+          "realBuild": true,
+          "mouseInteraction": true,
+          "serialAndLcd": true,
+          "powerOrMotionHold": true,
+          "reset": true,
+          "inputsRecorded": true,
+          "circuitUnchanged": true,
+          "heapBytes": 24839840,
+          "graphicsContexts": 176,
+          "passed": true
+        }
+      ],
+      "builds": 5,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "browser": "Edge",
+      "version": "155.0.4283.45",
+      "labs": [
+        {
+          "kind": "light",
+          "realBuild": true,
+          "mouseInteraction": true,
+          "serialAndLcd": true,
+          "powerOrMotionHold": true,
+          "reset": true,
+          "inputsRecorded": true,
+          "circuitUnchanged": true,
+          "heapBytes": 22656704,
+          "graphicsContexts": 174,
+          "passed": true
+        },
+        {
+          "kind": "motion",
+          "realBuild": true,
+          "mouseInteraction": true,
+          "serialAndLcd": true,
+          "powerOrMotionHold": true,
+          "reset": true,
+          "inputsRecorded": true,
+          "circuitUnchanged": true,
+          "heapBytes": 23208880,
+          "graphicsContexts": 176,
+          "passed": true
+        },
+        {
+          "kind": "temperature",
+          "realBuild": true,
+          "mouseInteraction": true,
+          "serialAndLcd": true,
+          "powerOrMotionHold": true,
+          "reset": true,
+          "inputsRecorded": true,
+          "circuitUnchanged": true,
+          "heapBytes": 25052108,
+          "graphicsContexts": 215,
+          "passed": true
+        },
+        {
+          "kind": "climate",
+          "realBuild": true,
+          "mouseInteraction": true,
+          "serialAndLcd": true,
+          "powerOrMotionHold": true,
+          "reset": true,
+          "inputsRecorded": true,
+          "circuitUnchanged": true,
+          "heapBytes": 24947516,
+          "graphicsContexts": 172,
+          "passed": true
+        },
+        {
+          "kind": "gas",
+          "realBuild": true,
+          "mouseInteraction": true,
+          "serialAndLcd": true,
+          "powerOrMotionHold": true,
+          "reset": true,
+          "inputsRecorded": true,
+          "circuitUnchanged": true,
+          "heapBytes": 25774908,
+          "graphicsContexts": 176,
+          "passed": true
+        }
+      ],
+      "builds": 5,
+      "errors": [],
+      "passed": true
+    }
+  ]
+}

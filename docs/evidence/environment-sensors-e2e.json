@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-10-15T05:48:14.927Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "155.0.8059.79",
+      "landingPageAndFilters": true,
+      "dhtLibraryBuildAndRead": true,
+      "liveSignedTemperatureAndHumidity": true,
+      "propertyTrace": true,
+      "pauseResume": true,
+      "gasAdcAndThreshold": true,
+      "gasEndpoints": true,
+      "resetRestoresValues": true,
+      "workersReleased": true,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "browser": "Edge",
+      "version": "155.0.4283.45",
+      "landingPageAndFilters": true,
+      "dhtLibraryBuildAndRead": true,
+      "liveSignedTemperatureAndHumidity": true,
+      "propertyTrace": true,
+      "pauseResume": true,
+      "gasAdcAndThreshold": true,
+      "gasEndpoints": true,
+      "resetRestoresValues": true,
+      "workersReleased": true,
+      "errors": [],
+      "passed": true
+    }
+  ]
+}

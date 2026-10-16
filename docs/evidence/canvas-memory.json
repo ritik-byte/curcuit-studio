@@ -1,0 +1,61 @@
+{
+  "recordedAt": "2026-10-15T08:25:38.407Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "baseline": false,
+      "samples": [
+        {
+          "label": "warm",
+          "heapBytes": 20090284,
+          "graphicsContexts": 181
+        },
+        {
+          "label": "120 redraws",
+          "heapBytes": 20705420,
+          "graphicsContexts": 181
+        },
+        {
+          "label": "240 redraws",
+          "heapBytes": 21113836,
+          "graphicsContexts": 181
+        },
+        {
+          "label": "running LCD after redraws",
+          "heapBytes": 22506256,
+          "graphicsContexts": 181
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    {
+      "browser": "Edge",
+      "baseline": false,
+      "samples": [
+        {
+          "label": "warm",
+          "heapBytes": 19946304,
+          "graphicsContexts": 181
+        },
+        {
+          "label": "120 redraws",
+          "heapBytes": 20442272,
+          "graphicsContexts": 181
+        },
+        {
+          "label": "240 redraws",
+          "heapBytes": 20817672,
+          "graphicsContexts": 181
+        },
+        {
+          "label": "running LCD after redraws",
+          "heapBytes": 22122292,
+          "graphicsContexts": 181
+        }
+      ],
+      "errors": [],
+      "passed": true
+    }
+  ]
+}

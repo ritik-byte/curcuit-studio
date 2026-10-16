@@ -1,9 +1,9 @@
 {
-  "recordedAt": "2026-10-02T12:43:31.875Z",
+  "recordedAt": "2026-10-15T04:56:04.186Z",
   "results": [
     {
       "browser": "Chrome",
-      "version": "153.0.8010.54",
+      "version": "155.0.8059.79",
       "targets": [
         "arduino:avr:uno",
         "arduino:avr:nano:cpu=atmega328",
@@ -30,7 +30,7 @@
     },
     {
       "browser": "Edge",
-      "version": "154.0.4258.37",
+      "version": "155.0.4283.45",
       "targets": [
         "arduino:avr:uno",
         "arduino:avr:nano:cpu=atmega328",

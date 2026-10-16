@@ -63,7 +63,7 @@ self.onmessage=async(event:MessageEvent)=>{
       snapshot({type:"inputAck",id:m.id}); return;
     }
     if(m.type==='analog'){
-      runtime.analog(BigInt(m.id),m.at===undefined?runtime.cycle():BigInt(m.at),m.componentId,m.value);
+      runtime.analog(BigInt(m.id),m.at===undefined?runtime.cycle():BigInt(m.at),m.componentId,m.value,m.property);
       snapshot({type:'inputAck',id:m.id});return;
     }
     if(m.type==="speed") {fast=m.fast===true;anchor();return;}

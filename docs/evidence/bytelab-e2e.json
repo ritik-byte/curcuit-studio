@@ -1,12 +1,12 @@
 {
-  "recordedAt": "2026-10-06T11:39:38.409Z",
+  "recordedAt": "2026-10-15T11:55:09.697Z",
   "results": [
     {
       "browser": "Chrome",
-      "version": "153.0.8010.54",
+      "version": "155.0.8059.79",
       "brand": true,
       "blankAndBoardStarters": 7,
-      "exampleLaunches": 6,
+      "exampleLaunches": 9,
       "motorAndLedRunWithoutCode": true,
       "avrBuildAndRun": true,
       "homeStopsWorker": true,
@@ -23,10 +23,10 @@
     },
     {
       "browser": "Edge",
-      "version": "154.0.4258.62",
+      "version": "155.0.4283.45",
       "brand": true,
       "blankAndBoardStarters": 7,
-      "exampleLaunches": 6,
+      "exampleLaunches": 9,
       "motorAndLedRunWithoutCode": true,
       "avrBuildAndRun": true,
       "homeStopsWorker": true,

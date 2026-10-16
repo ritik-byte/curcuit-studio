@@ -30,7 +30,7 @@ export function checkSupplyConnections(project:Project):ElectricalIssue[] {
    if(c.type==='pico'&&pin==='VSYS'&&v>5.5)add('SUPPLY_RANGE',c.id,'VSYS: source exceeds 5.5V.');
   }
   const supplyPin=['lcd1602','lcd2004'].includes(c.type)?'VDD':c.type==='servo'?'V+':'VCC';
-  const ranges:Record<string,[number,number]>={lm35:[4,30],tmp36:[2.7,5.5],ntc:[0.1,5.5],potentiometer:[0.1,5.5],'slide-pot':[0.1,5.5],photoresistor:[0.1,5.5],lcd1602:[4.5,5.5],lcd2004:[4.5,5.5]};
+  const ranges:Record<string,[number,number]>={dht22:[4.5,5.5],mq2:[4.5,5.5],ultrasonic:[4.5,5.5],lm35:[4,30],tmp36:[2.7,5.5],ntc:[0.1,5.5],potentiometer:[0.1,5.5],'slide-pot':[0.1,5.5],photoresistor:[0.1,5.5],lcd1602:[4.5,5.5],lcd2004:[4.5,5.5]};
   const range=ranges[c.type];if(pin===supplyPin&&range&&(v<range[0]||v>range[1]))add('SUPPLY_RANGE',c.id,`${pin}: ${v}V is outside the ${range[0]}–${range[1]}V range used by this model.`);
  }
  return issues;

@@ -1,4 +1,33 @@
 import {newProject,parseProject,type Project} from './storage.ts';
+export function ultrasonicExample():Project {
+ const p=newProject('uno');p.title='Ultrasonic distance';
+ p.components.push({id:'ultrasonic',type:'ultrasonic',modelVersion:'1.0.0',position:{x:400,y:180},rotation:0,properties:{distanceCm:50}});
+ for(const [sensorPin,boardPin]of [['VCC','5V'],['GND','GND'],['TRIG','D9'],['ECHO','D10']])p.wires.push({id:'ultrasonic-'+sensorPin,from:{componentId:'ultrasonic',pinId:sensorPin},to:{componentId:'uno',pinId:boardPin}});
+ p.firmware.files[0].content=`// HC-SR04: TRIG D9, ECHO D10, VCC 5V, GND.
+// Change Distance in Properties during Run. Zero simulates no echo.
+void setup() {
+  Serial.begin(115200);
+  pinMode(9, OUTPUT);
+  pinMode(10, INPUT);
+}
+void loop() {
+  digitalWrite(9, LOW);
+  delayMicroseconds(2);
+  digitalWrite(9, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(9, LOW);
+  unsigned long duration = pulseInLong(10, HIGH, 30000UL);
+  if (duration == 0) Serial.println("No echo");
+  else {
+    Serial.print("Distance: ");
+    Serial.print((duration + 29) / 58);
+    Serial.println(" cm");
+  }
+  delay(65);
+}
+`;
+ return parseProject(p);
+}
 export function breadboardExample():Project{
  const p=newProject('blink');p.title='Breadboard blink';p.components.push({id:'breadboard',type:'breadboard',modelVersion:'1.0.0',position:{x:340,y:430},rotation:0,properties:{}});
  p.wires=p.wires.flatMap((w,i)=>[{id:w.id+'-in',from:w.from,to:{componentId:'breadboard',pinId:'a'+(i+1)}},{id:w.id+'-out',from:{componentId:'breadboard',pinId:'e'+(i+1)},to:w.to}]);return parseProject(p);

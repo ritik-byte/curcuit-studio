@@ -35,6 +35,7 @@ export class UnoAdapter {
   private options:AdapterOptions;
   private adc?:AVRADC;
   private voltages=new Map<number,number>();
+  private instructionObserver?: (cycle:number,events:readonly Omit<GpioObservation,'cycle'>[])=>void;
 
   constructor(program: Uint8Array,options:AdapterOptions={}) {
     this.options=options;this.flashBytes=options.mega?262144:32768;this.sramBytes=options.mega?8192:2048;this.sramStart=options.mega?512:256;
@@ -183,6 +184,7 @@ export class UnoAdapter {
     try {
       for (let i = 0; i < instructions && this.cpu.cycles < until; i++) {
         this.executeInstruction();
+        this.instructionObserver?.(this.cpu.cycles,this.pending);
         if (this.pending.length) {
           const cycle = BigInt(this.cpu.cycles);
           for (const event of this.pending) gpio.push({cycle, ...event});
@@ -259,6 +261,7 @@ export class UnoAdapter {
   }
 
   setInputResolvers(resolvers:Map<string,(drive:number)=>number>):void {this.inputResolvers=resolvers;this.resolveInput();}
+  setInstructionObserver(observer:(cycle:number,events:readonly Omit<GpioObservation,'cycle'>[])=>void):void {this.instructionObserver=observer;}
 
   snapshot(): EngineSnapshot {
     return { flashBytes: this.cpu.progBytes.length, sramBytes: this.sramBytes,

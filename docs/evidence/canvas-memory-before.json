@@ -1,0 +1,28 @@
+{
+  "recordedAt": "2026-10-15T06:53:26.687Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "baseline": true,
+      "samples": [
+        {
+          "label": "warm",
+          "heapBytes": 144588084,
+          "graphicsContexts": 3483
+        },
+        {
+          "label": "120 redraws",
+          "heapBytes": 585367748,
+          "graphicsContexts": 15483
+        },
+        {
+          "label": "240 redraws",
+          "heapBytes": 1025962752,
+          "graphicsContexts": 27483
+        }
+      ],
+      "errors": [],
+      "passed": false
+    }
+  ]
+}

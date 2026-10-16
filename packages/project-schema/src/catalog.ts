@@ -23,9 +23,9 @@ const existing:PartDefinition[]=[
  ['pir','PIR motion sensor','Sensors','Powered active-HIGH motion output on D2–D13.'],
  ['potentiometer','Potentiometer','Inputs','Powered ideal voltage divider connected to an ADC pin.'],
  ['photoresistor','Photoresistor module','Sensors','Declared LDR divider curve connected to an ADC pin.'],
- ['ultrasonic','HC-SR04 ultrasonic sensor','Sensors','Distance sensor; echo protocol awaits implementation.'],
- ['dht22','DHT22 temperature / humidity','Sensors','Digital sensor; timed data protocol awaits implementation.'],
-].map(([type,name,category,description])=>({type,name,category:category as PartCategory,description,pins:[...(profile.pins as Record<string,string[]>)[type]],visual:category==='Boards'?'board':category==='Inputs'?'input':category==='LEDs'?'led':'sensor',status:['esp32','ultrasonic','dht22'].includes(type)?'layout':'simulation',defaults:{},board:category==='Boards'}));
+ ['ultrasonic','HC-SR04 ultrasonic sensor','Sensors','Timed trigger/echo distance sensor; adjust distance live (0 = no echo).'],
+ ['dht22','DHT22 temperature / humidity','Sensors','Timed 40-bit temperature/humidity response with checksum; live controls and DHT.h support.'],
+].map(([type,name,category,description])=>({type,name,category:category as PartCategory,description,pins:[...(profile.pins as Record<string,string[]>)[type]],visual:category==='Boards'?'board':category==='Inputs'?'input':category==='LEDs'?'led':'sensor',status:type==='esp32'?'layout':'simulation',defaults:{},board:category==='Boards'}));
 const additions:PartDefinition[]=[
  ...([{"type":"mega","name":"Arduino Mega 2560","category":"Boards","pins":["D0","D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12","D13","D14","D15","D16","D17","D18","D19","D20","D21","D22","D23","D24","D25","D26","D27","D28","D29","D30","D31","D32","D33","D34","D35","D36","D37","D38","D39","D40","D41","D42","D43","D44","D45","D46","D47","D48","D49","D50","D51","D52","D53","A0","A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15","GND","GND2","5V","3.3V","VIN","RESET","AREF","IOREF"],"visual":"board","description":"ATmega2560, 16 MHz, D2–D53 digital GPIO, 16 ADC inputs and Serial TX.","status":"simulation","defaults":{},"board":true},{"type":"pico","name":"Raspberry Pi Pico","category":"Boards","pins":["GP0","GP1","GP2","GP3","GP4","GP5","GP6","GP7","GP8","GP9","GP10","GP11","GP12","GP13","GP14","GP15","GP16","GP17","GP18","GP19","GP20","GP21","GP22","GP26","GP27","GP28","GND","GND2","3V3","3V3_EN","VBUS","VSYS","ADC_VREF","AGND","RUN"],"visual":"board","description":"Layout and routing only. Compiler and execution engine are not installed for this architecture.","status":"layout","defaults":{},"board":true},{"type":"stm32-l031","name":"STM32 Nucleo L031K6","category":"Boards","pins":["D0","D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12","D13","A0","A1","A2","A3","A4","A5","A6","A7","GND","GND2","3V3","5V","VIN","RESET","AREF"],"visual":"board","description":"Layout and routing only. Compiler and execution engine are not installed for this architecture.","status":"layout","defaults":{},"board":true}] as PartDefinition[]),
  part('servo','Micro servo','Motors & control','PWM V+ GND','motor','5V servo; GPIO pulses of 500–2500 microseconds command 0–180 degrees.','wokwi-servo'),
@@ -44,7 +44,7 @@ const additions:PartDefinition[]=[
  part('ds18b20','DS18B20 temperature sensor','Sensors','VCC DQ GND','sensor','One-Wire thermometer; layout only.','wokwi-ds18b20'),
  part('bmp180','BMP180 pressure sensor','Sensors','VCC GND SCL SDA','sensor','I2C barometric pressure and temperature; layout only.','board-bmp180'),
  part('mpu6050','MPU6050 accelerometer / gyro','Sensors','VCC GND SCL SDA XDA XCL AD0 INT','sensor','Six-axis motion module; layout only.','wokwi-mpu6050'),
- part('mq2','MQ-2 gas module','Sensors','VCC GND AO DO','sensor','Analog/digital gas module; layout only.','wokwi-gas-sensor'),
+ part('mq2','MQ-2 gas module','Sensors','VCC GND AO DO','sensor','Generic analog level and active-LOW threshold alarm; no calibrated ppm model.','wokwi-gas-sensor'),
  part('hx711','HX711 load-cell amplifier','Sensors','VCC GND DT SCK E+ E- A+ A- B+ B-','sensor','Load-cell bridge interface; layout only.','wokwi-hx711'),
  part('load-cell','Load cell','Sensors','E+ E- A+ A-','sensor','Four-wire strain-gauge bridge; layout only.'),
  part('ds1307','DS1307 real-time clock','Sensors','VCC GND SDA SCL SQW','sensor','I2C clock and SRAM module; layout only.','wokwi-ds1307'),
@@ -101,6 +101,7 @@ Object.assign(parts.led.defaults,{color:'red'});Object.assign(parts.resistor.def
 Object.assign(parts.switch.defaults,{closed:false});Object.assign(parts.pir.defaults,{motion:false});
 Object.assign(parts.potentiometer.defaults,{value:512});Object.assign(parts['slide-pot'].defaults,{value:512});Object.assign(parts.photoresistor.defaults,{lux:500});
 Object.assign(parts.ultrasonic.defaults,{distanceCm:50});Object.assign(parts.dht22.defaults,{temperatureC:24,humidityPercent:50});
+parts.mq2.status='simulation';Object.assign(parts.mq2.defaults,{value:200,threshold:512});
 export function searchParts(query:string,category='All parts',simulationOnly=false):PartDefinition[]{
  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
  return catalog.filter(p=>(category==='All parts'||p.category===category)&&(!simulationOnly||p.status==='simulation')&&terms.every(t=>(p.name+' '+p.type+' '+p.description+' '+p.pins.join(' ')).toLowerCase().includes(t)));

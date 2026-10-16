@@ -8,15 +8,21 @@ for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/App
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',e=>errors.push(String(e)));
   const click=n=>page.getByRole('button',{name:n,exact:true}).click();
-  const goHome=async()=>{await click('ByteLab home');await page.locator('.bl-home').waitFor();};
+  const goHome=async()=>{await click('ByteLab home');await page.locator('.bl-home').waitFor();const more=page.getByRole('button',{name:'Show all 16 examples',exact:true});if(await more.count())await more.click();};
   await page.goto('http://127.0.0.1:8787');await page.waitForFunction(()=>window.studio?.ready);
   assert.equal(await page.title(),'ByteLab | Design. Code. Test.');
   assert.equal(await page.locator('.studio-shell').evaluate(el=>el.inert),true);
   assert.equal(await page.getByRole('heading',{level:1}).count(),1);
-  assert.equal(await page.locator('.bl-lab-card').count(),7);
+  assert.equal(await page.locator('.bl-lab-card').count(),6);
+  await click('Show all 16 examples');assert.equal(await page.locator('.bl-lab-card').count(),16);
+  await page.locator('.bl-lab-art img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+  assert.ok(await page.locator('.bl-lab-art img').evaluateAll(images=>images.every(img=>img.naturalWidth>0)));
+  assert.equal(new Set(await page.locator('.bl-lab-art img').evaluateAll(images=>images.map(img=>img.src))).size,16);
+  await click('Show fewer examples');assert.equal(await page.locator('.bl-lab-card').count(),6);
+  await click('Show all 16 examples');
   await page.screenshot({path:'docs/evidence/bytelab-home-'+name.toLowerCase()+'.png'});
   await click('No code');assert.equal(await page.locator('.bl-lab-card').count(),3);
-  await click('Arduino');assert.equal(await page.locator('.bl-lab-card').count(),4);await click('All labs');
+  await click('Arduino');assert.equal(await page.locator('.bl-lab-card').count(),6);await click('Show all 13 examples');assert.equal(await page.locator('.bl-lab-card').count(),13);await click('All labs');assert.equal(await page.locator('.bl-lab-card').count(),6);await click('Show all 16 examples');
   await click('Create a blank circuit');assert.equal(await page.evaluate(()=>window.studio.project.components.length),0);
   assert.equal(await page.locator('.studio-shell').evaluate(el=>el.inert),false);
   assert.ok(await page.getByRole('button',{name:'Build sketch',exact:true}).isDisabled());
@@ -46,7 +52,7 @@ for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/App
   assert.equal(await page.evaluate(()=>window.studio.buildState),'succeeded',await page.getByRole('status').innerText());
   await click('Run');await page.waitForFunction(()=>window.studio.state==='Running');
   await page.waitForFunction(()=>Object.values(window.studio.actuators).some(a=>a.lit));await goHome();
-  for(const [label,component]of [['Build a live LCD dashboard','lcd1602'],['Measure a changing world','lm35'],['Give your project more room','mega']]){
+  for(const [label,component]of [['DHT22 temperature and humidity example','dht22'],['MQ-2 gas alarm example','mq2'],['Ultrasonic distance example','ultrasonic'],['Build a live LCD dashboard','lcd1602'],['Measure a changing world','lm35'],['Give your project more room','mega']]){
    await click('Open '+label);assert.ok(await page.evaluate(t=>window.studio.project.components.some(c=>c.type===t),component));assert.ok(await page.evaluate(()=>window.studio.getSource().length>0));await goHome();
   }
   await click('Getting started');await page.locator('.bl-faq summary').filter({hasText:'Why is my project not running?'}).click();assert.ok(await page.getByText(/Needs build means/).isVisible());
@@ -60,7 +66,7 @@ for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/App
   await click('Create a blank circuit');assert.equal(await page.evaluate(()=>window.studio.project.components.length),0);
   await page.goBack();await page.locator('.bl-home').waitFor();await page.goForward();await page.locator('.studio-shell:not([aria-hidden])').waitFor();
   assert.deepEqual(errors,[]);
-  results.push({browser:name,version:browser.version(),brand:true,blankAndBoardStarters:7,exampleLaunches:6,motorAndLedRunWithoutCode:true,avrBuildAndRun:true,homeStopsWorker:true,localResumeAndReload:true,saveFailurePreservesWork:true,responsiveWidths:[320,390,768,1440],historyNavigation:true,errors});
+  results.push({browser:name,version:browser.version(),brand:true,blankAndBoardStarters:7,exampleLaunches:9,motorAndLedRunWithoutCode:true,avrBuildAndRun:true,homeStopsWorker:true,localResumeAndReload:true,saveFailurePreservesWork:true,responsiveWidths:[320,390,768,1440],historyNavigation:true,errors});
  }finally{await browser.close();}
 }
 await writeFile('docs/evidence/bytelab-e2e.json',JSON.stringify({recordedAt:new Date().toISOString(),results},null,2));console.log(results);

@@ -1,0 +1,10 @@
+{
+  "target": "arduino:avr:uno",
+  "profile": "arduino-cli-1.5.1_avr-1.8.8",
+  "sourceHash": "577252eb83816ef07d2fedbe1687cc0c4d9ab2dae500d82c48ee1b488770b835",
+  "firmwareHash": "348d9c83e2b176d8d18f3eabfa21b2a9ed503140bdaa579b537df2327a094ac2",
+  "libraries": {
+    "LiquidCrystal": "1.0.7",
+    "DHT sensor library": "1.4.7"
+  }
+}

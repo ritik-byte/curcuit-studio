@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-10-06T12:40:31.004Z",
+  "recordedAt": "2026-10-15T05:49:22.988Z",
   "results": [
     {
       "browser": "Chrome",
       "libraries": 14,
-      "simulationProfiles": 3,
+      "simulationProfiles": 5,
       "filters": true,
       "dependencies": true,
       "compileOnlyLabels": true,
@@ -20,7 +20,7 @@
     {
       "browser": "Edge",
       "libraries": 14,
-      "simulationProfiles": 3,
+      "simulationProfiles": 5,
       "filters": true,
       "dependencies": true,
       "compileOnlyLabels": true,

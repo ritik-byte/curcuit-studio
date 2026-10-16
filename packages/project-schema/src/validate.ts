@@ -2,6 +2,7 @@ import validateShape from "./shape.generated.js";
 import profile from "../uno-profile.json" with { type: "json" };
 import {boardFor,boards} from './boards.ts';
 import {PCB_KEY,validPcb} from './pcb.ts';
+import {RANGE_SCENE_KEY,validRangeScene} from './range-scene.ts';
 
 export interface ValidationIssue { code: string; path: string }
 export interface ValidationResult { valid: boolean; issues: ValidationIssue[] }
@@ -54,6 +55,8 @@ export function validateProject(project: unknown): ValidationResult {
   const value = project as Project;
   const extension=(project as {extensions?:Record<string,unknown>}).extensions?.[PCB_KEY];
   if(extension!==undefined&&!validPcb(extension))return failure('INVALID_PCB','/extensions/'+PCB_KEY);
+  const scene=(project as {extensions?:Record<string,unknown>}).extensions?.[RANGE_SCENE_KEY];
+  if(scene!==undefined&&!validRangeScene(scene))return failure('INVALID_RANGE_SCENE','/extensions/'+RANGE_SCENE_KEY);
   if (BigInt(value.simulation.maxCycles) > BigInt(profile.maxCycles)) {
     return failure("RUN_LIMIT", "/simulation/maxCycles");
   }

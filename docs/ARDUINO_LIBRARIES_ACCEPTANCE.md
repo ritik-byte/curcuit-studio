@@ -5,7 +5,7 @@ Delivered 2026-10-06; installed in the local WSL2 compiler and web application.
 Open **Code → Libraries**, or **View → Sketch libraries**. Search by library,
 author or header, filter by category/support, and select **Use** to add an include.
 Existing sketch contents are retained and duplicate includes are avoided.
-The four simulation entries also offer complete example projects through the
+The five simulation entries also offer complete example projects through the
 existing save-preserving project-switch workflow.
 
 The workflow follows Arduino's documented search, description, include and example
@@ -22,7 +22,7 @@ Arduino IDE or an unrestricted online/ZIP library installer.
 | ArduinoJson | 7.4.3 | Verified JSON serialization and Serial output |
 | Servo | 1.3.0 | Timer-driven execution on Uno/Nano/Mega; see [Servo phase](SERVO_LIBRARY_ACCEPTANCE.md) |
 | Stepper | 1.1.3 | Compile only; direct coil-drive model unavailable |
-| DHT sensor library | 1.4.7 | Compile only; DHT response protocol unavailable |
+| DHT sensor library | 1.4.7 | DHT22 timed response, signed temperature, humidity and checksum; DHT11 unsupported |
 | Adafruit Unified Sensor | 1.1.15 | Compile only; sensor interface dependency |
 | Adafruit BusIO | 1.17.4 | Compile only; I2C/SPI execution unavailable |
 | Adafruit GFX Library | 1.12.6 | Compile only; display protocols unavailable |
@@ -32,7 +32,7 @@ Arduino IDE or an unrestricted online/ZIP library installer.
 | EEPROM | 2.0 | Bundled with AVR 1.8.8; compile only |
 | SoftwareSerial | 1.0 | Bundled with AVR 1.8.8; compile only |
 
-The four supported profiles do not certify every API or circuit configuration.
+The five supported profiles do not certify every API or circuit configuration.
 Bounce2 sees ideal contact transitions, not generated mechanical bounce.
 ArduinoJson is constrained by the selected AVR's RAM. Unsupported peripheral
 access continues to fail through the existing execution guards.

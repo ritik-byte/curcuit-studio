@@ -2,6 +2,7 @@ import lock from '../../../config/arduino-libraries.lock.json' with {type:'json'
 import {newProject,parseProject,type Project} from './storage.ts';
 import {displayExample} from './display-examples.ts';
 import {servoLibraryExample} from './robotics-examples.ts';
+import {environmentExample} from './environment-examples.ts';
 export const sketchLibraries=[...lock.libraries.map(l=>({...l,bundled:false})),...lock.coreLibraries.map(l=>({...l,bundled:true}))].sort((a,b)=>a.name.localeCompare(b.name));
 export type SketchLibrary=typeof sketchLibraries[number];
 export function searchSketchLibraries(query:string,category='All categories',capability='all'){
@@ -19,6 +20,7 @@ export function includeLibrary(source:string,name:string):string{
  return bom+missing.map(h=>'#include <'+h+'>').join(eol)+eol+source.slice(bom.length);
 }
 export function sketchLibraryExample(name:string):Project{
+ if(name==='DHT sensor library')return environmentExample('dht22');
  if(name==='Servo')return servoLibraryExample();
  if(name==='LiquidCrystal')return displayExample();
  const p=newProject(name==='Bounce2'?'button':'uno');

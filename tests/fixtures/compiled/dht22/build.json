@@ -1,0 +1,9 @@
+{
+  "target": "arduino:avr:uno",
+  "profile": "arduino-cli-1.5.1_avr-1.8.8",
+  "sourceHash": "75a7fa1f3b8fe1186713c951106aeba12e395ce7ea92393d9d93d0eb54d69ad2",
+  "firmwareHash": "67919c845dfe681092594af68331545a28f51bbe777c4d298c869f077f26559c",
+  "libraries": {
+    "DHT sensor library": "1.4.7"
+  }
+}

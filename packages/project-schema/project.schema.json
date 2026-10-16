@@ -554,7 +554,8 @@
                   "properties": {
                     "distanceCm": {
                       "type": "number",
-                      "minimum": 2,
+                      "minimum": 0,
+                      "not": {"exclusiveMinimum": 0, "exclusiveMaximum": 2},
                       "maximum": 400
                     }
                   },
@@ -577,7 +578,9 @@
                   "type": "object",
                   "properties": {
                     "temperatureC": {
-                      "type": "number"
+                      "type": "number",
+                      "minimum": -40,
+                      "maximum": 80
                     },
                     "humidityPercent": {
                       "type": "number",
@@ -891,7 +894,10 @@
               "properties": {
                 "properties": {
                   "type": "object",
-                  "properties": {},
+                  "properties": {
+                    "value": {"type":"integer","minimum":0,"maximum":1023},
+                    "threshold": {"type":"integer","minimum":0,"maximum":1023}
+                  },
                   "additionalProperties": false
                 }
               }

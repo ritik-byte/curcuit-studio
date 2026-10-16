@@ -1,0 +1,41 @@
+{
+  "recordedAt": "2026-10-15T11:55:25.558Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "fromEmptyUno": true,
+      "sensorAddedAndWired": true,
+      "libraryDiscoverable": true,
+      "search": true,
+      "dragFromLibrary": true,
+      "allSixChoices": true,
+      "sceneAutoEnabled": true,
+      "auxiliaryObjectsNeedNoWires": true,
+      "saveReload": true,
+      "realBuildAndSerial": true,
+      "dragChangesTemperature": true,
+      "humidityIndependent": true,
+      "powerOff": true,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "browser": "Edge",
+      "fromEmptyUno": true,
+      "sensorAddedAndWired": true,
+      "libraryDiscoverable": true,
+      "search": true,
+      "dragFromLibrary": true,
+      "allSixChoices": true,
+      "sceneAutoEnabled": true,
+      "auxiliaryObjectsNeedNoWires": true,
+      "saveReload": true,
+      "realBuildAndSerial": true,
+      "dragChangesTemperature": true,
+      "humidityIndependent": true,
+      "powerOff": true,
+      "errors": [],
+      "passed": true
+    }
+  ]
+}

@@ -6,12 +6,20 @@ import {Audiences} from './audiences.ts';
 import {newProject,newBoardProject,type Project} from '../../../packages/project-schema/src/storage.ts';
 import {boardFor} from '../../../packages/project-schema/src/boards.ts';
 import {dcMotorExample,dcLedExample,dcPowerExample} from '../../../packages/project-schema/src/dc-examples.ts';
-import {alternatingLedsExample} from '../../../packages/project-schema/src/examples.ts';
+import {alternatingLedsExample,ultrasonicExample} from '../../../packages/project-schema/src/examples.ts';
 import {displayExample,megaDashboardExample} from '../../../packages/project-schema/src/display-examples.ts';
 import {temperatureExample} from '../../../packages/project-schema/src/temperature-examples.ts';
+import {environmentExample} from '../../../packages/project-schema/src/environment-examples.ts';
+import {objectTestingExample} from '../../../packages/project-schema/src/object-testing-example.ts';
+import {interactiveSensorLabs,interactiveSensorExample} from '../../../packages/project-schema/src/interactive-sensor-examples.ts';
 
 type Props={launch:(p:Project)=>void;resume:()=>void;recent:()=>Project[];current:()=>Project;message:()=>string;busy:()=>boolean};
 const labs=[
+ ...interactiveSensorLabs.map(lab=>({id:'scene-'+lab.kind,category:'Arduino Uno',kind:lab.kind,name:lab.name,description:lab.description,parts:'Movable sources · LCD · sketch included',next:'Build sketch → Run → move a source',make:()=>interactiveSensorExample(lab.kind)})),
+ {id:'object-testing',category:'Arduino Uno',kind:'ultrasonic',name:'Ultrasonic object testing',description:'Drag target objects in front of the sensor. Your Arduino sketch measures distance and shows it in Serial and on an LCD.',parts:'Movable targets · LCD · sketch included',next:'Build sketch → Run → drag a target',make:objectTestingExample},
+ {id:'dht22',category:'Arduino Uno',kind:'dht22',name:'DHT22 temperature and humidity example',description:'Read a timed digital sensor with DHT.h. Change temperature and humidity live and inspect Serial.',parts:'DHT library included',next:'Build sketch → Run',make:()=>environmentExample('dht22')},
+ {id:'mq2',category:'Arduino Uno',kind:'mq2',name:'MQ-2 gas alarm example',description:'Adjust a simulated gas level and alarm threshold. Compare the analog reading with the digital alarm.',parts:'Generic module · not calibrated ppm',next:'Build sketch → Run',make:()=>environmentExample('mq2')},
+ {id:'ultrasonic',category:'Arduino Uno',kind:'ultrasonic',name:'Ultrasonic distance example',description:'Measure distance with an HC-SR04. Adjust the distance live and test no-echo timeouts in Serial.',parts:'HC-SR04 · C++ sketch included',next:'Build sketch → Run',make:ultrasonicExample},
  {id:'power',category:'No code',kind:'motor',name:'See what happens under load',description:'Measure battery voltage sag, motor current and mechanical load. Change the settings and compare.',parts:'3 parts · configurable models',next:'Run → open Instruments',make:dcPowerExample},
  {id:'motor',category:'No code',kind:'motor',name:'Make your first motor turn',description:'A 9V battery, a switch, and a DC motor. Close the circuit and watch it accelerate.',parts:'3 parts',next:'Run → click the switch',make:dcMotorExample},
  {id:'led',category:'No code',kind:'led',name:'Light at the push of a button',description:'Explore a complete LED circuit with a current-limiting resistor and a momentary button.',parts:'4 parts',next:'Run → hold the button',make:dcLedExample},
@@ -35,14 +43,10 @@ function circuitArt():HTMLElement{
  </g><g font-family="'Segoe UI',sans-serif" font-size="12" fill="#d9e7dd"><text x="125" y="205" fill="#163e34" font-size="19" font-weight="600">9V</text><text x="102" y="262">BATTERY</text><text x="234" y="112">SWITCH</text><text x="390" y="149">DC MOTOR</text><text x="28" y="321" fill="#b2cabb">BATTERY → SWITCH → MOTOR → RETURN</text></g></svg>`;
  return el;
 }
-function labArt(kind:string){
- if(kind==='motor')return h('.bl-mini-motor',h('span.bl-rotor','✣'),h('span.bl-mini-label','9V → SWITCH → MOTOR'));
- if(kind==='led'||kind==='blink')return h('.bl-mini-leds',h('i.bl-diode.red'),kind==='blink'?h('i.bl-diode.green'):h('span.bl-resistor'),h('span.bl-mini-label',kind==='blink'?'HIGH / LOW':'470 Ω · CURRENT LIMITED'));
- if(kind==='lcd'||kind==='mega')return h('.bl-mini-lcd',h('span','ByteLab'),h('span',kind==='mega'?'MEGA 2560 READY':'Sensor: 512'),h('i'));
- return h('.bl-mini-sensors',...['LM35','TMP36','NTC'].map(t=>h('span',h('i'),t)));
-}
 export function Landing(props:Props){
- const [filter,setFilter]=createSignal('All labs');
+ const [filter,setFilter]=createSignal('All labs'),[showAll,setShowAll]=createSignal(false);
+ const filteredLabs=()=>labs.filter(l=>filter()==='All labs'||l.category.startsWith(filter()));
+ const visibleLabs=()=>showAll()?filteredLabs():filteredLabs().slice(0,6);
  const open=(make:()=>Project)=>()=>props.launch(make());
  const jump=(id:string)=>()=>document.getElementById(id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
  return h('div.bl-home',{'aria-label':'ByteLab home'},
@@ -70,10 +74,12 @@ export function Landing(props:Props){
    Audiences(props.launch,props.busy),
    ()=>props.recent().length?h('section.bl-recent',{'aria-label':'Your local projects'},h('.bl-section-heading',h('h2','Back to your work'),h('p','Saved in this browser')),
     h('.bl-recent-list',...props.recent().slice(-3).reverse().map(p=>h('button',{onClick:()=>props.launch(p),disabled:props.busy},h('span',h('strong',p.title),h('small',boardFor(p).name+' · '+p.components.length+' parts')),h('span',{'aria-hidden':'true'},'↗'))))):null,
-   h('section.bl-labs#bl-labs',{'aria-labelledby':'bl-labs-title'},h('.bl-section-heading',h('div',h('p.bl-eyebrow','BUILT TO BE TAKEN APART'),h('h2#bl-labs-title','Open a lab. Make it yours.')),h('p','Complete wiring. Editable parts. A useful first experiment.')),
-    h('.bl-filters',{'aria-label':'Filter example labs'},...['All labs','No code','Arduino'].map(f=>h('button',{'aria-pressed':()=>filter()===f,onClick:()=>setFilter(f)},f))),
-    h('.bl-lab-grid',()=>labs.filter(l=>filter()==='All labs'||l.category.startsWith(filter())).map(l=>h('article.bl-lab-card',
-     h('div',{class:'bl-lab-art bl-art-'+l.kind,'aria-hidden':'true'},labArt(l.kind)),h('.bl-lab-body',h('span.bl-lab-category',l.category),h('h3',l.name),h('p',l.description),h('small',l.parts),h('.bl-lab-next',h('span',l.next),h('button',{'aria-label':'Open '+l.name,onClick:open(l.make),disabled:props.busy},'Open lab ↗'))))))),
+   h('section.bl-labs#bl-labs',{'aria-labelledby':'bl-labs-title'},h('.bl-section-heading',h('div',h('p.bl-eyebrow','BUILT TO BE TAKEN APART'),h('h2#bl-labs-title','Your next experiment starts here.')),h('p','Working circuits, ready to explore. Pick a lab, make a change, and see what happens.')),
+    h('.bl-filters',{'aria-label':'Filter example labs'},...['All labs','No code','Arduino'].map(f=>h('button',{'aria-pressed':()=>filter()===f,onClick:()=>{setFilter(f);setShowAll(false);}},f))),
+    h('.bl-lab-grid#bl-example-grid',()=>visibleLabs().map(l=>h('article.bl-lab-card',{'data-example':l.id},
+     h('div',{class:'bl-lab-art bl-art-'+l.kind},h('img',{src:'lab-'+l.id+'.webp',alt:l.name+' circuit preview',loading:'lazy',decoding:'async',width:1080,height:547}),h('span.bl-preview-badge','CIRCUIT PREVIEW')),
+     h('.bl-lab-body',h('span.bl-lab-category',l.category),h('h3',l.name),h('p',l.description),h('small',l.parts),h('.bl-lab-next',h('span',l.next),h('button',{'aria-label':'Open '+l.name,onClick:open(l.make),disabled:props.busy},'Open lab \u2197')))))),
+    h('.bl-labs-more',h('p',{'aria-live':'polite'},()=>`Showing ${visibleLabs().length} of ${filteredLabs().length} examples`),()=>filteredLabs().length>6?h('button.bl-button',{'aria-expanded':showAll,'aria-controls':'bl-example-grid',onClick:()=>{const wasOpen=showAll();setShowAll(!wasOpen);if(wasOpen)document.getElementById('bl-labs')?.scrollIntoView({block:'start'});}},()=>showAll()?'Show fewer examples':`Show all ${filteredLabs().length} examples`,h('span',{'aria-hidden':'true'},()=>showAll()?'\u2191':'\u2193')):null)),
    h('section.bl-workflow',{'aria-labelledby':'bl-flow-title'},h('.bl-section-heading',h('div',h('p.bl-eyebrow','FROM AN IDEA TO AN EXPERIMENT'),h('h2#bl-flow-title','One workspace. A clear path.'))),
     h('.bl-steps',...[
      ['01','Design the circuit','Add parts from the library. Click a pin, then its destination to connect a wire. Open the part’s ⓘ for ratings and wiring guidance.'],

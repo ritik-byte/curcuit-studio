@@ -1,10 +1,12 @@
 import {temperatureTypes,ledBranch,ledForwardVoltage} from '../../../packages/project-schema/src/electrical-models.ts';
 import {boardFor} from '../../../packages/project-schema/src/boards.ts';
+import {rangeSceneFor,measureScene} from '../../../packages/project-schema/src/range-scene.ts';
+import {sceneSensorInputs} from '../../../packages/project-schema/src/sensor-scene.ts';
 import {parseProject,type Project} from '../../../packages/project-schema/src/storage.ts';
 export type OutputPlan={id:string;type:'led'|'buzzer'|'servo'|'relay'|'stepper'|'rgb-led'|'seven-segment';pin:string;channel?:number;electrical?:{currentMa:number;resistors:{id:string;powerW:number}[]};activeLow?:boolean;direction?:string;divisor?:number;enabled?:boolean};
 export type InputPlan={id:string;pin:string;mode:number;initial:boolean};
 export type DisplayPlan={id:string;columns:number;rows:number;rs:string;enable:string;data:string[];backlight:boolean};
-export interface HardwarePlan {project:Project;displays:DisplayPlan[];outputs:OutputPlan[];inputs:InputPlan[];analog:{id:string;kind:number;channel:number;value:number;supply:number;temperatureType?:string}[]}
+export interface HardwarePlan {project:Project;dht22:{id:string;pin:string;temperatureC:number;humidityPercent:number}[];gas:{id:string;pin:string;value:number;threshold:number}[];ultrasonic:{id:string;trigger:string;echo:string;distanceCm:number}[];displays:DisplayPlan[];outputs:OutputPlan[];inputs:InputPlan[];analog:{id:string;kind:number;channel:number;value:number;supply:number;temperatureType?:string}[]}
 class Nets {
  parent=new Map<string,string>();
  find(key:string):string {let root=key;while(this.parent.has(root))root=this.parent.get(root)!;while(this.parent.has(key)){const next=this.parent.get(key)!;this.parent.set(key,root);key=next;}return root;}
@@ -15,9 +17,10 @@ class Nets {
 // This validates bounded digital/module topologies, not a general analog solver.
 export function configureHardware(raw:unknown):HardwarePlan {
  const project=parseProject(raw),board=boardFor(project);
+ const scene=rangeSceneFor(project),sceneValues=(c:Project['components'][number])=>scene?.enabled?sceneSensorInputs(c,scene):{};
  if(board.engine!=='avr8js')throw new Error('BOARD_ENGINE_UNAVAILABLE:'+board.name);
  const components=new Map(project.components.map(c=>[c.id,c])),nets=new Nets(),accepted=new Nets();
- const supported=new Set(['uno','nano','mega','led','resistor','button','switch','pir','potentiometer','photoresistor','buzzer','servo','relay','a4988','stepper','supply12','text','breadboard','lcd1602','lcd2004','rgb-led','seven-segment','battery9v','button-mini','slide-pot',...temperatureTypes]);
+ const supported=new Set(['uno','nano','mega','led','resistor','button','switch','pir','potentiometer','photoresistor','ultrasonic','dht22','mq2','buzzer','servo','relay','a4988','stepper','supply12','text','breadboard','lcd1602','lcd2004','rgb-led','seven-segment','battery9v','button-mini','slide-pot',...temperatureTypes]);
  for(const c of project.components)if(!supported.has(c.type))throw new Error('MODEL_NOT_IMPLEMENTED:'+c.type);
  const mcu=project.components.find(c=>c.type===board.component)!;
  const key=(id:string,pin:string)=>id+':'+pin;
@@ -45,7 +48,7 @@ export function configureHardware(raw:unknown):HardwarePlan {
  for(let i=0;i<signals.length;i++)for(let j=0;j<i;j++)if(same(key(mcu.id,signals[i]),key(mcu.id,signals[j])))throw new Error('DRIVER_CONTENTION');
  function digital(t:string,code='ACTUATOR_WIRING'){const pin=gpio.find(p=>same(t,key(mcu.id,p)));if(!pin)throw new Error(code);allow(t,key(mcu.id,pin));return pin;}
  function power(id:string,v='VCC',g='GND',analog=false){const t=key(id,v),supply=same(t,vcc)?5000:analog&&same(t,v33)?3300:0;if(!supply)throw new Error('SENSOR_POWER');allow(t,supply===5000?vcc:v33,'SENSOR_POWER');allow(key(id,g),ground,'SENSOR_POWER');return supply;}
- const displays:DisplayPlan[]=[],outputs:OutputPlan[]=[],inputs:InputPlan[]=[],analog:HardwarePlan['analog']=[];
+ const dht22:HardwarePlan['dht22']=[],gas:HardwarePlan['gas']=[],ultrasonic:HardwarePlan['ultrasonic']=[],displays:DisplayPlan[]=[],outputs:OutputPlan[]=[],inputs:InputPlan[]=[],analog:HardwarePlan['analog']=[];
  const resistors=project.components.filter(c=>c.type==='resistor'),used=new Set<string>();
  const resistorEdges=new Map<string,{to:string;id:string;a:string;b:string}[]>();
  for(const r of resistors){const a=key(r.id,'1'),b=key(r.id,'2');if(same(a,b))throw new Error('RESISTOR_BYPASSED');for(const [x,y]of [[a,b],[b,a]]){const root=nets.find(x);const list=resistorEdges.get(root)??[];list.push({to:nets.find(y),id:r.id,a:x,b:y});resistorEdges.set(root,list);}}
@@ -103,17 +106,32 @@ export function configureHardware(raw:unknown):HardwarePlan {
   }else if(['button','button-mini','switch'].includes(c.type)){
    const [signal,gnd]=same(t('1'),ground)?[t('2'),t('1')]:[t('1'),t('2')];allow(gnd,ground,'FLOATING_BUTTON');const pin=digital(signal,'FLOATING_BUTTON');
    inputs.push({id:c.id,pin,mode:0,initial:c.type==='switch'&&c.properties.closed===true});
+  }else if(c.type==='dht22'){
+   power(c.id);const pin=digital(t('DATA'),'SENSOR_SIGNAL');claim(t('DATA'),c.id,'INPUT_MODEL_CONFLICT');
+   const values=sceneValues(c);dht22.push({id:c.id,pin,temperatureC:Number(values.temperatureC??c.properties.temperatureC??24),humidityPercent:Number(values.humidityPercent??c.properties.humidityPercent??50)});
+  }else if(c.type==='mq2'){
+   const supply=power(c.id),value=Number(sceneValues(c).value??c.properties.value??200),threshold=Number(c.properties.threshold??512);
+   let connected=false;
+   if(terminals.has(t('AO'))){const channel=channels.findIndex(p=>same(t('AO'),key(mcu.id,p)));if(channel<0)throw new Error('SENSOR_SIGNAL');allow(t('AO'),key(mcu.id,'A'+channel));claim(t('AO'),c.id,'ANALOG_DRIVER_CONFLICT');analog.push({id:c.id,kind:1,channel,supply,value});connected=true;}
+   if(terminals.has(t('DO'))){const pin=digital(t('DO'),'SENSOR_SIGNAL');claim(t('DO'),c.id,'INPUT_MODEL_CONFLICT');gas.push({id:c.id,pin,value,threshold});connected=true;}
+   if(!connected)throw new Error('SENSOR_SIGNAL');
+  }else if(c.type==='ultrasonic'){
+   power(c.id);const trigger=digital(t('TRIG'),'ULTRASONIC_WIRING'),echo=digital(t('ECHO'),'ULTRASONIC_WIRING');
+   if(trigger===echo)throw new Error('ULTRASONIC_WIRING');
+   claim(t('ECHO'),c.id,'INPUT_MODEL_CONFLICT');
+   const scene=rangeSceneFor(project);
+   ultrasonic.push({id:c.id,trigger,echo,distanceCm:scene?.enabled?measureScene(c,scene).distanceCm:c.properties.distanceCm??50});
   }else if(c.type==='pir'){
-   power(c.id);const pin=digital(t('OUT'),'FLOATING_BUTTON');claim(t('OUT'),c.id,'INPUT_MODEL_CONFLICT');inputs.push({id:c.id,pin,mode:1,initial:c.properties.motion===true});
+   power(c.id);const pin=digital(t('OUT'),'FLOATING_BUTTON');claim(t('OUT'),c.id,'INPUT_MODEL_CONFLICT');inputs.push({id:c.id,pin,mode:scene?.enabled?2:1,initial:scene?.enabled?false:c.properties.motion===true});
   }else if(temperatureTypes.includes(c.type as any)){
    const supply=power(c.id,'VCC','GND',true);if(c.type==='lm35'&&supply<4000)throw new Error('SENSOR_SUPPLY_RANGE:'+c.id);
    const channel=channels.findIndex(p=>same(t('OUT'),key(mcu.id,p)));if(channel<0)throw new Error('SENSOR_SIGNAL:'+c.id);
    allow(t('OUT'),key(mcu.id,'A'+channel));claim(t('OUT'),c.id,'ANALOG_DRIVER_CONFLICT');
-   analog.push({id:c.id,kind:3,temperatureType:c.type,channel,supply,value:Number(c.properties.temperatureC??25)});
+   analog.push({id:c.id,kind:3,temperatureType:c.type,channel,supply,value:Number(sceneValues(c).temperatureC??c.properties.temperatureC??25)});
   }else if(c.type==='potentiometer'||c.type==='slide-pot'||c.type==='photoresistor'){
    const supply=power(c.id,'VCC','GND',true),channel=channels.findIndex(p=>same(t('SIG'),key(mcu.id,p)));if(channel<0)throw new Error('SENSOR_SIGNAL');
    allow(t('SIG'),key(mcu.id,'A'+channel));claim(t('SIG'),c.id,'ANALOG_DRIVER_CONFLICT');
-   analog.push({id:c.id,kind:c.type!=='photoresistor'?1:2,channel,supply,value:c.type!=='photoresistor'?c.properties.value??512:c.properties.lux??500});
+   analog.push({id:c.id,kind:c.type!=='photoresistor'?1:2,channel,supply,value:c.type!=='photoresistor'?c.properties.value??512:sceneValues(c).lux??c.properties.lux??500});
   }else if(c.type==='buzzer'){allow(t('NEG'),ground);outputs.push({id:c.id,type:'buzzer',pin:digital(t('POS'),'UNSUPPORTED_TOPOLOGY')});
   }else if(c.type==='servo'||c.type==='relay'){power(c.id,c.type==='servo'?'V+':'VCC');outputs.push({id:c.id,type:c.type,pin:digital(t(c.type==='servo'?'PWM':'IN'))});
   }else if(c.type==='a4988'){
@@ -137,5 +155,6 @@ export function configureHardware(raw:unknown):HardwarePlan {
  // prevents silently treating wired relay contacts or motor coils as generic loads.
  const groups=new Map<string,string>();
  for(const t of terminals){const root=nets.find(t),previous=groups.get(root);if(previous&&!accepted.same(previous,t))throw new Error('UNSUPPORTED_TOPOLOGY');groups.set(root,t);}
- return {project,outputs,inputs,analog,displays};
+ for(const sensor of ultrasonic)if(drivers.has(nets.find(key(mcu.id,sensor.trigger))))throw new Error('INPUT_MODEL_CONFLICT');
+ return {project,outputs,inputs,analog,displays,ultrasonic,dht22,gas};
 }

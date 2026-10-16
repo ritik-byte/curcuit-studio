@@ -1,0 +1,43 @@
+{
+  "recordedAt": "2026-10-15T05:23:42.283Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "155.0.8059.79",
+      "compiledFirmware": true,
+      "distancesCm": [
+        2,
+        10,
+        50,
+        75,
+        100,
+        400
+      ],
+      "noEchoTimeout": true,
+      "pauseResume": true,
+      "reset": true,
+      "workersReleased": true,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "browser": "Edge",
+      "version": "155.0.4283.45",
+      "compiledFirmware": true,
+      "distancesCm": [
+        2,
+        10,
+        50,
+        75,
+        100,
+        400
+      ],
+      "noEchoTimeout": true,
+      "pauseResume": true,
+      "reset": true,
+      "workersReleased": true,
+      "errors": [],
+      "passed": true
+    }
+  ]
+}
