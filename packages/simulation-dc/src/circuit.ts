@@ -3,7 +3,7 @@ import {isCodeFree} from '../../project-schema/src/boards.ts';
 import {ledForwardVoltage} from '../../project-schema/src/electrical-models.ts';
 import profile from '../../project-schema/uno-profile.json' with {type:'json'};
 
-export const DC_MODEL_REVISION='dc-circuit-v3';
+export const DC_MODEL_REVISION='dc-circuit-v4';
 // Generic demonstration motor, not vendor ratings. SI units; inductance omitted.
 export const MOTOR={resistance:18,constant:0.02,inertia:0.00002,damping:0.00001};
 type Branch={id:string;type:'dc-motor'|'resistor'|'led'|'buzzer'|'source-resistance';a:string;b:string;resistance:number;rating:number;forwardV?:number;loadTorque?:number};
@@ -103,21 +103,27 @@ export class DcCircuit {
    return voltages;
   };
   let voltages=solve(activeLeds);
-  for(let iter=0;iter<3;iter++){
+  // Active-set solve for the piecewise-linear diode model. Never publish an
+  // unconverged network: it can violate Kirchhoff's current law at junctions.
+  const iterationLimit=16+2*this.branches.filter(b=>b.type==='led').length;
+  let converged=false;
+  for(let iter=0;iter<iterationLimit;iter++){
    let changed=false;
    for(const b of this.branches){
     if(b.type==='led'){
      const vDrop=voltages.get(b.a)!-voltages.get(b.b)!;
-     const on=vDrop>b.forwardV!;
+     const on=vDrop>b.forwardV!+1e-10;
      if(on!==activeLeds.has(b.id)){if(on)activeLeds.add(b.id);else activeLeds.delete(b.id);changed=true;}
     }
    }
-   if(!changed)break;
+   if(!changed){converged=true;break;}
    voltages=solve(activeLeds);
   }
+  if(!converged)throw new Error('DC_CONVERGENCE');
   const currents=new Map(this.branches.map(b=>{const v=voltages.get(b.a)!-voltages.get(b.b)!;return[b.id,b.type==='dc-motor'?(v-MOTOR.constant*this.speed.get(b.id)!)/b.resistance:b.type==='led'?Math.max(0,(v-b.forwardV!)/b.resistance):v/b.resistance];}));
   const supplyCurrent=this.supply.resistance>0?currents.get(this.supply.id)!:this.branches.reduce((sum,b)=>sum+(b.a===this.supply.plus?currents.get(b.id)!:0)-(b.b===this.supply.plus?currents.get(b.id)!:0),0);
   if(this.supply.tripMa>0&&Math.abs(supplyCurrent)*1000>this.supply.tripMa+1e-6)throw new Error('DC_SUPPLY_OVERCURRENT:'+this.supply.id+':'+(Math.abs(supplyCurrent)*1000).toFixed(2)+':'+this.supply.tripMa);
+  const nextSpeed=new Map(this.speed),nextAngle=new Map(this.angle);
   const readings:Reading[]=this.branches.filter(b=>b.type!=='source-resistance').map(b=>{
    const voltageV=voltages.get(b.a)!-voltages.get(b.b)!;
    if(b.type==='resistor'){
@@ -133,21 +139,26 @@ export class DcCircuit {
     let speed=omega+dt*net/MOTOR.inertia;
     if(omega!==0&&Math.sign(speed)!==Math.sign(omega)&&Math.abs(torque)<=load)speed=0;
     const angle=((this.angle.get(b.id)!+speed*dt*180/Math.PI)%360+360)%360;
-    this.speed.set(b.id,speed);this.angle.set(b.id,angle);
+    nextSpeed.set(b.id,speed);nextAngle.set(b.id,angle);
     return{id:b.id,voltageV,currentMa:current*1000,rpm:speed*60/(2*Math.PI),angle,powerW:voltageV*current,lossW:current*current*b.resistance,torqueMNm:MOTOR.constant*current*1000,stalled:Math.abs(speed)<1e-9&&Math.abs(current)>1e-6&&load>=Math.abs(MOTOR.constant*current)?1:0};
    }
    if(b.type==='led'){
-    const on=voltageV>b.forwardV!,current=on?(voltageV-b.forwardV!)/b.resistance:0;
+    const current=activeLeds.has(b.id)?Math.max(0,(voltageV-b.forwardV!)/b.resistance):0;
+    // Below 1 microamp, suppress visual light from the solver's off-state
+    // regularization conductance (1 nS); electrical current remains available.
+    const on=current>1e-6;
     const currentMa=current*1000;
     if(currentMa>20+1e-9)throw new Error('LED_OVERCURRENT:'+b.id);
-    const brightness=on?Math.min(1,Math.max(0.1,currentMa/20)):0;
-    return{id:b.id,voltageV,currentMa,lit:on?1:0,brightness};
+    const brightness=on?Math.min(1,currentMa/20):0;
+    return{id:b.id,voltageV,currentMa,powerW:voltageV*current,lit:on?1:0,brightness};
    }
    const current=voltageV/b.resistance;
-   return{id:b.id,voltageV,currentMa:current*1000,active:voltageV>3?1:0};
+   return{id:b.id,voltageV,currentMa:current*1000,powerW:voltageV*current,active:voltageV>3?1:0};
   });
   const terminalVoltage=voltages.get(this.supply.plus)!-voltages.get(this.supply.minus)!;
   readings.push({id:this.supply.id,voltageV:terminalVoltage,currentMa:supplyCurrent*1000,powerW:terminalVoltage*supplyCurrent,lossW:supplyCurrent*supplyCurrent*this.supply.resistance});
+  // Commit dynamics only after every electrical/rating check succeeds.
+  this.speed=nextSpeed;this.angle=nextAngle;
   this.latest={voltages,branches:readings};
   return readings;
  }

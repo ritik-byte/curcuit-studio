@@ -1,9 +1,13 @@
 import {SketchLibraries} from './sketch-libraries.ts';
+import {createAnalogPanel} from './analog-panel.ts';
+import {analogModels,requiresAnalogAnalysis} from '../../../packages/project-schema/src/analog-models.ts';
+import {analogExample,analogExamples} from '../../../packages/project-schema/src/analog-examples.ts';
 import {includeLibrary,sketchLibraryExample} from '../../../packages/project-schema/src/sketch-libraries.ts';
 import {createInstruments} from './instruments.ts';
 import type {ElectricalSnapshot} from '../../../packages/simulation-dc/src/circuit.ts';
 import {DcCircuit,DC_MODEL_REVISION} from '../../../packages/simulation-dc/src/circuit.ts';
 import {Landing} from './landing.ts';
+import type {HomeBoard} from './home-workflows.ts';
 import {WiringTour,wiringSteps} from './wiring-tour.ts';
 import {wiringExplanation,wiringZip} from './wiring-download.ts';
 import {logo,wordmark} from './brand.ts';
@@ -50,6 +54,8 @@ const explain:Record<string,string>={
  DC_MODEL_UNAVAILABLE:'This part does not have a code-free DC model yet. Use a battery, DC motor, LED, buzzer, switch/button, resistor and breadboard, or choose an Arduino project for programmable parts.',
  DC_NETWORK_LIMIT:'This DC model supports up to 64 motor/resistor/LED/buzzer branches per circuit.',
  DC_SINGULAR:'The DC network could not be solved. Check connections and component values.',
+ DC_CONVERGENCE:'The nonlinear DC network did not converge. Check LED polarities and add suitable series resistors.',
+ ANALOG_PROFILE_ONLY:'Sensor loading, calibration and noise parameters apply to code-free SPICE analysis. Remove these settings before running the AVR sensor profile.',
  SENSOR_SUPPLY_RANGE:'LM35 requires at least 4V: connect VCC to board 5V, not 3.3V.',
  LED_OVERCURRENT:'The calculated LED branch exceeds the model’s 20 mA limit. Increase the series resistance. See Electrical checks for the model assumptions.',
  RESISTOR_POWER:'Calculated resistor dissipation exceeds its configured wattage. Increase resistance or choose an adequate power rating.',
@@ -253,7 +259,12 @@ function App() {
  let pendingControl=false,initResolve:((value?:unknown)=>void)|undefined,initReject:((reason?:unknown)=>void)|undefined;
  const locked=()=>initializing()||["Running","Paused"].includes(state())||["queued","running"].includes(buildState());
  const tell=(message:string,bad=false)=>{setNotice(message);setError(bad);};
- const report=(e:unknown)=>{const code=e instanceof Error?e.message:String(e);if(code==='SERVO_TIMER_MODE'){tell('The servo timer was changed to an unsupported mode. Use Servo.h with its normal counter and prescale-8 settings; remove conflicting timer or PWM configuration.',true);return;}if(code.startsWith('MODEL_NOT_IMPLEMENTED:')){tell(code.split(':')[1]+' is available for layout editing. Remove it from this circuit to run the supported models.',true);return;}if(code.startsWith('UNSUPPORTED_SIMULATION_PIN:')){tell('This pin is available for layout editing only: '+code.split(':').slice(1).join(' ')+'. Use D2–D13 digital GPIO or analog ADC inputs.',true);return;}const [detail,id,measured,limit]=code.split(':');if(detail==='DC_SUPPLY_OVERCURRENT'){tell('Battery '+id+': '+measured+' mA exceeds the '+limit+' mA trip threshold. Reduce the load or review Battery properties, then Run again.',true);return;}if(explain[detail]){tell((id?'Component '+id+': ':'')+explain[detail],true);return;}const io=code.match(/^UNSUPPORTED_IO_(READ|WRITE):(\d+)$/);tell(explain[code]??(io?`This sketch accesses an unsupported peripheral register (0x${Number(io[2]).toString(16)}). Supported operations include digital GPIO, connected analog sensors, Timer0, serial TX, and Servo.h with a wired servo. General hardware PWM and other peripherals remain unavailable. Open Help for board pin ranges.`:code),true);};
+ const report=(e:unknown)=>{const code=e instanceof Error?e.message:String(e);if(code==='SERVO_TIMER_MODE'){tell('The servo timer was changed to an unsupported mode. Use Servo.h with its normal counter and prescale-8 settings; remove conflicting timer or PWM configuration.',true);return;}if(code.startsWith('MODEL_NOT_IMPLEMENTED:')){tell(code.split(':')[1]+' is available for layout editing. Remove it from this circuit to run the supported models.',true);return;}if(code.startsWith('UNSUPPORTED_SIMULATION_PIN:')){tell('This pin is available for layout editing only: '+code.split(':').slice(1).join(' ')+'. Use D2–D13 digital GPIO or analog ADC inputs.',true);return;}const [detail,id,measured,limit]=code.split(':');if(detail==='PROJECT_LIMIT'){tell('You have reached the limit of 20 saved projects in this browser. Open Projects, export a backup, then delete an older saved copy to free space.',true);return;}if(detail==='DC_SUPPLY_OVERCURRENT'){tell('Battery '+id+': '+measured+' mA exceeds the '+limit+' mA trip threshold. Reduce the load or review Battery properties, then Run again.',true);return;}if(explain[detail]){tell((id?'Component '+id+': ':'')+explain[detail],true);return;}const io=code.match(/^UNSUPPORTED_IO_(READ|WRITE):(\d+)$/);tell(explain[code]??(io?`This sketch accesses an unsupported peripheral register (0x${Number(io[2]).toString(16)}). Supported operations include digital GPIO, connected analog sensors, Timer0, serial TX, and Servo.h with a wired servo. General hardware PWM and other peripherals remain unavailable. Open Help for board pin ranges.`:code),true);};
+ let deletedSavedId:string|undefined;
+ function deleteSavedProject(id:string){
+  if(locked())return false;
+  try{store.remove(id);if(project().id===id){clearTimeout(autosaveTimer);deletedSavedId=id;setSaved(false);}refreshLibrary();setHomeMessage('');tell('Saved copy deleted. Export or explicitly save the open editor if you want to keep it.');return true;}catch(e){report(e);setHomeMessage(notice());return false;}
+ }
  function refreshLibrary(){try{setLibrary(store.list());}catch(e){report(e);}}
  function navigateHome(show:boolean){
    if(initializing()||building())return;
@@ -274,6 +285,18 @@ function App() {
    setWorkspace('circuit');setPanels({parts:false,properties:false,code:false,serial:false,projects:false,output:false,help:false,info:false,instruments:false});
    navigateHome(false);requestAnimationFrame(()=>fitCanvas());
  }
+ function startAnalogProject(){
+   launchProject(newProject('blank'));
+   if(home())return;
+   setLibraryMode('components');setPartSearch('');setPartCategory('Analog analysis');setOnlyRunnable(true);showPanel('parts');
+   tell('Build your own analog circuit: add parts from Components, wire Analog ground to the return, set values in Properties, then open Circuit → Analog analysis.');
+ }
+ function startCircuitProject(board?:HomeBoard){
+   launchProject(board==='mega'||board==='pico'||board==='stm32-l031'?newBoardProject(board):newProject(board??'blank'));
+   if(home())return;
+   setLibraryMode('components');setPartSearch('');setPartCategory('All parts');setOnlyRunnable(board!=='esp32'&&board!=='pico'&&board!=='stm32-l031');showPanel('parts');
+   tell(board==='esp32'||board==='pico'||board==='stm32-l031'?'Layout workspace ready: add parts from Components, connect pins and prepare your schematic or PCB. Firmware execution is unavailable for this board.':board?'Add parts from Components, wire your circuit and open Code. Build sketch, then Run.':'Add a 9V battery and supported loads from Components, wire a complete return path, then Run.');
+ }
  window.addEventListener('hashchange',()=>{const show=location.hash!=='#studio';if(show===home())return;if(initializing()||building()){historyReplaceRoute();return;}navigateHome(show);});
  function historyReplaceRoute(){window.history.replaceState(null,'',home()?'#home':'#studio');}
  function destroyWorker(){setMeterSample(undefined);if(worker){worker.terminate();worker=undefined;workerCount--;}setInitializing(false); pendingControl=false;sent.clear();}
@@ -282,7 +305,7 @@ function App() {
  function scheduleAutosave(){
    clearTimeout(autosaveTimer);
    autosaveTimer=setTimeout(()=>{
-     if(!saved()&&!locked()){
+     if(!saved()&&!locked()&&deletedSavedId!==project().id){
        setSaving(true);
        try{store.save(project());setSaved(true);refreshLibrary();}
        catch{}
@@ -293,6 +316,7 @@ function App() {
 
  function change(fn:(p:Project)=>void,sourceChanged=false){
    if(locked())return;
+   deletedSavedId=undefined;
    const p=structuredClone(project());
    fn(p);
    setActuators({});setMeterSample(undefined);
@@ -338,11 +362,11 @@ function App() {
    tell("Redo applied.");
  }
 
- function save(){try{clearTimeout(autosaveTimer);store.save(project());setSaved(true);refreshLibrary();tell("Saved in this browser. Export a project file for a portable backup.");return true;}catch(e){report(e);return false;}}
+ function save(){try{clearTimeout(autosaveTimer);store.save(project());deletedSavedId=undefined;setSaved(true);refreshLibrary();tell("Saved in this browser. Export a project file for a portable backup.");return true;}catch(e){report(e);return false;}}
  function switchProject(p:Project){
    cancelWire();
    if(locked())return;
-   if(!saved()&&!save())return;
+   if(!saved()&&deletedSavedId!==project().id&&!save())return;
    invalidate();
    setProject(p);setIdeTab('sketch');setTourStep(-1);setOfferWiringTour(p.wires.length===0&&p.components.length<=1);
    if(rangeSceneFor(p)?.enabled){setCanvasTool('select');setPanels(v=>({...v,properties:true,serial:true,code:false,parts:false}));}
@@ -368,7 +392,7 @@ function App() {
    dirtyEditor=true;
    editor?.setValue(p.firmware.files[0].content);
    dirtyEditor=false;
-   tell(isCodeFree(p)?'DC circuit ready: press Run, then click a switch or hold a button. No code needed.':boardFor(p).runnable?'Project opened. Build the sketch, then Run.':'Layout project opened. Place and wire components; firmware execution is not available for this board.');
+   tell(isCodeFree(p)?requiresAnalogAnalysis(p.components)?'Analog circuit ready: press Run to open SPICE analysis, choose a mode and Solve circuit.':'DC circuit ready: press Run, then click a switch or hold a button. No code needed.':boardFor(p).runnable?'Project opened. Build the sketch, then Run.':'Layout project opened. Place and wire components; firmware execution is not available for this board.');
  }
 
  function deleteSelectedWire(){
@@ -400,10 +424,15 @@ function App() {
    tell(next?'PIR sensor: motion detected!':'PIR sensor: motion cleared.');
  }
 
- async function api(path:string,method="GET",body?:unknown){
-   const response=await fetch('/api/'+path,{method,headers:{'X-Circuit-Client':'1','X-Circuit-Session':token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
-   const value=await response.json();if(!response.ok)throw new Error(value.error??`HTTP ${response.status}`);return value;
+ async function api(path:string,method="GET",body?:unknown,signal?:AbortSignal){
+   const response=await fetch('/api/'+path,{method,headers:{'X-Circuit-Client':'1','X-Circuit-Session':token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000)});
+   const value=await response.json();if(!response.ok)throw new Error((value.error??`HTTP ${response.status}`)+(value.diagnostics?'\n'+value.diagnostics:''));return value;
  }
+ const analog=createAnalogPanel({project,request:async(body,signal)=>{
+  const session=async()=>{token=(await api('session','POST',undefined,signal)).token;try{sessionStorage.setItem('circuit-studio.session',token);}catch{}};
+  if(!token)await session();
+  try{return await api('analog','POST',body,signal);}catch(e){if(!(e instanceof Error)||e.message!=='SESSION_REQUIRED')throw e;await session();return api('analog','POST',body,signal);}
+ },sample:snapshot=>{setMeterSample(snapshot);if(snapshot)setActuators(Object.fromEntries(snapshot.branches.map(r=>[r.id,Object.fromEntries(Object.entries(r).filter(([k])=>k!=='id'))])));}});
  async function build(){
   if(codeFree()){tell('No code or build is needed. Connect a battery, switch and motor, then press Run.');return;}
   if(!runnable()){report(boardFor(project()).name+' is available for layout editing; its compiler and simulation engine are not installed.');return;}
@@ -471,7 +500,7 @@ function App() {
  function control(kind:number){
    if(!worker||initializing()||pendingControl)return;pendingControl=true;lastControl=kind;const id=(++commandId).toString();sent.set(id,performance.now());worker.postMessage({type:'command',id,kind});
  }
- async function run(){if(initializing())return;try{if(['Stopped','Failed'].includes(state())&&worker)control(5);await initialize();control(state()==='Paused'?3:1);}catch(e){if(initializing())destroyWorker();report(e);}}
+ async function run(){if(initializing())return;if(codeFree()&&requiresAnalogAnalysis(project().components)){analog.open();return;}try{if(['Stopped','Failed'].includes(state())&&worker)control(5);await initialize();control(state()==='Paused'?3:1);}catch(e){if(initializing())destroyWorker();report(e);}}
  let heldInput:string|undefined;
  function holdInput(){const target=inputTarget();if(target&&['button','button-mini'].includes(target.type)){heldInput=target.id;press(true,heldInput);}}
  function releaseInput(){const id=heldInput;heldInput=undefined;if(id)press(false,id);}
@@ -546,6 +575,7 @@ function App() {
   button('Check this circuit',electricalCheck));};
  function powerProperty(label:string,key:string,max:number,step:number){return h('label',label,h('input',{type:'number',required:true,min:0,max,step,'aria-label':label,value:()=>component()?.properties[key]??0,disabled:locked,onChange:(e:Event)=>{const input=e.target as HTMLInputElement,value=input.valueAsNumber;if(!Number.isFinite(value)||value<0||value>max||(key==='internalResistanceOhms'&&value>0&&value<.001)){input.value=String(component()?.properties[key]??0);report(label+(key==='internalResistanceOhms'?' must be 0 (ideal), or between 0.001 and 100.':' must be between 0 and '+max+'.'));return;}change(p=>{p.components.find(c=>c.id===selected())!.properties[key]=value;});}}));}
  function electricalCheck(){
+  if(codeFree()&&requiresAnalogAnalysis(project().components)){analog.open();return;}
   const p=project(),issues=checkSupplyConnections(p),lines=issues.map(i=>i.componentId+' · '+i.code+'\n'+i.message);
   if(!issues.length)lines.push('No issues found by the available direct-supply connection checks.');
   if(codeFree())try{const dc=new DcCircuit(p),initial=dc.step(0),battery=initial.find(r=>p.components.find(c=>c.id===r.id)?.type==='battery9v')!;lines.push('DC startup check: '+battery.voltageV.toFixed(3)+' V at the battery terminals; '+battery.currentMa.toFixed(2)+' mA supplied; '+((battery.lossW??0)*1000).toFixed(2)+' mW internal loss.');for(const r of initial)if(r.stalled)lines.push(r.id+': stalled at startup. The configured mechanical load holds the shaft; current still flows and heats the winding.');lines.push('Checked the saved switch positions at zero motor speed. Conditions may change while running.');}catch(e){const message=e instanceof Error?e.message:String(e);lines.push(message+'\n'+(explain[message.split(':')[0]]??'Unsupported DC circuit.'));}
@@ -648,13 +678,13 @@ function App() {
  (window as any).studio={get ready(){return ready;},get state(){return state();},get cycle(){return cycle();},get generation(){return generation();},get buildState(){return buildState();},get led(){return led();},get workers(){return workerCount;},get latency(){return latencies.slice();},get rendering(){return canvas?.metrics();},get view(){return canvas?.view();},get wiring(){return{source:draftingPin(),bends:structuredClone(draftBends()),selected:selectedWire()};},pinScreen(id:string,pin:string){return canvas?.pinScreen(id,pin);},wireScreen(id:string,t?:number){return canvas?.wireScreen(id,t);},get project(){return structuredClone(project());},targetScreen(id:string){return canvas?.targetScreen(id);},get environment(){return structuredClone(rangeScene());},get windows(){return windows?.geometry();},get pcb(){return pcbView?.view();},screenPoint(id:string,x?:number,y?:number){return canvas?.screenPoint(id,x,y);},padScreen(key:string){return pcbView?.padScreen(key);},get actuators(){return structuredClone(actuators());},get trace(){return structuredClone(trace);},get inputs(){return structuredClone(inputs);},get canUndo(){return canUndo();},get canRedo(){return canRedo();},setSource(c: string){editor?.setValue(c);},getSource(){return editor?.getValue()??'';}};
 
  return h('div.bytelab-root',
-  ()=>home()?Landing({launch:launchProject,resume:()=>navigateHome(false),recent:library,current:project,message:()=>homeMessage()||initialError,busy:()=>initializing()||building()}):null,
+  ()=>home()?Landing({launch:launchProject,startAnalog:startAnalogProject,startCircuit:startCircuitProject,resume:()=>navigateHome(false),recent:library,current:project,deleteSaved:deleteSavedProject,exportSaved:p=>download(p.title+'.json',p),message:()=>homeMessage()||initialError,busy:()=>initializing()||building()}):null,
   h('div',{class:()=>`studio-shell mode-${workspace()} ${panelClass()}`,inert:home,'aria-hidden':()=>home()?'true':undefined},
   h('nav.menubar',{'aria-label':'Application menu'},
    menu('File',[['New blank circuit',()=>switchProject(newProject('blank')),locked],['New Arduino Uno project',()=>switchProject(newProject('uno')),locked],['Open project…',()=>importFile.click(),locked],['Save',()=>{save();}],['Export JSON',()=>download(project().title+'.json',project())],['Export canvas PNG',()=>{void exportCanvas();}],['Download wiring diagram + explanation',()=>{void downloadWiring();},()=>downloadingWiring()||!canvasReady()],['Print workspace',()=>window.print()],['Export BOM CSV',()=>exportText(project().title+'.bom.csv',bomCsv(project()),'text/csv')],['Export PCB SVG',()=>{if(pcbView)exportText(project().title+'.pcb.svg',pcbView.svg(),'image/svg+xml');} ],['Projects & examples',()=>showPanel('projects')]]),
    menu('Edit',[['Undo change',undo,()=>locked()||!canUndo()],['Redo change',redo,()=>locked()||!canRedo()],['Duplicate selected',duplicatePart,locked],['Rotate selected',rotatePart,locked],['Delete selected',()=>selectedWire()?deleteSelectedWire():removePart(),locked]]),
    menu('View',[['Full canvas',()=>setPanels({parts:false,properties:false,code:false,serial:false,projects:false,output:false,help:false,info:false,instruments:false})],['Parts library',()=>togglePanel('parts')],['Properties panel',()=>togglePanel('properties')],['Code editor',()=>togglePanel('code')],['Sketch libraries',()=>{showPanel('code');setIdeTab('libraries');}],['Serial panel',()=>togglePanel('serial')],['Measurement instruments',()=>showPanel('instruments')],['Fit circuit',fitCanvas],['Zoom in',()=>zoomBy(1.2)],['Zoom out',()=>zoomBy(1/1.2)],['Toggle grid',toggleGrid],['Toggle snapping',toggleSnap],['Reset window layout',()=>windows?.reset()]]),
-   menu('Circuit',[['Electrical checks',electricalCheck],['Select tool (V)',()=>setCanvasTool('select')],['Wire tool (W)',()=>setCanvasTool('wire')],['Pan tool (H)',()=>setCanvasTool('pan')],['Insert component',()=>showPanel('parts')],['Fullscreen',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void document.documentElement.requestFullscreen().catch(report);}]]),
+   menu('Circuit',[['Analog analysis',()=>analog.open(),locked],['Electrical checks',electricalCheck],['Select tool (V)',()=>setCanvasTool('select')],['Wire tool (W)',()=>setCanvasTool('wire')],['Pan tool (H)',()=>setCanvasTool('pan')],['Insert component',()=>showPanel('parts')],['Fullscreen',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void document.documentElement.requestFullscreen().catch(report);}]]),
    menu('Simulation',[['Compile sketch',()=>{void build();},()=>locked()||!canBuild()],['Start / resume',()=>{void run();},()=>!canRun()||state()==='Running'],['Pause simulation',()=>control(2),()=>state()!=='Running'],['Reset simulation',()=>control(5),()=>!worker],['Measurement instruments',()=>showPanel('instruments')],['Build diagnostics',()=>showPanel('output')]]),
    menu('Help',[['Wiring tour',startWiringTour,locked],['Getting started & example labs',()=>navigateHome(true),()=>initializing()||building()],['Shortcuts & model limits',()=>showPanel('help')],['Photo credits',()=>{window.open('/photo-credits.html','_blank','noopener');}]])),
    h('.tool-ribbon',h('.workspace-tabs',h('button',{'aria-pressed':()=>workspace()==='circuit',onClick:()=>setWorkspace('circuit')},'Circuit'),h('button',{'aria-pressed':()=>workspace()==='pcb',onClick:()=>{setWorkspace('pcb');setPanels(p=>({...p,parts:false,properties:false,code:false,serial:false,output:false,projects:false,help:false,info:false,instruments:false}));}},'PCB')),
@@ -682,6 +712,7 @@ function App() {
      button('Remove part',removePart,locked,'small'),
      ()=>component()?.type==='text'?h('input',{'aria-label':'Annotation text',value:()=>component()?.properties.text??'',maxLength:200,disabled:locked,onInput:(e:InputEvent)=>change(p=>{p.components.find(c=>c.id===selected())!.properties.text=(e.target as HTMLInputElement).value;})}):null,()=>component()?.type==='led'?h('select',{'aria-label':'LED Color',value:()=>(component()?.properties as any)?.color??'red',disabled:locked,onChange:(e:Event)=>change(p=>{const l=p.components.find(c=>c.id===selected());if(l)(l.properties as any).color=(e.target as HTMLSelectElement).value;})},['red','green','blue','yellow'].map(c=>h('option',{value:c,selected:()=>((component()?.properties as any)?.color??'red')===c},c.toUpperCase()))):null,
      ()=>component()?.type==='resistor'?h('label','Resistance (Ω) ',h('input',{type:'number',min:1,max:10000000,step:'any','aria-label':'Resistance ohms',value:()=>component()?.properties.resistanceOhms??220,disabled:locked,onChange:(e:Event)=>change(p=>{p.components.find(c=>c.id===selected())!.properties.resistanceOhms=Number((e.target as HTMLInputElement).value);})}),h('span',' Power rating (W) '),h('input',{type:'number',min:0.01,max:10,step:'any','aria-label':'Resistor power rating',value:()=>component()?.properties.powerWatts??0.25,disabled:locked,onChange:(e:Event)=>change(p=>{p.components.find(c=>c.id===selected())!.properties.powerWatts=Number((e.target as HTMLInputElement).value);})})):null,
+     ()=>{const c=component(),model=c&&analogModels[c.type];return codeFree()&&model&&!['resistor','led'].includes(c!.type)?h('fieldset',h('legend','SPICE model parameters'),...Object.entries(model.parameters).map(([key,p])=>h('label',p.label,h('input',{type:'number',required:true,min:p.min,max:p.max,step:p.integer?1:'any','aria-label':p.label,value:()=>component()?.properties[key]??p.default,disabled:locked,onChange:(e:Event)=>{const input=e.target as HTMLInputElement;if(!input.validity.valid||!Number.isFinite(input.valueAsNumber)){input.value=String(component()?.properties[key]??p.default);return;}change(project=>{project.components.find(c=>c.id===selected())!.properties[key]=input.valueAsNumber;});}}))),h('small','Applied in Circuit → Analog analysis. Generic equivalent models; parameters are not manufacturer guarantees.')):null;},
      ()=>codeFree()&&component()?.type==='battery9v'?h('fieldset.power-properties',h('legend','Battery model'),powerProperty('Internal resistance (Ω)','internalResistanceOhms',100,.001),powerProperty('Trip threshold (mA)','tripCurrentMa',10000,1),h('small','0 Ω keeps the ideal source. A 0 mA threshold disables the simulation trip. Values are experiment settings, not manufacturer ratings.')):null,
      ()=>codeFree()&&component()?.type==='dc-motor'?h('fieldset.power-properties',h('legend','Mechanical load'),powerProperty('Opposing load (mN·m)','loadTorqueMNm',100,.1),h('small','Opposes either direction. Sufficient load stalls the shaft while current continues to flow. Stop before changing this setting.')):null,
      ()=>temperatureTypes.includes(component()?.type as any)&&!rangeScene()?.enabled?h('label','Temperature (°C) ',h('input',{type:'range',min:()=>temperatureRange(component()!.type)[0],max:()=>temperatureRange(component()!.type)[1],step:0.5,'aria-label':'Temperature Celsius',value:()=>sensorValue('temperatureC'),disabled:building,onInput:(e:Event)=>adjustSensor('temperatureC',Number((e.target as HTMLInputElement).value))}),h('output',()=>sensorValue('temperatureC')+' °C')):null,
@@ -740,14 +771,16 @@ function App() {
      button('Mega LCD example',()=>switchProject(megaDashboardExample()),locked,'small'),...(['mega','pico','stm32-l031']as const).map(type=>button('New '+parts[type].name+(parts[type].status==='layout'?' (layout only)':''),()=>switchProject(newBoardProject(type)),locked,'small')),
      button('New Arduino Uno project',()=>switchProject(newProject('uno')),locked,'small'),
      button('Battery sag and motor load lab',()=>switchProject(dcPowerExample()),locked,'small'),
+     ...analogExamples.map(example=>button(example.name,()=>switchProject(analogExample(example.id)),locked,'small')),
      button('Battery and motor example',()=>switchProject(dcMotorExample()),locked,'small'),
      button('Battery, button & LED example',()=>switchProject(dcLedExample()),locked,'small'),
      button('New Nano project',()=>switchProject(newProject('nano')),locked,'small'),
      button('New ESP32 project (layout only)',()=>switchProject(newProject('esp32')),locked,'small'),
      button('New button project',()=>switchProject(newProject('button')),locked,'small'),
      button('New blink project',()=>switchProject(newProject('blink')),locked,'small'),
-     button('Delete saved copy',()=>{store.remove(project().id);setSaved(false);refreshLibrary();tell('Saved copy deleted. The open editor is still available to export or save.');},locked,'small danger')),
-   h('section.fidelity',button('Close help',()=>togglePanel('help'),()=>false,'small'),h('p','Keyboard: V select, W wire, H pan, F fit, R rotate, Escape cancel wiring. Mouse wheel zooms around the pointer; use Pan or middle-drag to move the canvas. Ctrl+Enter builds; Ctrl+S saves.'),h('h3','About this simulation profile'),h('p',h('strong','A bounded learning simulation. '),'Uno and Nano execute ATmega328P firmware; Mega executes ATmega2560 firmware. All run at 16 MHz. GPIO is D2–D13 on Uno/Nano or D2–D53 on Mega. ADC sensors, Timer0 and Serial0 TX are supported. The potentiometer is an ideal voltage divider. The light sensor uses a 10 kilohm divider and a declared LDR curve. HC-SR04 measures a timed echo pulse; distance is adjustable from 2–400 cm, with a No echo option. PIR manual input is ideal active-HIGH. Scene mode adds a retriggerable 2-second hold; hardware warm-up is not modeled. Interactive scenes provide ideal light/shadow, heat, humidity and gas source fields. Buzzer activity is visual only. Runs are capped at 60 simulated seconds.'),h('p','Use the component ⓘ for specifications, wiring guidance, manufacturer links and exact model limits. Circuit → Electrical checks inspects known supply nets. LM35, TMP36 and NTC convert temperature to ADC voltages. LED current and resistor power use nominal fixed-drop and Ohm’s-law models; they do not replace general analog, thermal or power-system analysis.'),h('p','Robotics examples support a D13 servo with manual pulses, a D13 active-high relay, and an A4988 bipolar stepper with D13 STEP and D12 DIR. The driver requires verified 5 V logic, 12 V motor power, common ground and fixed mode straps. Actuator position and relay state are modeled; motor torque, inertia, current and relay load circuits are not. Code → Libraries → Open Servo example uses Servo.h with two independently controlled servos. Servo.h supports 12 channels on Uno/Nano and 48 on Mega, using 500–2500 µs calibration. Detach stops pulses and holds the displayed angle. Other motor libraries may require unsupported peripherals.'),h('p','Catalog badges distinguish simulated parts, layout-only diagrams and planned boards. ESP32, Pico, STM32 and most expanded catalog entries have no execution model yet. Repeated LEDs, series resistors, buttons, switches, PIR sensors, analog modules, buzzers, servos, relays and stepper systems have independent instance state. D0/D1 GPIO, hardware PWM, serial RX, switch bounce and general analog circuit solving are not implemented. Each LED needs its own resistor branch; analog sensor outputs need separate ADC pins. Reference photos may show a different manufacturer variant; canvas terminal diagrams are not exact physical footprints.'),h('p','Projects stay in this browser until you delete them. Builds run in the local WSL2 sandbox; scratch source is removed after each build, and in-memory firmware expires after one hour. Export a project before clearing browser storage. This is a private prototype.')),
+     button('Delete saved copy',()=>{deleteSavedProject(project().id);},locked,'small danger')),
+   h('section.fidelity',button('Close help',()=>togglePanel('help'),()=>false,'small'),h('p','Keyboard: V select, W wire, H pan, F fit, R rotate, Escape cancel wiring. Mouse wheel zooms around the pointer; use Pan or middle-drag to move the canvas. Ctrl+Enter builds; Ctrl+S saves.'),h('h3','About this simulation profile'),h('p','Code-free analog circuits: Circuit ? Analog analysis uses ngspice for RC/RL/RLC transients, nonlinear diode/transistor models, op-amp feedback, AC magnitude/phase, semiconductor temperature and noise spectra. Seven SPICE examples are available in Examples. Configure component parameters in Properties, choose Solve circuit, and move the waveform cursor to inspect readings. Export CSV or the analysis JSON for reproducible results. This analysis mode is separate from AVR firmware execution. Generic battery and motor equivalent models require measured parameters for device-specific predictions.'),h('p',h('strong','A bounded learning simulation. '),'Uno and Nano execute ATmega328P firmware; Mega executes ATmega2560 firmware. All run at 16 MHz. GPIO is D2–D13 on Uno/Nano or D2–D53 on Mega. ADC sensors, Timer0 and Serial0 TX are supported. The potentiometer is an ideal voltage divider. The light sensor uses a 10 kilohm divider and a declared LDR curve. HC-SR04 measures a timed echo pulse; distance is adjustable from 2–400 cm, with a No echo option. PIR manual input is ideal active-HIGH. Scene mode adds a retriggerable 2-second hold; hardware warm-up is not modeled. Interactive scenes provide ideal light/shadow, heat, humidity and gas source fields. Buzzer activity is visual only. Runs are capped at 60 simulated seconds.'),h('p','Use the component ⓘ for specifications, wiring guidance, manufacturer links and exact model limits. Circuit → Electrical checks inspects known supply nets. LM35, TMP36 and NTC convert temperature to ADC voltages. LED current and resistor power use nominal fixed-drop and Ohm’s-law models; they do not replace general analog, thermal or power-system analysis.'),h('p','Robotics examples support a D13 servo with manual pulses, a D13 active-high relay, and an A4988 bipolar stepper with D13 STEP and D12 DIR. The driver requires verified 5 V logic, 12 V motor power, common ground and fixed mode straps. Actuator position and relay state are modeled; motor torque, inertia, current and relay load circuits are not. Code → Libraries → Open Servo example uses Servo.h with two independently controlled servos. Servo.h supports 12 channels on Uno/Nano and 48 on Mega, using 500–2500 µs calibration. Detach stops pulses and holds the displayed angle. Other motor libraries may require unsupported peripherals.'),h('p','Catalog badges distinguish simulated parts, layout-only diagrams and planned boards. ESP32, Pico, STM32 and most expanded catalog entries have no execution model yet. Repeated LEDs, series resistors, buttons, switches, PIR sensors, analog modules, buzzers, servos, relays and stepper systems have independent instance state. D0/D1 GPIO, hardware PWM, serial RX, switch bounce and analog/AVR co-simulation are not implemented in the firmware profile. Each LED needs its own resistor branch; analog sensor outputs need separate ADC pins. Reference photos may show a different manufacturer variant; canvas terminal diagrams are not exact physical footprints.'),h('p','Projects stay in this browser until you delete them. Builds run in the local WSL2 sandbox; scratch source is removed after each build, and in-memory firmware expires after one hour. Export a project before clearing browser storage. This is a private prototype.')),
+   ()=>analog.visible()?analog.view():null,
    h('input',{type:'file',accept:'.json,application/json',hidden:true,ref:(e:HTMLInputElement)=>importFile=e,onChange:async()=>{try{const f=importFile.files?.[0];if(!f)return;if(f.size>1048576)throw new Error('PROJECT_TOO_LARGE');switchProject(parseProject(JSON.parse(await f.text())));}catch(e){report(e);}finally{importFile.value='';}}})
   )
   ));

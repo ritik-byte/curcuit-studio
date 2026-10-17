@@ -340,7 +340,19 @@
               "pico",
               "stm32-l031",
               "lm35",
-              "tmp36"
+              "tmp36",
+              "capacitor",
+              "inductor",
+              "diode",
+              "npn",
+              "pnp",
+              "nmos",
+              "pmos",
+              "opamp",
+              "voltage-source",
+              "analog-ground",
+              "battery-cell",
+              "noise-source"
             ]
           },
           "modelVersion": {
@@ -555,7 +567,10 @@
                     "distanceCm": {
                       "type": "number",
                       "minimum": 0,
-                      "not": {"exclusiveMinimum": 0, "exclusiveMaximum": 2},
+                      "not": {
+                        "exclusiveMinimum": 0,
+                        "exclusiveMaximum": 2
+                      },
                       "maximum": 400
                     }
                   },
@@ -707,6 +722,31 @@
                       "type": "number",
                       "minimum": 0,
                       "maximum": 100
+                    },
+                    "windingResistanceOhms": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 1000000
+                    },
+                    "windingInductanceH": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 1000
+                    },
+                    "motorConstant": {
+                      "type": "number",
+                      "minimum": 0.000001,
+                      "maximum": 100
+                    },
+                    "inertiaKgM2": {
+                      "type": "number",
+                      "minimum": 1e-12,
+                      "maximum": 1000
+                    },
+                    "dampingNmS": {
+                      "type": "number",
+                      "minimum": 1e-12,
+                      "maximum": 100
                     }
                   },
                   "additionalProperties": false
@@ -821,6 +861,26 @@
                       "type": "number",
                       "minimum": -40,
                       "maximum": 125
+                    },
+                    "offsetV": {
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1
+                    },
+                    "noiseRmsV": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "noiseIntervalS": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 1
+                    },
+                    "outputResistanceOhms": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 1000000
                     }
                   },
                   "additionalProperties": false
@@ -895,8 +955,16 @@
                 "properties": {
                   "type": "object",
                   "properties": {
-                    "value": {"type":"integer","minimum":0,"maximum":1023},
-                    "threshold": {"type":"integer","minimum":0,"maximum":1023}
+                    "value": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1023
+                    },
+                    "threshold": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1023
+                    }
                   },
                   "additionalProperties": false
                 }
@@ -1903,6 +1971,26 @@
                       "type": "number",
                       "minimum": 2,
                       "maximum": 150
+                    },
+                    "offsetV": {
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1
+                    },
+                    "noiseRmsV": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "noiseIntervalS": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 1
+                    },
+                    "outputResistanceOhms": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 1000000
                     }
                   },
                   "additionalProperties": false
@@ -1927,6 +2015,533 @@
                       "type": "number",
                       "minimum": -40,
                       "maximum": 125
+                    },
+                    "offsetV": {
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1
+                    },
+                    "noiseRmsV": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "noiseIntervalS": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 1
+                    },
+                    "outputResistanceOhms": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 1000000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "capacitor"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "capacitanceF": {
+                      "type": "number",
+                      "minimum": 1e-12,
+                      "maximum": 10
+                    },
+                    "initialVoltageV": {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "inductor"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "inductanceH": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 1000
+                    },
+                    "seriesResistanceOhms": {
+                      "type": "number",
+                      "minimum": 0.000001,
+                      "maximum": 1000000
+                    },
+                    "initialCurrentA": {
+                      "type": "number",
+                      "minimum": -100,
+                      "maximum": 100
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "diode"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "saturationCurrentA": {
+                      "type": "number",
+                      "minimum": 1e-20,
+                      "maximum": 0.001
+                    },
+                    "emissionCoefficient": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 4
+                    },
+                    "seriesResistanceOhms": {
+                      "type": "number",
+                      "minimum": 0.000001,
+                      "maximum": 1000
+                    },
+                    "junctionCapacitanceF": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.001
+                    },
+                    "transitTimeS": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.01
+                    },
+                    "breakdownVoltageV": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 10000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "npn"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "beta": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 10000
+                    },
+                    "saturationCurrentA": {
+                      "type": "number",
+                      "minimum": 1e-20,
+                      "maximum": 0.001
+                    },
+                    "earlyVoltageV": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 10000
+                    },
+                    "junctionCapacitanceF": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.001
+                    },
+                    "transitTimeS": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.01
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "pnp"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "beta": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 10000
+                    },
+                    "saturationCurrentA": {
+                      "type": "number",
+                      "minimum": 1e-20,
+                      "maximum": 0.001
+                    },
+                    "earlyVoltageV": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 10000
+                    },
+                    "junctionCapacitanceF": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.001
+                    },
+                    "transitTimeS": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.01
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "nmos"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "thresholdV": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 100
+                    },
+                    "transconductanceAperV2": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 100
+                    },
+                    "channelModulation": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "gateCapacitanceF": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.001
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "pmos"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "thresholdV": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 100
+                    },
+                    "transconductanceAperV2": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 100
+                    },
+                    "channelModulation": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "gateCapacitanceF": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.001
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "opamp"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "openLoopGain": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 100000000
+                    },
+                    "gainBandwidthHz": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 10000000000
+                    },
+                    "outputResistanceOhms": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 10000
+                    },
+                    "inputResistanceOhms": {
+                      "type": "number",
+                      "minimum": 1000,
+                      "maximum": 1000000000000000
+                    },
+                    "headroomV": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "voltage-source"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "voltageV": {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    },
+                    "amplitudeV": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "frequencyHz": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 1000000000
+                    },
+                    "acAmplitudeV": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "acPhaseDeg": {
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    },
+                    "pulseHighV": {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    },
+                    "pulseDelayS": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60
+                    },
+                    "pulseRiseS": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 60
+                    },
+                    "pulseWidthS": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 60
+                    },
+                    "pulsePeriodS": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 60
+                    },
+                    "waveform": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "analog-ground"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "battery-cell"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "fullVoltageV": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 1000
+                    },
+                    "emptyVoltageV": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 1000
+                    },
+                    "capacityAh": {
+                      "type": "number",
+                      "minimum": 0.000001,
+                      "maximum": 10000
+                    },
+                    "stateOfCharge": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "internalResistanceOhms": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 100
+                    },
+                    "polarizationResistanceOhms": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 100
+                    },
+                    "polarizationCapacitanceF": {
+                      "type": "number",
+                      "minimum": 0.000001,
+                      "maximum": 1000000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "noise-source"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "voltageV": {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    },
+                    "noiseRmsV": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "noiseIntervalS": {
+                      "type": "number",
+                      "minimum": 1e-9,
+                      "maximum": 1
+                    },
+                    "outputResistanceOhms": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 1000000000
                     }
                   },
                   "additionalProperties": false

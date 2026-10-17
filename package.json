@@ -35,7 +35,12 @@
     "test:electrical-models": "node scripts/verify-electrical-models.mjs",
     "test:displays-ide": "node scripts/verify-displays-ide.mjs",
     "test:home": "node scripts/verify-bytelab.mjs",
-    "test:dc": "node scripts/verify-dc-circuits.mjs"
+    "test:dc": "node scripts/verify-dc-circuits.mjs",
+    "test:analog": "node scripts/verify-analog.mjs",
+    "test:analog-engine": "powershell -NoProfile -File scripts/test-analog-engine.ps1",
+    "generate:models": "node scripts/generate-models.mjs",
+    "test:home-analog": "node scripts/verify-home-analog.mjs",
+    "test:landing-animation": "node scripts/verify-home-animation.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0",

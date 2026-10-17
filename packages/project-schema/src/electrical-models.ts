@@ -20,6 +20,7 @@ export function temperatureVoltage(type: string, temperatureC: number, supplyMv:
 }
 export function ledBranch(resistanceOhms: number, forwardV = 2, supplyV = 5) {
   if (!Number.isFinite(resistanceOhms) || resistanceOhms <= 0) throw new Error('INVALID_RESISTANCE');
+  if (!Number.isFinite(forwardV) || forwardV < 0 || !Number.isFinite(supplyV)) throw new Error('INVALID_VOLTAGE');
   const currentA = Math.max(0, supplyV - forwardV) / resistanceOhms;
   return { currentMa: currentA * 1000, resistorPowerW: currentA ** 2 * resistanceOhms, forwardV };
 }

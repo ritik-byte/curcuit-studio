@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core';
+import {launchHomeExample} from './home-test-helpers.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {interactiveSensorLabs} from '../packages/project-schema/src/interactive-sensor-examples.ts';
@@ -31,9 +32,9 @@ for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/App
    const geometry=await page.evaluate(id=>{const o=window.studio.environment.objects.find(o=>o.id===id),s=window.studio.project.components.find(c=>['photoresistor','pir','lm35','dht22','mq2'].includes(c.type)),a=window.studio.screenPoint(s.id,0,0),b=window.studio.screenPoint(s.id,1,0);return {start:window.studio.targetScreen(id),object:o,scale:Math.hypot(b.x-a.x,b.y-a.y)};},id);
    await page.mouse.move(geometry.start.x,geometry.start.y);await page.mouse.down();await page.mouse.move(geometry.start.x+(x-geometry.object.x)*geometry.scale,geometry.start.y+(y-geometry.object.y)*geometry.scale,{steps:12});await page.mouse.up();
   };
-  await page.goto('http://127.0.0.1:8787/');await page.waitForFunction(()=>window.studio?.ready);assert.equal(await page.locator('.bl-lab-card').count(),16);
+  await page.goto('http://127.0.0.1:8787/');await page.waitForFunction(()=>window.studio?.ready);
   for(const lab of interactiveSensorLabs){
-   await click('Open '+lab.name);await panel(page,'Components',false);await panel(page,'Code',false);await panel(page,'Properties',false);await panel(page,'Serial',true);await click('Fit');await page.locator('.tool-group button').filter({hasText:'Select'}).click();
+   await launchHomeExample(page,lab.name);await panel(page,'Components',false);await panel(page,'Code',false);await panel(page,'Properties',false);await panel(page,'Serial',true);await click('Fit');await page.locator('.tool-group button').filter({hasText:'Select'}).click();
    const initial=await page.evaluate(()=>window.studio.project),initialScene=await page.evaluate(()=>window.studio.environment),sensor=initial.components.find(c=>['photoresistor','pir','lm35','dht22','mq2'].includes(c.type)),center=sceneSensorCenter(sensor),initialExpected=expectation(lab.kind,initial,initialScene);
    await click('Build sketch');await page.waitForFunction(()=>!['idle','queued','running'].includes(window.studio.buildState),{},{timeout:70000});assert.equal(await page.evaluate(()=>window.studio.buildState),'succeeded');await click('Run');await read(initialExpected);
    await drag('source-1',center.x-20,center.y-(lab.kind==='motion'?120:50));

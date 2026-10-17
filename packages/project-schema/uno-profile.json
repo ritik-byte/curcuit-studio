@@ -940,6 +940,60 @@
       "VCC",
       "OUT",
       "GND"
+    ],
+    "capacitor": [
+      "1",
+      "2"
+    ],
+    "inductor": [
+      "1",
+      "2"
+    ],
+    "diode": [
+      "A",
+      "K"
+    ],
+    "npn": [
+      "C",
+      "B",
+      "E"
+    ],
+    "pnp": [
+      "C",
+      "B",
+      "E"
+    ],
+    "nmos": [
+      "D",
+      "G",
+      "S"
+    ],
+    "pmos": [
+      "D",
+      "G",
+      "S"
+    ],
+    "opamp": [
+      "IN+",
+      "IN-",
+      "V+",
+      "V-",
+      "OUT"
+    ],
+    "voltage-source": [
+      "+",
+      "-"
+    ],
+    "analog-ground": [
+      "GND"
+    ],
+    "battery-cell": [
+      "+",
+      "-"
+    ],
+    "noise-source": [
+      "+",
+      "-"
     ]
   }
 }

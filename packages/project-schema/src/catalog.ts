@@ -1,6 +1,7 @@
 import profile from '../uno-profile.json' with {type:'json'};
+import {analogModels,newAnalogTypes} from './analog-models.ts';
 
-export const categories=['All parts','Boards','Motors & control','Sensors','Inputs','LEDs','Displays','Logic','Communication','Power & tools'] as const;
+export const categories=['All parts','Analog analysis','Boards','Motors & control','Sensors','Inputs','LEDs','Displays','Logic','Communication','Power & tools'] as const;
 export type PartCategory=typeof categories[number];
 export interface PartDefinition {
  type:string;name:string;category:PartCategory;pins:string[];status:'simulation'|'layout'|'planned';
@@ -27,6 +28,7 @@ const existing:PartDefinition[]=[
  ['dht22','DHT22 temperature / humidity','Sensors','Timed 40-bit temperature/humidity response with checksum; live controls and DHT.h support.'],
 ].map(([type,name,category,description])=>({type,name,category:category as PartCategory,description,pins:[...(profile.pins as Record<string,string[]>)[type]],visual:category==='Boards'?'board':category==='Inputs'?'input':category==='LEDs'?'led':'sensor',status:type==='esp32'?'layout':'simulation',defaults:{},board:category==='Boards'}));
 const additions:PartDefinition[]=[
+ ...newAnalogTypes.map((type):PartDefinition=>({type,name:analogModels[type].name,category:'Power & tools',pins:analogModels[type].pins,status:'simulation',visual:'chip',description:'SPICE analog analysis: operating point, transient, AC and noise. Configure physical parameters in Properties; use Circuit → Analog analysis.',defaults:Object.fromEntries(Object.entries(analogModels[type].parameters).map(([k,v])=>[k,v.default]))})),
  ...([{"type":"mega","name":"Arduino Mega 2560","category":"Boards","pins":["D0","D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12","D13","D14","D15","D16","D17","D18","D19","D20","D21","D22","D23","D24","D25","D26","D27","D28","D29","D30","D31","D32","D33","D34","D35","D36","D37","D38","D39","D40","D41","D42","D43","D44","D45","D46","D47","D48","D49","D50","D51","D52","D53","A0","A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15","GND","GND2","5V","3.3V","VIN","RESET","AREF","IOREF"],"visual":"board","description":"ATmega2560, 16 MHz, D2–D53 digital GPIO, 16 ADC inputs and Serial TX.","status":"simulation","defaults":{},"board":true},{"type":"pico","name":"Raspberry Pi Pico","category":"Boards","pins":["GP0","GP1","GP2","GP3","GP4","GP5","GP6","GP7","GP8","GP9","GP10","GP11","GP12","GP13","GP14","GP15","GP16","GP17","GP18","GP19","GP20","GP21","GP22","GP26","GP27","GP28","GND","GND2","3V3","3V3_EN","VBUS","VSYS","ADC_VREF","AGND","RUN"],"visual":"board","description":"Layout and routing only. Compiler and execution engine are not installed for this architecture.","status":"layout","defaults":{},"board":true},{"type":"stm32-l031","name":"STM32 Nucleo L031K6","category":"Boards","pins":["D0","D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12","D13","A0","A1","A2","A3","A4","A5","A6","A7","GND","GND2","3V3","5V","VIN","RESET","AREF"],"visual":"board","description":"Layout and routing only. Compiler and execution engine are not installed for this architecture.","status":"layout","defaults":{},"board":true}] as PartDefinition[]),
  part('servo','Micro servo','Motors & control','PWM V+ GND','motor','5V servo; GPIO pulses of 500–2500 microseconds command 0–180 degrees.','wokwi-servo'),
  part('stepper','Bipolar stepper motor','Motors & control','A- A+ B+ B-','motor','200 full steps per revolution, driven by the A4988 example.','wokwi-stepper-motor'),
@@ -104,7 +106,7 @@ Object.assign(parts.ultrasonic.defaults,{distanceCm:50});Object.assign(parts.dht
 parts.mq2.status='simulation';Object.assign(parts.mq2.defaults,{value:200,threshold:512});
 export function searchParts(query:string,category='All parts',simulationOnly=false):PartDefinition[]{
  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
- return catalog.filter(p=>(category==='All parts'||p.category===category)&&(!simulationOnly||p.status==='simulation')&&terms.every(t=>(p.name+' '+p.type+' '+p.description+' '+p.pins.join(' ')).toLowerCase().includes(t)));
+ return catalog.filter(p=>(category==='All parts'||(category==='Analog analysis'?!!analogModels[p.type]||['battery9v','buzzer','switch','button','button-mini','breadboard','text'].includes(p.type):p.category===category))&&(!simulationOnly||p.status==='simulation')&&terms.every(t=>(p.name+' '+p.type+' '+p.description+' '+p.pins.join(' ')).toLowerCase().includes(t)));
 }
 
 for(const type of ['ntc','lm35','tmp36'])parts[type].defaults.temperatureC=25;

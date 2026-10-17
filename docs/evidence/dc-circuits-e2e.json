@@ -1,9 +1,9 @@
 {
-  "recordedAt": "2026-10-05T12:26:02.221Z",
+  "recordedAt": "2026-10-16T07:06:12.326Z",
   "results": [
     {
       "browser": "Chrome",
-      "version": "153.0.8010.54",
+      "version": "155.0.8059.79",
       "trueBlank": true,
       "separateUno": true,
       "manualPartsAndCanvasWiring": true,
@@ -20,7 +20,7 @@
     },
     {
       "browser": "Edge",
-      "version": "154.0.4258.53",
+      "version": "155.0.4283.45",
       "trueBlank": true,
       "separateUno": true,
       "manualPartsAndCanvasWiring": true,

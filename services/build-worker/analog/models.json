@@ -1,0 +1,647 @@
+{
+  "capacitor": {
+    "name": "Capacitor",
+    "pins": [
+      "1",
+      "2"
+    ],
+    "parameters": {
+      "capacitanceF": {
+        "label": "Capacitance (F)",
+        "default": 0.000001,
+        "min": 1e-12,
+        "max": 10
+      },
+      "initialVoltageV": {
+        "label": "Initial voltage (V)",
+        "default": 0,
+        "min": -1000,
+        "max": 1000
+      }
+    }
+  },
+  "inductor": {
+    "name": "Inductor",
+    "pins": [
+      "1",
+      "2"
+    ],
+    "parameters": {
+      "inductanceH": {
+        "label": "Inductance (H)",
+        "default": 0.01,
+        "min": 1e-9,
+        "max": 1000
+      },
+      "seriesResistanceOhms": {
+        "label": "Winding resistance (Ω)",
+        "default": 0.1,
+        "min": 0.000001,
+        "max": 1000000
+      },
+      "initialCurrentA": {
+        "label": "Initial current (A)",
+        "default": 0,
+        "min": -100,
+        "max": 100
+      }
+    }
+  },
+  "diode": {
+    "name": "Silicon diode",
+    "pins": [
+      "A",
+      "K"
+    ],
+    "parameters": {
+      "saturationCurrentA": {
+        "label": "Saturation current (A)",
+        "default": 1e-14,
+        "min": 1e-20,
+        "max": 0.001
+      },
+      "emissionCoefficient": {
+        "label": "Emission coefficient",
+        "default": 1,
+        "min": 1,
+        "max": 4
+      },
+      "seriesResistanceOhms": {
+        "label": "Series resistance (Ω)",
+        "default": 0.1,
+        "min": 0.000001,
+        "max": 1000
+      },
+      "junctionCapacitanceF": {
+        "label": "Zero-bias capacitance (F)",
+        "default": 2e-12,
+        "min": 0,
+        "max": 0.001
+      },
+      "transitTimeS": {
+        "label": "Transit time (s)",
+        "default": 4e-9,
+        "min": 0,
+        "max": 0.01
+      },
+      "breakdownVoltageV": {
+        "label": "Breakdown voltage (V)",
+        "default": 100,
+        "min": 1,
+        "max": 10000
+      }
+    }
+  },
+  "npn": {
+    "name": "NPN transistor",
+    "pins": [
+      "C",
+      "B",
+      "E"
+    ],
+    "parameters": {
+      "beta": {
+        "label": "Forward current gain",
+        "default": 100,
+        "min": 1,
+        "max": 10000
+      },
+      "saturationCurrentA": {
+        "label": "Saturation current (A)",
+        "default": 1e-14,
+        "min": 1e-20,
+        "max": 0.001
+      },
+      "earlyVoltageV": {
+        "label": "Early voltage (V)",
+        "default": 100,
+        "min": 1,
+        "max": 10000
+      },
+      "junctionCapacitanceF": {
+        "label": "Junction capacitance (F)",
+        "default": 5e-12,
+        "min": 0,
+        "max": 0.001
+      },
+      "transitTimeS": {
+        "label": "Forward transit time (s)",
+        "default": 1e-9,
+        "min": 0,
+        "max": 0.01
+      }
+    }
+  },
+  "pnp": {
+    "name": "PNP transistor",
+    "pins": [
+      "C",
+      "B",
+      "E"
+    ],
+    "parameters": {
+      "beta": {
+        "label": "Forward current gain",
+        "default": 100,
+        "min": 1,
+        "max": 10000
+      },
+      "saturationCurrentA": {
+        "label": "Saturation current (A)",
+        "default": 1e-14,
+        "min": 1e-20,
+        "max": 0.001
+      },
+      "earlyVoltageV": {
+        "label": "Early voltage (V)",
+        "default": 100,
+        "min": 1,
+        "max": 10000
+      },
+      "junctionCapacitanceF": {
+        "label": "Junction capacitance (F)",
+        "default": 5e-12,
+        "min": 0,
+        "max": 0.001
+      },
+      "transitTimeS": {
+        "label": "Forward transit time (s)",
+        "default": 1e-9,
+        "min": 0,
+        "max": 0.01
+      }
+    }
+  },
+  "nmos": {
+    "name": "N-channel MOSFET",
+    "pins": [
+      "D",
+      "G",
+      "S"
+    ],
+    "parameters": {
+      "thresholdV": {
+        "label": "Threshold magnitude (V)",
+        "default": 2,
+        "min": 0.01,
+        "max": 100
+      },
+      "transconductanceAperV2": {
+        "label": "KP (A/V²)",
+        "default": 0.1,
+        "min": 1e-9,
+        "max": 100
+      },
+      "channelModulation": {
+        "label": "Channel modulation (1/V)",
+        "default": 0.01,
+        "min": 0,
+        "max": 1
+      },
+      "gateCapacitanceF": {
+        "label": "Gate-source capacitance (F)",
+        "default": 1e-9,
+        "min": 0,
+        "max": 0.001
+      }
+    }
+  },
+  "pmos": {
+    "name": "P-channel MOSFET",
+    "pins": [
+      "D",
+      "G",
+      "S"
+    ],
+    "parameters": {
+      "thresholdV": {
+        "label": "Threshold magnitude (V)",
+        "default": 2,
+        "min": 0.01,
+        "max": 100
+      },
+      "transconductanceAperV2": {
+        "label": "KP (A/V²)",
+        "default": 0.1,
+        "min": 1e-9,
+        "max": 100
+      },
+      "channelModulation": {
+        "label": "Channel modulation (1/V)",
+        "default": 0.01,
+        "min": 0,
+        "max": 1
+      },
+      "gateCapacitanceF": {
+        "label": "Gate-source capacitance (F)",
+        "default": 1e-9,
+        "min": 0,
+        "max": 0.001
+      }
+    }
+  },
+  "opamp": {
+    "name": "Operational amplifier",
+    "pins": [
+      "IN+",
+      "IN-",
+      "V+",
+      "V-",
+      "OUT"
+    ],
+    "parameters": {
+      "openLoopGain": {
+        "label": "Open-loop gain (V/V)",
+        "default": 100000,
+        "min": 1,
+        "max": 100000000
+      },
+      "gainBandwidthHz": {
+        "label": "Gain bandwidth (Hz)",
+        "default": 1000000,
+        "min": 1,
+        "max": 10000000000
+      },
+      "outputResistanceOhms": {
+        "label": "Output resistance (Ω)",
+        "default": 50,
+        "min": 0.001,
+        "max": 10000
+      },
+      "inputResistanceOhms": {
+        "label": "Differential input resistance (Ω)",
+        "default": 1000000000,
+        "min": 1000,
+        "max": 1000000000000000
+      },
+      "headroomV": {
+        "label": "Output rail headroom (V)",
+        "default": 0.1,
+        "min": 0,
+        "max": 10
+      }
+    }
+  },
+  "voltage-source": {
+    "name": "Voltage / signal source",
+    "pins": [
+      "+",
+      "-"
+    ],
+    "parameters": {
+      "voltageV": {
+        "label": "DC voltage / signal offset (V)",
+        "default": 5,
+        "min": -1000,
+        "max": 1000
+      },
+      "amplitudeV": {
+        "label": "Sine amplitude (V)",
+        "default": 0,
+        "min": 0,
+        "max": 1000
+      },
+      "frequencyHz": {
+        "label": "Sine frequency (Hz)",
+        "default": 1000,
+        "min": 0.001,
+        "max": 1000000000
+      },
+      "acAmplitudeV": {
+        "label": "AC magnitude (V)",
+        "default": 1,
+        "min": 0,
+        "max": 1000
+      },
+      "acPhaseDeg": {
+        "label": "AC phase (degrees)",
+        "default": 0,
+        "min": -360,
+        "max": 360
+      },
+      "pulseHighV": {
+        "label": "Pulse high voltage (V)",
+        "default": 5,
+        "min": -1000,
+        "max": 1000
+      },
+      "pulseDelayS": {
+        "label": "Pulse delay (s)",
+        "default": 0.001,
+        "min": 0,
+        "max": 60
+      },
+      "pulseRiseS": {
+        "label": "Pulse rise/fall (s)",
+        "default": 0.000001,
+        "min": 1e-9,
+        "max": 60
+      },
+      "pulseWidthS": {
+        "label": "Pulse width (s)",
+        "default": 0.01,
+        "min": 1e-9,
+        "max": 60
+      },
+      "pulsePeriodS": {
+        "label": "Pulse period (s)",
+        "default": 0.02,
+        "min": 1e-9,
+        "max": 60
+      },
+      "waveform": {
+        "label": "Waveform (0 DC, 1 sine, 2 pulse)",
+        "default": 0,
+        "min": 0,
+        "max": 2,
+        "integer": true
+      }
+    }
+  },
+  "analog-ground": {
+    "name": "Analog ground",
+    "pins": [
+      "GND"
+    ],
+    "parameters": {}
+  },
+  "battery-cell": {
+    "name": "Battery equivalent model",
+    "pins": [
+      "+",
+      "-"
+    ],
+    "parameters": {
+      "fullVoltageV": {
+        "label": "Full-charge OCV (V)",
+        "default": 4.2,
+        "min": 0.01,
+        "max": 1000
+      },
+      "emptyVoltageV": {
+        "label": "Empty OCV (V)",
+        "default": 3,
+        "min": 0.01,
+        "max": 1000
+      },
+      "capacityAh": {
+        "label": "Capacity (Ah)",
+        "default": 2,
+        "min": 0.000001,
+        "max": 10000
+      },
+      "stateOfCharge": {
+        "label": "Initial state of charge (0–1)",
+        "default": 1,
+        "min": 0,
+        "max": 1
+      },
+      "internalResistanceOhms": {
+        "label": "Series resistance (Ω)",
+        "default": 0.1,
+        "min": 0.001,
+        "max": 100
+      },
+      "polarizationResistanceOhms": {
+        "label": "Polarization resistance (Ω)",
+        "default": 0.05,
+        "min": 0.001,
+        "max": 100
+      },
+      "polarizationCapacitanceF": {
+        "label": "Polarization capacitance (F)",
+        "default": 2000,
+        "min": 0.000001,
+        "max": 1000000
+      }
+    }
+  },
+  "dc-motor": {
+    "name": "DC motor with winding inductance",
+    "pins": [
+      "+",
+      "-"
+    ],
+    "parameters": {
+      "windingResistanceOhms": {
+        "label": "Winding resistance (Ω)",
+        "default": 18,
+        "min": 0.001,
+        "max": 1000000
+      },
+      "windingInductanceH": {
+        "label": "Winding inductance (H)",
+        "default": 0.01,
+        "min": 1e-9,
+        "max": 1000
+      },
+      "motorConstant": {
+        "label": "Torque/back-EMF constant (SI)",
+        "default": 0.02,
+        "min": 0.000001,
+        "max": 100
+      },
+      "inertiaKgM2": {
+        "label": "Rotor inertia (kg·m²)",
+        "default": 0.00002,
+        "min": 1e-12,
+        "max": 1000
+      },
+      "dampingNmS": {
+        "label": "Viscous damping (N·m·s)",
+        "default": 0.00001,
+        "min": 1e-12,
+        "max": 100
+      },
+      "loadTorqueMNm": {
+        "label": "Opposing torque (mN·m)",
+        "default": 0,
+        "min": 0,
+        "max": 100
+      }
+    }
+  },
+  "noise-source": {
+    "name": "Sensor voltage / noise source",
+    "pins": [
+      "+",
+      "-"
+    ],
+    "parameters": {
+      "voltageV": {
+        "label": "Nominal sensor output (V)",
+        "default": 0.25,
+        "min": -1000,
+        "max": 1000
+      },
+      "noiseRmsV": {
+        "label": "Sampled white noise RMS (V)",
+        "default": 0.001,
+        "min": 0,
+        "max": 10
+      },
+      "noiseIntervalS": {
+        "label": "Noise sample interval (s)",
+        "default": 0.0001,
+        "min": 1e-9,
+        "max": 1
+      },
+      "outputResistanceOhms": {
+        "label": "Output resistance (Ω)",
+        "default": 100,
+        "min": 0.001,
+        "max": 1000000000
+      }
+    }
+  },
+  "resistor": {
+    "name": "Resistor",
+    "pins": [
+      "1",
+      "2"
+    ],
+    "parameters": {
+      "resistanceOhms": {
+        "label": "Resistance (?)",
+        "default": 1000,
+        "min": 0.000001,
+        "max": 1000000000000
+      }
+    }
+  },
+  "led": {
+    "name": "LED",
+    "pins": [
+      "A",
+      "K"
+    ],
+    "parameters": {
+      "forwardVoltageV": {
+        "label": "Forward junction voltage at 20 mA (V)",
+        "default": 2,
+        "min": 1,
+        "max": 4
+      }
+    }
+  },
+  "lm35": {
+    "name": "LM35 analog sensor",
+    "pins": [
+      "VCC",
+      "OUT",
+      "GND"
+    ],
+    "parameters": {
+      "temperatureC": {
+        "label": "Sensor temperature (?C)",
+        "default": 25,
+        "min": 2,
+        "max": 150
+      },
+      "offsetV": {
+        "label": "Output calibration offset (V)",
+        "default": 0,
+        "min": -1,
+        "max": 1
+      },
+      "noiseRmsV": {
+        "label": "Output sampled noise RMS (V)",
+        "default": 0,
+        "min": 0,
+        "max": 1
+      },
+      "noiseIntervalS": {
+        "label": "Noise sample interval (s)",
+        "default": 0.0001,
+        "min": 1e-9,
+        "max": 1
+      },
+      "outputResistanceOhms": {
+        "label": "Output resistance (?)",
+        "default": 1,
+        "min": 0.001,
+        "max": 1000000
+      }
+    }
+  },
+  "tmp36": {
+    "name": "TMP36 analog sensor",
+    "pins": [
+      "VCC",
+      "OUT",
+      "GND"
+    ],
+    "parameters": {
+      "temperatureC": {
+        "label": "Sensor temperature (?C)",
+        "default": 25,
+        "min": -40,
+        "max": 125
+      },
+      "offsetV": {
+        "label": "Output calibration offset (V)",
+        "default": 0,
+        "min": -1,
+        "max": 1
+      },
+      "noiseRmsV": {
+        "label": "Output sampled noise RMS (V)",
+        "default": 0,
+        "min": 0,
+        "max": 1
+      },
+      "noiseIntervalS": {
+        "label": "Noise sample interval (s)",
+        "default": 0.0001,
+        "min": 1e-9,
+        "max": 1
+      },
+      "outputResistanceOhms": {
+        "label": "Output resistance (?)",
+        "default": 1,
+        "min": 0.001,
+        "max": 1000000
+      }
+    }
+  },
+  "ntc": {
+    "name": "NTC analog sensor",
+    "pins": [
+      "VCC",
+      "OUT",
+      "GND"
+    ],
+    "parameters": {
+      "temperatureC": {
+        "label": "Sensor temperature (?C)",
+        "default": 25,
+        "min": -40,
+        "max": 125
+      },
+      "offsetV": {
+        "label": "Output calibration offset (V)",
+        "default": 0,
+        "min": -1,
+        "max": 1
+      },
+      "noiseRmsV": {
+        "label": "Output sampled noise RMS (V)",
+        "default": 0,
+        "min": 0,
+        "max": 1
+      },
+      "noiseIntervalS": {
+        "label": "Noise sample interval (s)",
+        "default": 0.0001,
+        "min": 1e-9,
+        "max": 1
+      },
+      "outputResistanceOhms": {
+        "label": "Output resistance (?)",
+        "default": 1,
+        "min": 0.001,
+        "max": 1000000
+      }
+    }
+  }
+}

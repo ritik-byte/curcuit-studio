@@ -1,5 +1,12 @@
 # ByteLab — Design. Code. Test.
 
+**Analog circuit analysis:** **Circuit → Analog analysis** now uses ngspice for
+DC bias, RC/RL/RLC transients, AC response and noise spectra. Seven **SPICE:**
+examples include transistors, op-amp feedback, motor inductance/flyback, battery
+discharge and sensor noise. Configure parts in Properties, solve, inspect the
+waveform cursor and export results. See [models, usage and validation](docs/ANALOG_ANALYSIS.md).
+Analog analysis runs separately from AVR firmware execution.
+
 **Arduino libraries:** **Code → Libraries** now lists 14 installed/bundled
 libraries with search, filters, documentation, dependencies and one-click includes.
 LiquidCrystal, Bounce2, ArduinoJson, Servo and DHT (DHT22) have supported simulation profiles and

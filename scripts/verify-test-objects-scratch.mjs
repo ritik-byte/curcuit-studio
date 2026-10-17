@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core';
+import {startHomeUno} from './home-test-helpers.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {environmentExample} from '../packages/project-schema/src/environment-examples.ts';
@@ -11,7 +12,7 @@ for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/App
   const page=await browser.newPage({viewport:{width:1800,height:1100}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   const click=name=>page.getByRole('button',{name,exact:true}).click();
   await page.goto('http://127.0.0.1:8787/');await page.waitForFunction(()=>window.studio?.ready);
-  await page.locator('.bl-starters button').filter({hasText:'Arduino Uno'}).click();
+  await startHomeUno(page);
   await click('Test objects');assert.ok(await page.getByRole('button',{name:'Add Heater',exact:true}).isDisabled());
   await click('Circuit parts');await click('Add DHT22 temperature / humidity');await panel(page,'Components',false);
   const sensor=await page.evaluate(()=>window.studio.project.components.find(c=>c.type==='dht22'));

@@ -13,9 +13,13 @@ export async function createDcRuntime(wasm:Uint8Array,max:bigint,project:unknown
  function advance(until:bigint){formatCycle(until);if(core.state()!==2)return[];const events:RuntimeEvent[]=[];
   try{due();if(initial){initial=false;frame(events,circuit.step(0));}
    // Fixed 1ms grid, split exactly at scheduled contact changes and requested boundaries.
-   const grid=(core.cycle()/16000n+1n)*16000n,target=core.step_budget(grid);
-   if(!target||target>until)return events;if(target<=core.cycle())throw new Error('CORE_5');
-   const readings=circuit.step(Number(target-core.cycle())/16000000);check(core.commit_step(target));due();
+   if(until<=core.cycle())return events;
+   const grid=(core.cycle()/16000n+1n)*16000n,target=core.step_budget(until<grid?until:grid);
+   if(!target)throw new Error('CORE_5');if(target<=core.cycle())throw new Error('CORE_5');
+   let readings=circuit.step(Number(target-core.cycle())/16000000);check(core.commit_step(target));due();
+   // Inputs at this boundary change the circuit instantaneously. Refresh the
+   // electrical solution without integrating mechanics a second time.
+   if(!circuit.measurements())readings=circuit.step(0);
    if(target-lastFrame>=320000n){lastFrame=target;frame(events,readings);}return events;
   }catch(e){partial=events;core.fail_engine();throw e;}
  }

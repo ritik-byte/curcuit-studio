@@ -26,9 +26,9 @@ export function continuityReading(project:Project,red:string,black:string):Meter
  for(const c of project.components)if(c.type==='switch'&&c.properties.closed===true)join(c.id+':1',c.id+':2');
  const endpoint=(v:string)=>{const [id,pin]=v.split(':');return root(key(id,pin));};
  const a=endpoint(red),b=endpoint(black);
- const detail='Offline test: sources isolated; wires, breadboard strips, saved switch positions, resistors and 18 Ω motor windings only. Semiconductors and module internals excluded. Continuity threshold: 30 Ω.';
+ const detail='Offline test: sources isolated; wires, breadboard strips, saved switch positions, resistors, motor and inductor winding resistances. Semiconductors and module internals excluded. Continuity threshold: 30 Ω.';
  if(a===b)return{value:0,label:'Continuity',connected:true,detail};
- const branches=project.components.filter(c=>c.type==='resistor'||c.type==='dc-motor').map(c=>({a:root(c.id+':'+(c.type==='resistor'?'1':'+')),b:root(c.id+':'+(c.type==='resistor'?'2':'-')),r:c.type==='resistor'?Number(c.properties.resistanceOhms):MOTOR.resistance})).filter(e=>e.a!==e.b);
+ const branches=project.components.filter(c=>['resistor','dc-motor','inductor'].includes(c.type)).map(c=>({a:root(c.id+':'+(c.type==='dc-motor'?'+':'1')),b:root(c.id+':'+(c.type==='dc-motor'?'-':'2')),r:c.type==='resistor'?Number(c.properties.resistanceOhms):c.type==='inductor'?Number(c.properties.seriesResistanceOhms??.1):Number(c.properties.windingResistanceOhms??MOTOR.resistance)})).filter(e=>e.a!==e.b);
  const adjacency=new Map<string,Set<string>>();
  for(const e of branches){if(!adjacency.has(e.a))adjacency.set(e.a,new Set());if(!adjacency.has(e.b))adjacency.set(e.b,new Set());adjacency.get(e.a)!.add(e.b);adjacency.get(e.b)!.add(e.a);}
  const seen=new Set<string>(),pending=[a];while(pending.length){const n=pending.pop()!;if(seen.has(n))continue;seen.add(n);for(const next of adjacency.get(n)??[])pending.push(next);}

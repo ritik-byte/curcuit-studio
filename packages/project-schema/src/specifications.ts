@@ -1,4 +1,5 @@
 import {parts} from './catalog.ts';
+import {analogModels,newAnalogTypes} from './analog-models.ts';
 export interface PartSpecification {
   identity: string;
   ratings: [string, string][];
@@ -86,7 +87,11 @@ specs.buzzer.usage+=' In DC mode, POS connects toward battery + and NEG toward b
 specs.buzzer.model+=' DC mode assumes a generic 100 Ω load and shows activity above +3V; these are demonstration parameters, not manufacturer ratings.';
 specs.buzzer.limits='Visual activity only: no audio, frequency, thermal or acoustic model. The DC resistance is an assumption; the AVR model does not calculate buzzer current.';
 for(const type of ['button','button-mini','switch']){specs[type].usage+=' In a blank DC circuit, place the contact in series between battery and motor.';specs[type].model+=' Code-free DC mode uses an ideal open/closed connection.';specs[type].limits='No contact bounce, contact resistance, arcing or manufacturer load rating.';}
+specs['dc-motor'].model+=' SPICE analysis additionally solves configurable winding inductance, rotor dynamics and explicitly wired flyback circuits; its smoothed load model differs near zero speed.';
+specs['dc-motor'].limits='Live DC profile: '+specs['dc-motor'].limits+' SPICE parameters are generic; no manufacturer calibration, temperature or brush commutation model. The flyback example includes a MOSFET switch and a suppression capacitor.';
+for(const type of ['lm35','tmp36','ntc']){specs[type].model+=' Code-free SPICE analysis adds finite output resistance, calibration offset and optional repeatable sampled noise.';specs[type].limits+=' SPICE calibration/noise parameters require measured data and are rejected in the separate AVR profile.';}
 export function specificationFor(type:string):PartSpecification {
  const p=parts[type];
+ if(newAnalogTypes.includes(type))return{identity:p.name+' · configurable SPICE equivalent model',ratings:Object.values(analogModels[type].parameters).map(v=>[v.label,String(v.default)+' default; '+v.min+' to '+v.max]),usage:'Use a blank code-free project. Wire an Analog ground to the return, configure parameters in Properties, then choose Circuit → Analog analysis or Run.',model:type==='battery-cell'?'Coulomb-counted state of charge, linear open-circuit voltage map, series resistance and a polarization RC branch.':'ngspice operating point, transient and small-signal analysis using the configured generic model.',limits:type==='battery-cell'?'Equivalent circuit only; no electrochemical reaction, aging, temperature-dependent capacity or charging safety model. Valid while state of charge remains between 0 and 1.':'Generic parameters require device-specific calibration. No manufacturer part identity or universal ratings are implied. AVR firmware co-simulation is not included.',sources:[source('ngspice model and analysis manual','https://ngspice.sourceforge.io/docs/ngspice-manual.pdf')]};
  return specs[type]??{identity:p?.name??type,ratings:[['Electrical ratings','Not verified for a specific manufacturer part. No universal voltage/current rating is assigned.']],usage:p?.description??'No model available.',model:p?.status==='simulation'?p.description:'Layout only: no electrical behavior or firmware peripheral model.',limits:'The library entry is a functional diagram. Consult the exact device/module datasheet for supply, current, polarity and pinout. Unmodeled behavior is not validated.',sources:[]};
 }

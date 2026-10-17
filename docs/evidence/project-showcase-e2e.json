@@ -1,0 +1,26 @@
+[
+  {
+    "browser": "Chrome",
+    "liveMotor": true,
+    "switch": true,
+    "projectSelection": true,
+    "all23Examples": true,
+    "search": true,
+    "reducedMotion": true,
+    "mobile": true,
+    "launch": true,
+    "errors": []
+  },
+  {
+    "browser": "Edge",
+    "liveMotor": true,
+    "switch": true,
+    "projectSelection": true,
+    "all23Examples": true,
+    "search": true,
+    "reducedMotion": true,
+    "mobile": true,
+    "launch": true,
+    "errors": []
+  }
+]

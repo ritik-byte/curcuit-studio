@@ -22,6 +22,7 @@ export function configureHardware(raw:unknown):HardwarePlan {
  const components=new Map(project.components.map(c=>[c.id,c])),nets=new Nets(),accepted=new Nets();
  const supported=new Set(['uno','nano','mega','led','resistor','button','switch','pir','potentiometer','photoresistor','ultrasonic','dht22','mq2','buzzer','servo','relay','a4988','stepper','supply12','text','breadboard','lcd1602','lcd2004','rgb-led','seven-segment','battery9v','button-mini','slide-pot',...temperatureTypes]);
  for(const c of project.components)if(!supported.has(c.type))throw new Error('MODEL_NOT_IMPLEMENTED:'+c.type);
+ for(const c of project.components)if(temperatureTypes.includes(c.type as any)&&['offsetV','noiseRmsV','noiseIntervalS','outputResistanceOhms'].some(key=>c.properties[key]!==undefined))throw new Error('ANALOG_PROFILE_ONLY:'+c.id);
  const mcu=project.components.find(c=>c.type===board.component)!;
  const key=(id:string,pin:string)=>id+':'+pin;
  const ground=key(mcu.id,'GND'),vcc=key(mcu.id,'5V'),v33=key(mcu.id,board.component==='nano'?'3V3':'3.3V');

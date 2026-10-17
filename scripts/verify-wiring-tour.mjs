@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core';
+import {startHomeUno} from './home-test-helpers.mjs';
 import assert from 'node:assert/strict';
 for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/Application/chrome.exe'],['Edge','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']]){
  const browser=await chromium.launch({executablePath,headless:true});
@@ -6,7 +7,7 @@ for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/App
   const page=await browser.newPage({viewport:{width:1500,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   const click=name=>page.getByRole('button',{name,exact:true}).click();
   await page.goto('http://127.0.0.1:8787/');await page.waitForFunction(()=>window.studio?.ready);
-  await page.locator('.bl-starters button').filter({hasText:'Arduino Uno'}).click();
+  await startHomeUno(page);
   await click('Start wiring tour');await page.getByRole('complementary',{name:'Wiring tour'}).waitFor();
   await click('Add DHT22 temperature / humidity');await page.waitForFunction(()=>document.querySelector('.tour-count')?.textContent==='STEP 2 OF 5');
   await click('Close components');await click('Fit');

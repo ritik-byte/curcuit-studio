@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core';
+import {launchHomeExample} from './home-test-helpers.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {prepareWorkbench} from './workbench-test-helpers.mjs';
@@ -13,16 +14,14 @@ for(const [name,executablePath]of [['Chrome','C:/Program Files/Google/Chrome/App
   const number=async(label,value)=>{const input=page.getByLabel(label,{exact:true});await input.fill(String(value));await input.press('Tab');};
   const slider=async(label,value)=>{const input=page.getByLabel(label,{exact:true});await input.fill(String(value));await input.dispatchEvent('input');};
   const launch=async(kind,title)=>{
-   await click('Open '+title);await prepareWorkbench(page);
+   await launchHomeExample(page,title);await prepareWorkbench(page);
    await page.getByLabel('Selected component',{exact:true}).selectOption(kind);
    await click('Build sketch');await page.waitForFunction(()=>!['idle','queued','running'].includes(window.studio.buildState),{},{timeout:70000});
    assert.equal(await page.evaluate(()=>window.studio.buildState),'succeeded',await page.getByRole('status').innerText());
    await click('Run');await page.waitForFunction(()=>window.studio.state==='Running');
   };
   await page.goto('http://127.0.0.1:8787/');await page.waitForFunction(()=>window.studio?.ready);
-  assert.equal(await page.locator('.bl-lab-card').count(),16);
-  await click('Arduino');assert.equal(await page.locator('.bl-lab-card').count(),13);
-  await click('No code');assert.equal(await page.locator('.bl-lab-card').count(),3);await click('All labs');
+  await page.getByRole('tab',{name:'Arduino',exact:true}).click();assert.equal(await page.locator('[data-home-example]').count(),3);
   await launch('dht22','DHT22 temperature and humidity example');
   await reading('Temperature: 24.0 C, Humidity: 50.0 %');
   await number('DHT22 temperature Celsius',-12.3);await number('DHT22 humidity percent',65.7);

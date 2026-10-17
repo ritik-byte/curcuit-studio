@@ -3,6 +3,7 @@ package api
 
 import (
 	worker "circuitstudio/buildworker"
+	"circuitstudio/buildworker/analog"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -49,6 +50,7 @@ type Server struct {
 	cancel          context.CancelFunc
 	done            chan struct{}
 	maintenanceDone chan struct{}
+	analogSlots     chan struct{}
 }
 
 func randomID() string {
@@ -78,7 +80,7 @@ func NewTargetsForOrigin(static string, build func(context.Context, []byte, stri
 		return nil, err
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	s := &Server{publicOrigin: allowedOrigin, publicHost: allowedHost, static: static, build: build, sessions: map[string]time.Time{}, jobs: map[string]*Job{}, queue: make(chan *Job, 3), ctx: ctx, cancel: cancel, done: make(chan struct{}), maintenanceDone: make(chan struct{})}
+	s := &Server{publicOrigin: allowedOrigin, publicHost: allowedHost, static: static, build: build, sessions: map[string]time.Time{}, jobs: map[string]*Job{}, queue: make(chan *Job, 3), ctx: ctx, cancel: cancel, done: make(chan struct{}), maintenanceDone: make(chan struct{}), analogSlots: make(chan struct{}, 2)}
 	go s.work()
 	go func() {
 		defer close(s.maintenanceDone)
@@ -224,6 +226,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reject(w, 401, "SESSION_REQUIRED")
 		return
 	}
+	if r.URL.Path == "/api/analog" && r.Method == "POST" {
+		// Long analyses must not hold the control-plane/session mutex.
+		s.mu.Unlock()
+		s.serveAnalog(w, r)
+		s.mu.Lock()
+		return
+	}
 	if r.URL.Path == "/api/session" && r.Method == "DELETE" {
 		delete(s.sessions, token)
 		for id, j := range s.jobs {
@@ -335,6 +344,51 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	reject(w, 404, "NOT_FOUND")
+}
+
+func (s *Server) serveAnalog(w http.ResponseWriter, r *http.Request) {
+	select {
+	case s.analogSlots <- struct{}{}:
+		defer func() { <-s.analogSlots }()
+	default:
+		reject(w, 429, "ANALOG_BUSY")
+		return
+	}
+	if r.Header.Get("Content-Type") != "application/json" {
+		reject(w, 415, "JSON_REQUIRED")
+		return
+	}
+	data, err := io.ReadAll(io.LimitReader(r.Body, 262145))
+	if err != nil || len(data) > 262144 {
+		reject(w, 413, "ANALOG_REQUEST_LIMIT")
+		return
+	}
+	var req analog.Request
+	decoder := json.NewDecoder(strings.NewReader(string(data)))
+	decoder.DisallowUnknownFields()
+	if decoder.Decode(&req) != nil {
+		reject(w, 400, "ANALOG_REQUEST_INVALID")
+		return
+	}
+	var extra any
+	if decoder.Decode(&extra) != io.EOF {
+		reject(w, 400, "ANALOG_REQUEST_INVALID")
+		return
+	}
+	if _, _, err = analog.Deck(req); err != nil {
+		reject(w, 400, err.Error())
+		return
+	}
+	ctx, cancel := context.WithCancel(r.Context())
+	defer cancel()
+	stop := context.AfterFunc(s.ctx, cancel)
+	defer stop()
+	result, err := analog.Run(ctx, req)
+	if err != nil {
+		reply(w, 422, map[string]string{"error": err.Error(), "diagnostics": result.Diagnostics})
+		return
+	}
+	reply(w, 200, result)
 }
 func (s *Server) asset(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "GET" && r.Method != "HEAD" {

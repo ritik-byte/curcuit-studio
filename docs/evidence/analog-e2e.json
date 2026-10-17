@@ -1,0 +1,85 @@
+{
+  "recordedAt": "2026-10-16T07:05:29.286Z",
+  "evidence": [
+    {
+      "browser": "Chrome",
+      "version": "155.0.8059.79",
+      "runs": [
+        {
+          "example": "rc",
+          "samples": 2011
+        },
+        {
+          "example": "rlc",
+          "samples": 2308
+        },
+        {
+          "example": "transistor",
+          "samples": 2046
+        },
+        {
+          "example": "opamp",
+          "samples": 2041
+        },
+        {
+          "example": "motor",
+          "samples": 2521
+        },
+        {
+          "example": "battery",
+          "samples": 2011
+        },
+        {
+          "example": "noise",
+          "samples": 2608
+        }
+      ],
+      "ac": true,
+      "noiseSpectrum": true,
+      "noiseReplay": true,
+      "exports": true,
+      "mobile": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "version": "155.0.4283.45",
+      "runs": [
+        {
+          "example": "rc",
+          "samples": 2011
+        },
+        {
+          "example": "rlc",
+          "samples": 2308
+        },
+        {
+          "example": "transistor",
+          "samples": 2046
+        },
+        {
+          "example": "opamp",
+          "samples": 2041
+        },
+        {
+          "example": "motor",
+          "samples": 2521
+        },
+        {
+          "example": "battery",
+          "samples": 2011
+        },
+        {
+          "example": "noise",
+          "samples": 2608
+        }
+      ],
+      "ac": true,
+      "noiseSpectrum": true,
+      "noiseReplay": true,
+      "exports": true,
+      "mobile": true,
+      "errors": []
+    }
+  ]
+}

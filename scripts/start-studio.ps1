@@ -1,6 +1,8 @@
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
+    & wsl.exe -d CircuitStudioBuild --exec test -x /usr/bin/ngspice
+    if ($LASTEXITCODE -ne 0) { & "$PSScriptRoot\install-analog-engine.ps1" }
     & "$PSScriptRoot\build-core.ps1"
     if ($LASTEXITCODE -ne 0) { throw 'Rust core build failed.' }
     & node scripts/build-web.mjs

@@ -1,5 +1,6 @@
 import{Container,Graphics,Text}from'pixi.js';import{parts}from'../../../packages/project-schema/src/catalog.ts';
 import type{Project}from'../../../packages/project-schema/src/storage.ts';
+import {newAnalogTypes} from '../../../packages/project-schema/src/analog-models.ts';
 export const legacyParts=new Set(['uno','nano','esp32','led','resistor','button','switch','buzzer','pir','potentiometer','photoresistor','ultrasonic','dht22']);
 export function partSize(type:string):[number,number]{if(type==='mega')return[440,300];if(type==='pico'||type==='stm32-l031')return[200,380];if(type==='lcd1602')return[320,185];if(type==='lcd2004')return[360,240];if(type==='breadboard')return[320,260];if(type==='text')return[180,70];return[180,Math.max(150,Math.ceil((parts[type]?.pins.length??0)/2)*15+50)];}
 export function breadboardPinOffset(pin:string):[number,number]{
@@ -111,6 +112,23 @@ export function drawPart(box:Container,c:Project['components'][number],value:Rec
   for(const [letter,ry] of rowLabels){text(letter,18,ry-5,8,0x64748b);text(letter,w-24,ry-5,8,0x64748b);}
   for(let col=1;col<=10;col++){for(const [,ry] of rowLabels){const cx=32+col*24;g.roundRect(cx-4,ry-4,8,8,1.5).fill(0x334155).stroke({color:0x94a3b8,width:0.8});}}
  }else if(c.type==='text'){text(String(c.properties.text??'Circuit note'),18,28,13,0xf8fafc);
+ }else if(newAnalogTypes.includes(c.type)){
+  const color=0x8ce0c3;g.stroke({color,width:2});
+  if(c.type==='capacitor'){
+   g.moveTo(45,75).lineTo(80,75).moveTo(80,48).lineTo(80,102).moveTo(100,48).lineTo(100,102).moveTo(100,75).lineTo(140,75).stroke({color,width:3});text(Number(c.properties.capacitanceF??1e-6).toExponential(2)+' F',47,120,11);
+  }else if(c.type==='inductor'){
+   g.moveTo(35,75).lineTo(48,75);for(let i=0;i<4;i++)g.bezierCurveTo(48+i*21,40,69+i*21,40,69+i*21,75);g.lineTo(145,75).stroke({color,width:3});text(Number(c.properties.inductanceH??.01).toExponential(2)+' H',47,120,11);
+  }else if(c.type==='analog-ground'){
+   g.moveTo(90,42).lineTo(90,75).moveTo(60,75).lineTo(120,75).moveTo(70,87).lineTo(110,87).moveTo(80,99).lineTo(100,99).stroke({color,width:3});text('Reference: 0 V',48,120,11);
+  }else if(c.type==='diode'){
+   g.moveTo(35,75).lineTo(70,75).moveTo(70,48).lineTo(110,75).lineTo(70,102).closePath().moveTo(112,48).lineTo(112,102).moveTo(112,75).lineTo(145,75).stroke({color,width:3});text('A → K',65,120,12);
+  }else if(c.type==='opamp'){
+   g.moveTo(55,42).lineTo(55,110).lineTo(130,76).closePath().stroke({color,width:3});text('+',63,51,16);text('−',63,85,16);text('Finite gain / GBW',35,128,10);
+  }else if(c.type==='voltage-source'||c.type==='noise-source'||c.type==='battery-cell'){
+   g.circle(90,75,31).stroke({color,width:3});text('+',84,51,16);text('−',84,80,16);text(c.type==='battery-cell'?'SOC / RC model':c.type==='noise-source'?'Seeded output noise':'DC / sine / pulse',38,122,10);
+  }else{
+   g.circle(90,74,33).stroke({color,width:2});g.moveTo(78,50).lineTo(78,98).moveTo(78,62).lineTo(108,46).moveTo(78,86).lineTo(108,105).stroke({color,width:3});text(c.type.toUpperCase(),65,120,12);
+  }
  }else if(p.visual==='chip'||p.visual==='driver'){
   g.roundRect(53,40,74,Math.min(70,h-85),3).fill(0x0f172a).stroke({color:0x64748b,width:1});g.circle(61,48,3).fill(0xcbd5e1);text(c.type.toUpperCase(),62,64,10);if(c.type==='a4988')text('STEP / DIR',55,h-25,10);
  }else if(p.visual==='led'){

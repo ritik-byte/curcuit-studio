@@ -15,3 +15,16 @@ test("corrupt storage and future schema are reported without destructive recover
  assert.throws(()=>store.list(),/STORAGE_CORRUPT/); assert.throws(()=>store.save(fixture)); assert.equal(raw,'{"broken":true}');
  raw=JSON.stringify([{...fixture,schemaVersion:2}]); assert.throws(()=>store.list(),/UNSUPPORTED_VERSION/);
 });
+test("project limit preserves all copies and deleting one allows another save",()=>{
+ let raw:string|null=null;
+ const store=new ProjectStore({getItem:()=>raw,setItem:(_k,v)=>{raw=v;}});
+ for(let i=0;i<20;i++)store.save({...structuredClone(fixture),id:'project-limit-'+i});
+ const before=raw;
+ const next={...structuredClone(fixture),id:'project-limit-next'};
+ assert.throws(()=>store.save(next),/PROJECT_LIMIT/);assert.equal(raw,before);
+ store.save({...store.list()[0],title:'Updated existing copy'});assert.equal(store.list().length,20);
+ store.remove('project-limit-1');assert.equal(store.list().length,19);
+ store.save(next);assert.equal(store.list().length,20);
+ assert.ok(!store.list().some(p=>p.id==='project-limit-1'));
+ assert.ok(store.list().some(p=>p.id===next.id));
+});

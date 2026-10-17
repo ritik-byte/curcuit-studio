@@ -1,0 +1,20 @@
+[
+  {
+    "browser": "Chrome",
+    "limitRecovery": true,
+    "exportBackup": true,
+    "deleteConfirmation": true,
+    "cancelPreserves": true,
+    "currentCopyStaysDeleted": true,
+    "errors": []
+  },
+  {
+    "browser": "Edge",
+    "limitRecovery": true,
+    "exportBackup": true,
+    "deleteConfirmation": true,
+    "cancelPreserves": true,
+    "currentCopyStaysDeleted": true,
+    "errors": []
+  }
+]

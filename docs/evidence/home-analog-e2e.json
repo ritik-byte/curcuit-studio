@@ -1,0 +1,27 @@
+{
+  "recordedAt": "2026-10-17T15:09:07.557Z",
+  "results": [
+    {
+      "browser": "Chrome",
+      "version": "155.0.8059.84",
+      "sevenHomeExamples": true,
+      "customBlankEntry": true,
+      "filteredComponents": true,
+      "customCircuitBuiltAndSolved": true,
+      "analyticalRcReading": true,
+      "mobile": true,
+      "errors": []
+    },
+    {
+      "browser": "Edge",
+      "version": "155.0.4283.62",
+      "sevenHomeExamples": true,
+      "customBlankEntry": true,
+      "filteredComponents": true,
+      "customCircuitBuiltAndSolved": true,
+      "analyticalRcReading": true,
+      "mobile": true,
+      "errors": []
+    }
+  ]
+}

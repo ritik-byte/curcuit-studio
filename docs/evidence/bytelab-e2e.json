@@ -1,44 +1,46 @@
 {
-  "recordedAt": "2026-10-15T11:55:09.697Z",
+  "recordedAt": "2026-10-17T16:19:09.357Z",
   "results": [
     {
       "browser": "Chrome",
-      "version": "155.0.8059.79",
-      "brand": true,
-      "blankAndBoardStarters": 7,
-      "exampleLaunches": 9,
-      "motorAndLedRunWithoutCode": true,
-      "avrBuildAndRun": true,
-      "homeStopsWorker": true,
-      "localResumeAndReload": true,
-      "saveFailurePreservesWork": true,
+      "version": "155.0.8059.84",
+      "workflows": 4,
+      "guidedSteps": 20,
+      "keyboardTabs": true,
+      "pagination": true,
+      "search": true,
+      "customArduinoBoards": 3,
+      "customLayoutBoards": 3,
+      "blankDc": true,
+      "savedProjects": true,
+      "compactDesktop": true,
       "responsiveWidths": [
         320,
         390,
         768,
         1440
       ],
-      "historyNavigation": true,
       "errors": []
     },
     {
       "browser": "Edge",
-      "version": "155.0.4283.45",
-      "brand": true,
-      "blankAndBoardStarters": 7,
-      "exampleLaunches": 9,
-      "motorAndLedRunWithoutCode": true,
-      "avrBuildAndRun": true,
-      "homeStopsWorker": true,
-      "localResumeAndReload": true,
-      "saveFailurePreservesWork": true,
+      "version": "155.0.4283.62",
+      "workflows": 4,
+      "guidedSteps": 20,
+      "keyboardTabs": true,
+      "pagination": true,
+      "search": true,
+      "customArduinoBoards": 3,
+      "customLayoutBoards": 3,
+      "blankDc": true,
+      "savedProjects": true,
+      "compactDesktop": true,
       "responsiveWidths": [
         320,
         390,
         768,
         1440
       ],
-      "historyNavigation": true,
       "errors": []
     }
   ]
